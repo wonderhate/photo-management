@@ -1,6 +1,11 @@
-﻿param([switch]$SkipDependencies, [switch]$UseCurrentLibrary, [switch]$RequireSignature)
+﻿param([switch]$SkipDependencies, [switch]$UseCurrentLibrary, [switch]$RequireSignature, [string]$OutputDirectory)
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
+$releaseRoot = Join-Path $PSScriptRoot 'releases'
+if (![string]::IsNullOrWhiteSpace($OutputDirectory)) {
+    $releaseRoot = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDirectory)
+    if (Test-Path -LiteralPath $releaseRoot) { throw 'A custom output directory must not already exist.' }
+}
 $python = Join-Path $PSScriptRoot '.venv\Scripts\python.exe'
 if (!(Test-Path $python)) { throw '先按 README 建立 .venv 并安装后端依赖。' }
 $signingCertificate = $env:PHOTO_SIGNING_CERTIFICATE
@@ -12,11 +17,11 @@ if (!$SkipDependencies) {
 }
 Push-Location frontend
 try { & npm.cmd run build; if ($LASTEXITCODE) { throw '前端构建失败' } } finally { Pop-Location }
-New-Item -ItemType Directory -Force .cache/packaging, releases | Out-Null
+New-Item -ItemType Directory -Force .cache/packaging, $releaseRoot | Out-Null
 & $python -c "from backend.version import build_id; from pathlib import Path; Path('.cache/packaging/build-id.txt').write_text(build_id(), encoding='ascii')"
-& $python -m PyInstaller --noconfirm --distpath releases/windows --workpath .cache/packaging/build desktop/PhotoCollection.spec
+& $python -m PyInstaller --noconfirm --distpath (Join-Path $releaseRoot 'windows') --workpath .cache/packaging/build desktop/PhotoCollection.spec
 if ($LASTEXITCODE) { throw 'Windows 打包失败' }
-$package = Join-Path $PSScriptRoot 'releases\windows\PhotoCollection'
+$package = Join-Path $releaseRoot 'windows\PhotoCollection'
 $packageExe = Join-Path $package 'PhotoCollection.exe'
 if ([string]::IsNullOrWhiteSpace($signingCertificate)) {
     Write-Warning 'Building an unsigned test package. Set PHOTO_SIGNING_CERTIFICATE and PHOTO_SIGNING_PASSWORD to enable Authenticode signing.'
@@ -31,10 +36,11 @@ Copy-Item -Path docs/README.md, docs/development-handoff-2026-10-13.md, docs/sto
 if ($LASTEXITCODE) { throw 'Release privacy/resource audit failed.' }
 # Private library configuration is opt-in and is never included in the distributable ZIP.
 $publicFiles = Get-ChildItem -LiteralPath $package | Where-Object { $_.Name -ne 'library-config.json' } | Select-Object -ExpandProperty FullName
-Compress-Archive -Path $publicFiles -DestinationPath releases/PhotoCollection-Windows.zip -Force
+$archive = Join-Path $releaseRoot 'PhotoCollection-Windows.zip'
+Compress-Archive -Path $publicFiles -DestinationPath $archive -Force
 if ($UseCurrentLibrary -and (Test-Path library-config.json)) {
     $config = Get-Content -LiteralPath library-config.json -Raw -Encoding UTF8 | ConvertFrom-Json
     $config | Add-Member -NotePropertyName models_dir -NotePropertyValue (Join-Path $PSScriptRoot 'models') -Force
     $config | ConvertTo-Json -Depth 8 | Set-Content -Encoding UTF8 (Join-Path $package 'library-config.json')
 }
-Write-Host "启动：$package\PhotoCollection.exe；分发：releases\PhotoCollection-Windows.zip"
+Write-Host "启动：$package\PhotoCollection.exe；分发：$archive"

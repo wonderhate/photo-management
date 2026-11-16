@@ -22,6 +22,15 @@
 .\build-installer.ps1
 ```
 
+本地候选包可输出到独立目录，保留已有发行产物：
+
+```powershell
+.\build-windows.ps1 -SkipDependencies -OutputDirectory '.test-artifacts/windows-candidate/release'
+.\build-installer.ps1 -PackageDirectory '.test-artifacts/windows-candidate/release/windows/PhotoCollection' -OutputDirectory '.test-artifacts/windows-candidate/release'
+```
+
+Windows 构建要求自定义输出目录尚不存在；安装器允许沿用该目录，但拒绝覆盖其中已有的同名安装文件。指定自定义包目录时，必须同时指定安装器输出目录。相对路径均基于仓库根目录；未指定参数时继续使用 `releases/`。独立目录不改变签名要求，也不代表完成了安装验收。
+
 需要签名时，在当前 PowerShell 会话设置 `PHOTO_SIGNING_CERTIFICATE` 和 `PHOTO_SIGNING_PASSWORD`，然后运行：
 
 ```powershell

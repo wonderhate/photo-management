@@ -1,12 +1,22 @@
-﻿param([string]$Compiler, [switch]$RequireSignature)
+﻿param([string]$Compiler, [switch]$RequireSignature, [string]$PackageDirectory, [string]$OutputDirectory)
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
+if (![string]::IsNullOrWhiteSpace($PackageDirectory) -and [string]::IsNullOrWhiteSpace($OutputDirectory)) {
+    throw 'A custom package requires an explicit output directory.'
+}
+$releaseRoot = Join-Path $PSScriptRoot 'releases'
+if (![string]::IsNullOrWhiteSpace($OutputDirectory)) {
+    $releaseRoot = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDirectory)
+}
 if (!$Compiler) {
     $candidates = @((Join-Path $PSScriptRoot '.cache/inno/compiler/ISCC.exe'), 'C:\Program Files\Inno Setup 7\ISCC.exe', 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe')
     $Compiler = $candidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
 }
 if (!$Compiler) { throw 'Install Inno Setup 7 or pass -Compiler with the ISCC.exe path.' }
 $package = Join-Path $PSScriptRoot 'releases/windows/PhotoCollection'
+if (![string]::IsNullOrWhiteSpace($PackageDirectory)) {
+    $package = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($PackageDirectory)
+}
 $exe = Join-Path $package 'PhotoCollection.exe'
 if (!(Test-Path -LiteralPath $exe)) { throw 'Run build-windows.ps1 first.' }
 $python = Join-Path $PSScriptRoot '.venv/Scripts/python.exe'
@@ -23,6 +33,10 @@ if (![string]::IsNullOrWhiteSpace($signingCertificate)) {
 if ($LASTEXITCODE) { throw 'Release privacy/resource audit failed; rebuild the public package.' }
 $version = (Get-Item -LiteralPath $exe).VersionInfo.ProductVersion
 if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'The executable must have a valid product version.' }
+$installer = Join-Path $releaseRoot "PhotoCollection-Setup-$version-x64.exe"
+if (![string]::IsNullOrWhiteSpace($OutputDirectory) -and (Test-Path -LiteralPath $installer)) {
+    throw 'A custom installer output must not overwrite an existing file.'
+}
 $bootstrap = Join-Path $PSScriptRoot '.cache/packaging/MicrosoftEdgeWebview2Setup.exe'
 if (!(Test-Path -LiteralPath $bootstrap)) {
     New-Item -ItemType Directory -Force (Split-Path $bootstrap) | Out-Null
@@ -30,7 +44,8 @@ if (!(Test-Path -LiteralPath $bootstrap)) {
 }
 $signature = Get-AuthenticodeSignature -LiteralPath $bootstrap
 if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notlike '*Microsoft Corporation*') { throw 'WebView2 bootstrapper publisher verification failed.' }
-$compilerArgs = @("/DAppVersion=$version", "/DPackageDir=$package", "/DWebViewBootstrap=$bootstrap", 'desktop/installer.iss')
+New-Item -ItemType Directory -Force $releaseRoot | Out-Null
+$compilerArgs = @("/O$releaseRoot", "/DAppVersion=$version", "/DPackageDir=$package", "/DWebViewBootstrap=$bootstrap", 'desktop/installer.iss')
 if (![string]::IsNullOrWhiteSpace($signingCertificate)) {
     $signScript = Join-Path $PSScriptRoot 'desktop/sign_windows.py'
     $signToolCommand = '$q' + $python + '$q $q' + $signScript + '$q --signtool $q' + $signtool + '$q $f'
@@ -38,7 +53,6 @@ if (![string]::IsNullOrWhiteSpace($signingCertificate)) {
 }
 & $Compiler @compilerArgs
 if ($LASTEXITCODE) { throw 'Installer build failed.' }
-$installer = Join-Path $PSScriptRoot "releases/PhotoCollection-Setup-$version-x64.exe"
 if (![string]::IsNullOrWhiteSpace($signingCertificate)) {
     & $python desktop/sign_windows.py --verify-only --signtool $signtool $installer
     if ($LASTEXITCODE) { throw 'Installer Authenticode verification failed.' }
