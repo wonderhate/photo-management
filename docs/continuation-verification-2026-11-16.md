@@ -75,4 +75,21 @@
 | 候选 `PhotoCollection-Windows.zip` | `10b3e8c40298802fb582b6b2dd7d3c98758b80e0bc6065c7b7853011686ec49b` |
 | 候选 `release-manifest.json` | `6a7f2e35e37fe87e5ee8eb0b35a6ff93c99e03377399b718d2d9f1480ab3c8a7` |
 
-候选 EXE 的 Authenticode 状态为 `NotSigned`。本机未发现可用的安装编译器，便携编译器准备受执行策略限制，本轮没有生成新安装器；安装器参数尚未通过实际编译验收。既有注册安装未被覆盖，签名、干净环境安装、跨版本升级及卸载仍待独立验收。本轮未重复执行完整后端或浏览器套件，沿用分页优化后的 475 通过、8 跳过和定向浏览器 12/12 结果。
+候选 EXE 的 Authenticode 状态为 `NotSigned`。首次构建时未发现可用的安装编译器，便携编译器准备受执行策略限制，当时没有生成新安装器；用户随后自行安装 Inno Setup，后续实际编译结果见下节。既有注册安装未被覆盖，签名、干净环境安装、跨版本升级及卸载仍待独立验收。本轮未重复执行完整后端或浏览器套件，沿用分页优化后的 475 通过、8 跳过和定向浏览器 12/12 结果。
+
+## 独立候选安装器构建
+
+2026-11-16 使用用户已安装的 `C:\Program Files\Inno Setup 7\ISCC.exe`，通过 `--version` 确认为 **7.1.1**，编译器 Authenticode 为 `Valid`，发布者为 Pyrsys B.V.。直接复用上述已验收的候选包，通过 `build-installer.ps1 -Compiler ... -PackageDirectory ... -OutputDirectory ...` 构建，没有重建冻结 EXE 或覆盖原有发行目录。
+
+| 检查 | 结果 |
+| --- | --- |
+| 编译前发布包审计 | 7,036 个文件的隐私、资源和 SHA-256 检查通过 |
+| WebView2 引导程序 | 1.3.315.17；Authenticode 为 `Valid`，发布者为 Microsoft Corporation；仅打包，未运行 |
+| Inno Setup 实际编译 | 通过，编译器记录 `Successful compile (17.266 sec)` |
+| 产物静态检查 | PE 头有效，产品版本去除资源字段填充空格后为 2.7.4，大小为 290,502,792 字节 |
+| 同名输出防覆盖 | 再次调用构建脚本时明确拒绝覆盖；安装器 SHA-256 不变 |
+| 既有产物保护 | 原发行文件 5/5 哈希不变；候选 EXE、ZIP 和发布清单哈希不变 |
+
+候选安装器位置为 `.test-artifacts/windows-candidate-20261116-e43b94da/release/PhotoCollection-Setup-2.7.4-x64.exe`，SHA-256 为 `1a46658693831ee02331d4cf5a7d57042c6d9d9f253439ef68cefe0c9d0f0647`。同一证据目录新增 `build-installer.log`、`installer-verification.json`、`installer-no-overwrite.log` 和 `verify-installer.ps1`；产物、日志和检查工具不提交 Git。
+
+该安装器及其卸载器是**未签名测试候选**，不是新的正式发行。本次仅完成编译、输入包审计、静态头部/元数据检查、哈希与防覆盖验证，没有执行安装器或卸载器，也没有对安装器压缩负载另做完整解包核验。当前账户原有注册安装保持不变；真实 CA 签名、干净机器安装、覆盖安装、跨版本升级及卸载仍待隔离环境验收。本次没有访问私人图库、调用付费 AI、推送或部署。
