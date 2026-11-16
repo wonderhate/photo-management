@@ -280,7 +280,13 @@ def get_photos(request: Request, page: int = 1, page_size: int = 80, sort: str =
     q = ordered_photos(request, sort, direction)
     with Session() as session:
         total = session.scalar(select(func.count()).select_from(q.order_by(None).subquery()))
-        photos = session.scalars(q.offset((page-1)*page_size).limit(page_size)).all()
+        if page == 1:
+            photos = session.scalars(q.limit(page_size)).all()
+        else:
+            identifiers = list(session.scalars(q.with_only_columns(Photo.id).offset((page-1)*page_size).limit(page_size)))
+            records = session.scalars(select(Photo).where(Photo.id.in_(identifiers))).all() if identifiers else []
+            by_id = {photo.id: photo for photo in records}
+            photos = [by_id[identifier] for identifier in identifiers if identifier in by_id]
         return {'photos':library_service.serialize(session, photos), 'total':total, 'page':page, 'page_size':page_size}
 
 @app.get('/api/facets/{field}')
