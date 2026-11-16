@@ -20,12 +20,13 @@
 npm test
 npm run test:frontend
 npm run build
+npm run test:web:fixtures
 npm run test:browser
 .venv/Scripts/python.exe -m unittest desktop.test_icon
 git diff --check
 ```
 
-首次运行浏览器检查需要 `npx --prefix frontend playwright install chromium`。后端与浏览器测试使用 `.test-artifacts/` 下的合成照片库。原图处理、导出或迁移变更需验证源文件哈希与失败回滚；界面改动需检查中英文、明暗主题和窄屏。
+首次运行浏览器检查需要 `npx --prefix frontend playwright install chromium`。RAW 浏览器用例还需要先运行 `npm run test:web:fixtures`，下载并按清单验证公开测试样本；样本保存在忽略的 `.test-artifacts/raw-fixtures/`，不使用私人照片。完整视频用例要求当前终端的 `PATH` 包含 `ffmpeg` 和 `ffprobe`；应用也支持以 `PHOTO_FFMPEG`、`PHOTO_FFPROBE` 指定绝对路径。后端与浏览器测试使用 `.test-artifacts/` 下的隔离照片库。原图处理、导出或迁移变更需验证源文件哈希与失败回滚；界面改动需检查中英文、明暗主题和窄屏。
 
 真实水彩生图需要服务账户、有效密钥和明确选定的测试照片。模拟响应只能验证协议和流程，不能标为真实画质验收。不要把密钥放进测试代码、截图、Issue 或日志。
 
