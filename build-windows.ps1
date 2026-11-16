@@ -1,8 +1,10 @@
-﻿param([switch]$SkipDependencies, [switch]$UseCurrentLibrary)
+﻿param([switch]$SkipDependencies, [switch]$UseCurrentLibrary, [switch]$RequireSignature)
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 $python = Join-Path $PSScriptRoot '.venv\Scripts\python.exe'
 if (!(Test-Path $python)) { throw '先按 README 建立 .venv 并安装后端依赖。' }
+$signingCertificate = $env:PHOTO_SIGNING_CERTIFICATE
+if ($RequireSignature -and [string]::IsNullOrWhiteSpace($signingCertificate)) { throw 'A signing certificate is required for this release build.' }
 if (!$SkipDependencies) {
     if (Get-Command uv -ErrorAction SilentlyContinue) { & uv pip install --python $python -r desktop/requirements.txt }
     else { & $python -m ensurepip; & $python -m pip install -r desktop/requirements.txt }
@@ -15,6 +17,13 @@ New-Item -ItemType Directory -Force .cache/packaging, releases | Out-Null
 & $python -m PyInstaller --noconfirm --distpath releases/windows --workpath .cache/packaging/build desktop/PhotoCollection.spec
 if ($LASTEXITCODE) { throw 'Windows 打包失败' }
 $package = Join-Path $PSScriptRoot 'releases\windows\PhotoCollection'
+$packageExe = Join-Path $package 'PhotoCollection.exe'
+if ([string]::IsNullOrWhiteSpace($signingCertificate)) {
+    Write-Warning 'Building an unsigned test package. Set PHOTO_SIGNING_CERTIFICATE and PHOTO_SIGNING_PASSWORD to enable Authenticode signing.'
+} else {
+    & $python desktop/sign_windows.py $packageExe
+    if ($LASTEXITCODE) { throw 'Windows executable signing or verification failed.' }
+}
 Copy-Item -Path README.md, LICENSE -Destination $package
 New-Item -ItemType Directory -Force (Join-Path $package 'docs') | Out-Null
 Copy-Item -Path docs/README.md, docs/development-handoff-2026-10-13.md, docs/storage-paths.md, docs/watercolor-usage.md, docs/watermark-reference-analysis.md -Destination (Join-Path $package 'docs')

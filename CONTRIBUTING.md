@@ -35,6 +35,7 @@ git diff --check
 - 数据库升级沿用 `backend/app/migrations.py` 的备份和幂等迁移机制。
 - 更新应用版本时同步 `backend/version.py`、根目录及前端 `package.json` 和锁文件，并更新 CHANGELOG。
 - Windows 包由 `build-windows.ps1` 和 `build-installer.ps1` 构建。分发不得使用私人照片库配置；安装验证请使用未安装正式副本的测试账户。
+- Authenticode 证书、可选本地签名、发布工作流默认强制签名及真实跨版本安装验收见 [Windows 签名与安装验收](docs/windows-release-signing.md)。已发布的旧包不因新增流程而追溯获得签名。
 - `.github/workflows/windows-release.yml` 仅向已有草稿上传验证过的包；容器发布由主分支手动运行 `Web package`，Windows Release 不会自动覆盖镜像。
 - 项目代码采用根目录 [MIT License](LICENSE)。保留该授权、字体 OFL 文本及品牌图案来源记录；第三方资源沿用各自授权。
 

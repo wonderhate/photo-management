@@ -28,6 +28,10 @@ UninstallDisplayIcon={app}\PhotoCollection.exe
 CloseApplications=no
 RestartApplications=no
 SetupLogging=yes
+#ifdef PhotoCollectionSigning
+SignTool=photocollection
+SignedUninstaller=yes
+#endif
 
 [Languages]
 Name: "chinesesimplified"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"

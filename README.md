@@ -145,7 +145,7 @@ Windows 2.7.3 公开试用验收见 [交付验证](docs/windows-2.7.3-verificati
 .venv/Scripts/python.exe desktop/verify_installer.py releases/PhotoCollection-Setup-2.7.3-x64.exe
 ```
 
-安装验证会拒绝覆盖已有的注册安装副本。分发包不得包含个人库配置、数据库、原片、模型权重或密钥。
+安装验证会拒绝覆盖已有的注册安装副本。签名证书配置和全新 Windows runner 的真实跨版本安装验收见 [Windows 签名与安装验收](docs/windows-release-signing.md)。分发包不得包含个人库配置、数据库、原片、模型权重或密钥。
 
 ## 仓库导航
 
