@@ -110,7 +110,9 @@ def main() -> None:
         sock.bind(('127.0.0.1', 0))
     sock.listen(128)
     url = f'http://127.0.0.1:{sock.getsockname()[1]}'
-    server = uvicorn.Server(uvicorn.Config(app, host='127.0.0.1', log_level='info', proxy_headers=False))
+    # The desktop API serves HTTP only. Auto-detection can import remnants of
+    # an older frozen WebSocket dependency after an in-place upgrade.
+    server = uvicorn.Server(uvicorn.Config(app, host='127.0.0.1', log_level='info', proxy_headers=False, ws='none'))
     worker = threading.Thread(target=server.run, kwargs={'sockets': [sock]}, daemon=True)
     from backend.app import runtime_control
     restart_requested=threading.Event();window=None;run_id=str(uuid4())
