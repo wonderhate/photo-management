@@ -50,3 +50,15 @@ Windows 2.7.4 已构建；初次资源、隐私、许可与哈希审计覆盖 70
 - [v2.7.4 Release](https://github.com/wonderhate/photo-management/releases/tag/v2.7.4) 共 75 项资产，逐个核对远端大小与 SHA-256：70 个地图包、地图清单和校验表、Windows 安装器、ZIP 及校验表。标签指向发行源码提交 `93845482f3be24833595a3f249b408b5398477b5`。
 - [正式网站](https://photomanagement.online/) 沿用原项目和作者发布器，部署 `dpw78qfspq0k` 成功。首页、Windows 入口、18 张公开作品清单与作者体验示例的线上文件 SHA-256 与此次构建一致；网站包含新 Windows 文件的真实大小和摘要。
 - Windows 直连文件与 GitHub 发行资产摘要一致；保留旧版下载、原片及现有注册安装。地图数据缺口仍如实说明，未增加私人素材或真实付费 AI 请求。
+
+## 正式安装器隔离复验 · 2026-12-03
+
+三条路径分别在 GitHub 托管 Windows Server 2022 runner 上执行。安装器来自精确版本的 Release 下载地址，执行前校验完整文件 SHA-256。旧程序实际导入合成 JPEG、创建水印草稿并导出。卸载、重装均沿用同一用户配置、图库和 WebView2 配置目录。[Windows 验收运行](https://github.com/wonderhate/photo-management/actions/runs/47004096561)
+
+| 正式包路径 | 结果 |
+| --- | --- |
+| 2.7.3 → 2.7.4 | 通过。schema 28 图库保留，升级与重装后窗口检查通过。 |
+| 2.7.4 → 2.7.4 | 通过。同一安装器覆盖后仅一个注册项，目录、版本、窗口和用户数据正确。卸载清理安装目录、注册项和两个开始菜单快捷方式，重装重开同库。 |
+| 2.6.1 → 2.7.4 | 部分失败。schema 1 → 28、迁移前备份一份、SQLite 完整性、照片及草稿关联、配置和原片及导出哈希均通过。升级和重装后的正式程序都打开首页，但保留的旧 WebView2 配置使跨源隔离检查失败。 |
+
+分支源码给首屏地址增加构建标识。在同一正式后端及复制的旧 WebView2 配置上，使用此地址的 Windows 探针实测首页、跨源隔离、Worker 和 WebAssembly 均通过。此项仅覆盖源码导航修复，尚未构建含修复的新安装器。[旧版升级与源码探针证据](https://github.com/wonderhate/photo-management/actions/runs/47004096561/artifacts/15671238770)
