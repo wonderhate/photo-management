@@ -62,3 +62,13 @@ Windows 2.7.4 已构建；初次资源、隐私、许可与哈希审计覆盖 70
 | 2.6.1 → 2.7.4 | 部分失败。schema 1 → 28、迁移前备份一份、SQLite 完整性、照片及草稿关联、配置和原片及导出哈希均通过。升级和重装后的正式程序都打开首页，但保留的旧 WebView2 配置使跨源隔离检查失败。 |
 
 分支源码给首屏地址增加构建标识。在同一正式后端及复制的旧 WebView2 配置上，使用此地址的 Windows 探针实测首页、跨源隔离、Worker 和 WebAssembly 均通过。此项仅覆盖源码导航修复，尚未构建含修复的新安装器。[旧版升级与源码探针证据](https://github.com/wonderhate/photo-management/actions/runs/47004096561/artifacts/15671238770)
+
+## 测试候选安装器全流程复验 · 2026-12-03
+
+构建提交 `ea97210ea8a26a101d079994291856aebd72f5d3`。候选包内部版本仍为 2.7.4，安装器 EXE 的 SHA-256 为 `8823b5b672a531b977d3ebbaf8e557900ec0916330db84af4fa88cf91ab857a0`。同一份临时 Actions artifact 分别在三个隔离 Windows runner 校验摘要后执行。[构建与矩阵](https://github.com/wonderhate/photo-management/actions/runs/47039753720)
+
+- 正式 2.6.1 → 候选包通过。旧库迁移到 schema 28，校验迁移前备份和照片、水印草稿关联。升级及重装后的实际 WebView2 窗口均通过首页、跨源隔离、Worker 和 WebAssembly 检查。[安装与运行证据](https://github.com/wonderhate/photo-management/actions/runs/47039753720/artifacts/15687573938)
+- 正式 2.7.3 → 候选包通过。原 schema 28 图库直接重开。[安装与运行证据](https://github.com/wonderhate/photo-management/actions/runs/47039753720/artifacts/15687698609)
+- 候选包同包覆盖通过。注册项唯一，版本及路径正确。三条路径均检查卸载清理、同库重装、配置、导出、原片哈希和 SQLite 完整性。[同包覆盖证据](https://github.com/wonderhate/photo-management/actions/runs/47039753720/artifacts/15686573864)
+
+首次候选构建在两条旧包升级路径遇到 Uvicorn 自动加载 WebSocket 依赖失败。桌面本机 HTTP 服务显式禁用 WebSocket 协议后，完整矩阵通过。正式 v2.7.4 的安装器保持原样，上一节记录的正式包失败仍适用。
