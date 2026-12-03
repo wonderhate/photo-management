@@ -126,7 +126,7 @@ export default function PublicSite(){
         <nav className="nav" aria-label={t('主导航','Main navigation')}>
           <a href={home?sectionHref('works'):pageHref('/photos')} aria-current={home?'page':undefined}>{t('摄影作品','Photographs')}</a>
           <a href={aboutHref}>{t('关于我','About')}</a>
-          <a href="/windows.html">{t('Windows 下载','Windows download')}</a>
+          <a href="/windows.html">{t('Windows 2.7.5 下载','Windows 2.7.5 download')}</a>
         </nav>
         <div className="tools">
           <button className="icon-btn" type="button" onClick={()=>setTheme(theme==='dark'?'light':'dark')} aria-label={t(theme==='dark'?'切换到亮色主题':'切换到暗色主题',theme==='dark'?'Switch to light theme':'Switch to dark theme')}>{theme==='dark'?<Sun size={18}/>:<Moon size={18}/>}</button>
@@ -241,7 +241,7 @@ export default function PublicSite(){
         <a href={pageHref('/photos')}>{t('摄影作品','Photographs')}</a>
         <a href={aboutHref}>{t('关于我','About')}</a>
         <a href={projectHref}>{t('光影集项目','Lumina project')}</a>
-        <a href="/windows.html">{t('Windows 下载','Windows download')}</a>
+        <a href="/windows.html">{t('Windows 2.7.5 下载','Windows 2.7.5 download')}</a>
       </nav>
       <span className="fine">© {new Date().getFullYear()} Wonder</span>
     </div></footer>

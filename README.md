@@ -2,12 +2,14 @@
 
 <img src="frontend/public/icon-192.png" width="72" alt="光影集图标">
 
+**Windows 2.7.5 维护版**修复旧版覆盖安装后的桌面启动与 WebView2 首屏问题。
+
 **2.7.4** 新增图库直接选片、独立拼图库、暗房固定画面、随机封面和区域离线地图包；共用功能同步 Windows。中国区域 1167 个可用源格网和 70 个分区已通过全量审计，见 [地图下载与覆盖说明](docs/offline-map-downloads.md)及 [版本验证记录](docs/windows-2.7.4-verification.md)。
 
-本地优先的摄影照片管理软件。当前版本 **2.7.4**（公开试用），提供 Windows 桌面应用和本机网页版；默认进入摄影空间。内置六套拼图预设与约 15 MB 的全球离线卫星底图，离线概览无需 Key；安装地区 PMTiles 包后，放大自动读取本机高清影像，未覆盖地区显示全球概览。
+本地优先的摄影照片管理软件。Windows **2.7.5**、网页版 **2.7.4**（公开试用），提供 Windows 桌面应用和本机网页版；默认进入摄影空间。内置六套拼图预设与约 15 MB 的全球离线卫星底图，离线概览无需 Key；安装地区 PMTiles 包后，放大自动读取本机高清影像，未覆盖地区显示全球概览。
 
 [![Checks](https://github.com/wonderhate/photo-management/actions/workflows/checks.yml/badge.svg)](https://github.com/wonderhate/photo-management/actions/workflows/checks.yml)
-[Windows 2.7.4 与地区地图包](https://github.com/wonderhate/photo-management/releases/tag/v2.7.4) · [开发交接](docs/development-handoff-2026-10-13.md) · [文档索引](docs/README.md) · [版本记录](CHANGELOG.md)
+[Windows 2.7.5](https://github.com/wonderhate/photo-management/releases/tag/v2.7.5) · [2.7.4 地区地图包](https://github.com/wonderhate/photo-management/releases/tag/v2.7.4) · [开发交接](docs/development-handoff-2026-10-13.md) · [文档索引](docs/README.md) · [版本记录](CHANGELOG.md)
 
 ## 正式网站与浏览器本地图库
 
@@ -49,11 +51,18 @@
 
 | 文件 | 用途 |
 | --- | --- |
-| [Windows 安装包](https://github.com/wonderhate/photo-management/releases/download/v2.7.3/PhotoCollection-Setup-2.7.3-x64.exe) | Windows 10 / 11 x64，安装向导、快捷方式和卸载入口 |
-| [Windows 便携包](https://github.com/wonderhate/photo-management/releases/download/v2.7.3/PhotoCollection-Windows-2.7.3.zip) | 解压后运行 `PhotoCollection.exe`，保留同目录 `_internal` |
-| [SHA-256 校验](https://github.com/wonderhate/photo-management/releases/download/v2.7.3/SHA256SUMS-2.7.3.txt) | 核对下载完整性 |
+| [Windows 安装包](https://github.com/wonderhate/photo-management/releases/download/v2.7.5/PhotoCollection-Setup-2.7.5-x64.exe) | Windows 10 / 11 x64，安装向导、快捷方式和卸载入口 |
+| [Windows 便携包](https://github.com/wonderhate/photo-management/releases/download/v2.7.5/PhotoCollection-Windows-2.7.5-x64.zip) | 解压后运行 `PhotoCollection.exe`，保留同目录 `_internal` |
+| [SHA-256 校验](https://github.com/wonderhate/photo-management/releases/download/v2.7.5/SHA256SUMS.txt) | 核对下载完整性 |
 
-Windows 包无需 Python 或 Node.js。安装器使用当前用户目录，包含升级和保留数据的卸载逻辑；2.7.3 的覆盖安装、跨版本升级与卸载仍待验收。缺少 WebView2 时会运行经过 Microsoft 签名验证的引导程序。应用本身尚无受信任的代码签名，SHA-256 校验不等同于发布者签名。
+安装器与便携包的实际大小和 SHA-256 如下。
+
+- `PhotoCollection-Setup-2.7.5-x64.exe` · 290,490,367 字节 · `72348e9759b7fb7057db4bb9cfa2ac45c7d2876d945dc6a9aaf790bf934c4671`
+- `PhotoCollection-Windows-2.7.5-x64.zip` · 333,532,933 字节 · `c92a118dced60d2bd8fbae537f8f074be08be5de548f19e9217c8a15a89fdeeb`
+
+[隔离 Windows 验收记录](https://github.com/wonderhate/photo-management/actions/runs/47041781288) · [Linux 2.6.1 预览版](https://github.com/wonderhate/photo-management/releases/tag/v2.6.1)
+
+Windows 包无需 Python 或 Node.js。安装器使用当前用户目录，包含升级和保留数据的卸载逻辑；已验证从正式 2.6.1、2.7.3、2.7.4 升级、2.7.5 同版覆盖及卸载重装后的同库重开。缺少 WebView2 时会运行经过 Microsoft 签名验证的引导程序。应用本身尚无受信任的代码签名，SHA-256 校验不等同于发布者签名。
 
 当前不提供 Android / iOS 客户端、手机配对或桌面远程访问。历史版本说明仅用于追溯，请使用最新版本。
 
