@@ -1,0 +1,38 @@
+name: Verify unpublished Windows 2.7.5 assets
+on:
+  push:
+    branches: [codex/windows-2.7.5]
+    paths: ['.github/workflows/verify-windows-draft.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    permissions:
+      # GitHub only lists drafts for repository writers. All API calls below are GET.
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47041781288
+          name: installer-candidate-fa35cb2a0fa4cdd85d8b2bc1b206b36173f58104
+          path: assets
+      - name: Compare existing draft with tested artifact
+        working-directory: assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.tag_name=="v2.7.5")' > "$RUNNER_TEMP/release.json"
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib, json, os
+          d=json.loads((Path(os.environ["RUNNER_TEMP"])/"release.json").read_text())
+          assert d["draft"] and d["target_commitish"]=="fa35cb2a0fa4cdd85d8b2bc1b206b36173f58104"
+          expected={p.name:"sha256:"+hashlib.file_digest(p.open("rb"),"sha256").hexdigest() for p in Path(".").iterdir()}
+          assert {a["name"]:a["digest"] for a in d["assets"]}==expected
+          print(d["id"],d["html_url"],expected)
+          PY
