@@ -1,0 +1,139 @@
+name: Candidate Windows installer acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/windows-2.7.5]
+    paths:
+      - '.github/workflows/candidate-installer.yml'
+      - 'desktop/verify_released_installer.py'
+      - 'desktop/launcher.py'
+permissions:
+  contents: read
+env:
+  PHOTO_AUTOLOAD_AI: '0'
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    outputs:
+      exe_hash: ${{ steps.package.outputs.exe_hash }}
+      sha256: ${{ steps.package.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install the existing build dependencies
+        shell: pwsh
+        run: |
+          python -m venv .venv
+          ./.venv/Scripts/python.exe -m pip install torch==2.14.0 --index-url https://download.pytorch.org/whl/cpu
+          if ($LASTEXITCODE) { throw 'CPU torch installation failed.' }
+          ./.venv/Scripts/python.exe -m pip install -r backend/requirements.txt -r backend/requirements-ai.txt -r backend/requirements-faces.txt -r desktop/requirements.txt
+          if ($LASTEXITCODE) { throw 'Build dependencies failed.' }
+          npm ci --prefix frontend
+          if ($LASTEXITCODE) { throw 'Frontend dependencies failed.' }
+      - name: Install the pinned installer translation
+        shell: pwsh
+        run: |
+          $language='C:/Program Files (x86)/Inno Setup 6/Languages/ChineseSimplified.isl'
+          Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/jrsoftware/issrc/347bf29bc619ca8a644e05ff22879df5c5e5e5ff/Files/Languages/ChineseSimplified.isl' -OutFile $language
+          if ((Get-FileHash -LiteralPath $language -Algorithm SHA256).Hash.ToLower() -ne 'e0b0b350e2245f3c5e65586dfe43d574f6e7f06f2261149aba284954b3fc9a8d') { throw 'Installer translation integrity verification failed.' }
+      - name: Build and identify the candidate
+        id: package
+        shell: pwsh
+        run: |
+          ./build-windows.ps1 -SkipDependencies
+          ./build-installer.ps1
+          New-Item -ItemType Directory -Path candidate
+          $name = "PhotoCollection-Setup-2.7.5-x64.exe"
+          $portable = "PhotoCollection-Windows-2.7.5-x64.zip"
+          Move-Item releases/PhotoCollection-Windows.zip "candidate/$portable"
+          python -m zipfile -t "candidate/$portable"
+          if ($LASTEXITCODE) { throw 'ZIP integrity check failed' }
+          $exeHash = python -c "import hashlib,zipfile,sys; z=zipfile.ZipFile(sys.argv[1]); assert z.testzip() is None; print(hashlib.sha256(z.read('PhotoCollection.exe')).hexdigest())" "candidate/$portable"
+          if ($LASTEXITCODE) { throw 'Portable EXE verification failed' }
+          $exe = Get-Item releases/windows/PhotoCollection/PhotoCollection.exe
+          if ($exe.VersionInfo.ProductVersion -ne '2.7.5' -or (Get-FileHash $exe.FullName).Hash -ne $exeHash) { throw 'Packaged version or EXE mismatch' }
+          "exe_hash=$exeHash" >> $env:GITHUB_OUTPUT
+          Move-Item releases/PhotoCollection-Setup-2.7.5-x64.exe "candidate/$name"
+          $hash = (Get-FileHash "candidate/$name" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $name" | Set-Content candidate/SHA256SUMS.txt -Encoding ascii
+          "$( (Get-FileHash "candidate/$portable").Hash.ToLowerInvariant() )  $portable" | Add-Content candidate/SHA256SUMS.txt -Encoding ascii
+          "sha256=$hash" >> $env:GITHUB_OUTPUT
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-candidate-${{ github.sha }}
+          path: candidate/
+          retention-days: 14
+          compression-level: 0
+          if-no-files-found: error
+  acceptance:
+    needs: build
+    runs-on: windows-2022
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        source: ['2.6.1', '2.7.3', '2.7.4', '2.7.5']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: installer-candidate-${{ github.sha }}
+          path: candidate
+      - run: python -m pip install Pillow
+      - name: Verify installed candidate and persistent library
+        shell: pwsh
+        env:
+          PORTABLE_EXE_SHA256: ${{ needs.build.outputs.exe_hash }}
+          EXPECTED_SHA256: ${{ needs.build.outputs.sha256 }}
+        run: |
+          python desktop/verify_released_installer.py ${{ matrix.source }} --target 2.7.5 --candidate "candidate/PhotoCollection-Setup-2.7.5-x64.exe" --sha256 $env:EXPECTED_SHA256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: candidate-evidence-${{ matrix.source }}-${{ github.sha }}
+          path: .test-artifacts/evidence-${{ matrix.source }}
+          include-hidden-files: true
+          if-no-files-found: warn
+
+  draft:
+    needs: [build, acceptance]
+    if: github.ref == 'refs/heads/codex/windows-2.7.5'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: installer-candidate-${{ github.sha }}
+          path: assets
+      - name: Create unpublished draft from the tested bytes
+        working-directory: assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS.txt
+          # Check both draft releases and refs immediately before the unique create.
+          releases=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.tag_name=="v2.7.5") | .id')
+          tags=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v2.7.5" --jq '.[] | select(.ref=="refs/tags/v2.7.5") | .ref')
+          head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/codex/windows-2.7.5" --jq .object.sha)
+          main=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          [[ -z "$tags" && -z "$releases" && "$head" == "$GITHUB_SHA" && "$main" == "16e4359f2c3662c97de1b89e84748603a14a03fb" ]] || { echo 'Tag, release or branch changed; review before drafting.'; exit 1; }
+          notes="Windows 2.7.5 维护版修复从旧版覆盖安装后桌面本机服务和 WebView2 首页的启动问题。已在隔离 Windows 上验证 2.6.1、2.7.3、2.7.4 升级及 2.7.5 同版覆盖，包含卸载、重装、图库与原片保留。地图包、Linux 与网页版沿用原发行入口。验收记录 https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          gh release create v2.7.5 PhotoCollection-Setup-2.7.5-x64.exe PhotoCollection-Windows-2.7.5-x64.zip SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --title 'PhotoCollection 2.7.5 · Windows 维护版' --notes "$notes"
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/v2.7.5" > "$RUNNER_TEMP/draft.json"
+          python -c "import json,os,pathlib,hashlib; d=json.load(open(os.environ['RUNNER_TEMP']+'/draft.json')); assert d['draft'] and d['target_commitish']==os.environ['GITHUB_SHA']; assert {a['name']:a['digest'] for a in d['assets']}=={p.name:'sha256:'+hashlib.sha256(p.read_bytes()).hexdigest() for p in pathlib.Path('.').iterdir()}; print(d['id'],d['html_url']); print(pathlib.Path('SHA256SUMS.txt').read_text()); print('SHA256SUMS.txt',hashlib.sha256(pathlib.Path('SHA256SUMS.txt').read_bytes()).hexdigest())"
