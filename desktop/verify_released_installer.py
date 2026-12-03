@@ -8,6 +8,7 @@ from pathlib import Path
 import shutil
 import sqlite3
 import subprocess
+import sys
 import tempfile
 import time
 import urllib.request
@@ -137,9 +138,18 @@ def accept(old, packages, work, logs):
         require(len(rows) == 1 and Path(rows[0][0]) == install and rows[0][1] == version, rows)
         require(exe.is_file() and len(list(shortcuts.glob("*.lnk"))) == 2, phase)
 
+    window_failures = []
+
     def window(version, phase):
         status = logs / (phase + ".json")
-        subprocess.run([exe, "--window-check", "--status-file", status], env=env, check=True, timeout=180)
+        try:
+            subprocess.run([exe, "--window-check", "--status-file", status], env=env, check=True, timeout=120)
+        except (subprocess.TimeoutExpired, subprocess.CalledProcessError):
+            if not status.is_file():
+                raise
+            # The frozen exe displays an error dialog on a capability failure.
+            # Record it, then independently verify migration, backups and uninstall.
+            window_failures.append(phase)
         health = json.loads(status.read_text(encoding="utf-8"))
         require(health["window_loaded"] and health["version"] == version and Path(health["data_dir"]) == data, health)
 
@@ -174,6 +184,9 @@ def accept(old, packages, work, logs):
             require(config.read_bytes() == config_bytes and digest(original) == original_hash
                     and digest(exported) == export_hash, "Configuration, original or export changed")
 
+        candidate_profile = work / "legacy-webview-copy"
+        if old == "2.6.1":
+            shutil.copytree(profile / "PhotoCollection/webview", candidate_profile)
         setup(TARGET, "overlay")
         preserved(schema)
         window(TARGET, "upgraded-window")
@@ -186,10 +199,18 @@ def accept(old, packages, work, logs):
         setup(TARGET, "reinstall")
         window(TARGET, "reinstalled-window")
         preserved(28)
+        if old == "2.6.1":
+            # Probe the source fix separately against the shipped backend and a
+            # copy of the retained OLD profile, never a warmed target profile.
+            candidate = subprocess.run([sys.executable, "-m", "desktop.test_desktop_url",
+                exe, candidate_profile, logs / "source-window.json"], cwd=ROOT, env=env, timeout=150)
         remove("final-uninstall")
         preserved(28)
-        (logs / "passed.json").write_text(json.dumps(dict(source=old, target=TARGET, old_schema=schema,
-            original_sha256=original_hash, export_sha256=export_hash, backups=len(new_backups), records=records)))
+        (logs / "library-checks.json").write_text(json.dumps(dict(source=old, target=TARGET, old_schema=schema,
+            original_sha256=original_hash, export_sha256=export_hash, backups=len(new_backups), records=records, failed_windows=window_failures)))
+        if old == "2.6.1":
+            require(candidate.returncode == 0, "Source window regression probe failed")
+        require(not window_failures, window_failures)
     finally:
         runtime = profile / "PhotoCollection/logs"
         if runtime.is_dir():
