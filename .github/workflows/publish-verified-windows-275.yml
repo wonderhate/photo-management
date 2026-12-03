@@ -1,0 +1,39 @@
+name: Publish verified Windows 2.7.5 draft
+on:
+  push:
+    branches: [codex/windows-2.7.5]
+    paths: ['.github/workflows/publish-verified-windows-275.yml']
+permissions:
+  contents: write
+concurrency: publish-existing-windows-275
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check the exact draft and publish without changing latest
+        shell: python
+        run: |
+          import json, os, urllib.request
+          root = 'https://api.github.com/repos/wonderhate/photo-management'
+          headers = {'Authorization': 'Bearer '+os.environ['GH_TOKEN'], 'Accept':'application/vnd.github+json'}
+          def get(path):
+              with urllib.request.urlopen(urllib.request.Request(root+path, headers=headers),timeout=30) as r:
+                  return json.load(r)
+          path = '/releases/467298186'
+          commit = 'fa35cb2a0fa4cdd85d8b2bc1b206b36173f58104'
+          expected = {
+              'PhotoCollection-Setup-2.7.5-x64.exe':'72348e9759b7fb7057db4bb9cfa2ac45c7d2876d945dc6a9aaf790bf934c4671',
+              'PhotoCollection-Windows-2.7.5-x64.zip':'c92a118dced60d2bd8fbae537f8f074be08be5de548f19e9217c8a15a89fdeeb',
+              'SHA256SUMS.txt':'01c3843398187ce90e1ae47db339c97a7cb113efb4ab43582ce0a9a8bcb8c5d8'}
+          d = get(path)
+          assert d['id']==467298186 and d['tag_name']=='v2.7.5' and d['draft'] and not d['prerelease']
+          assert d['target_commitish']==commit and len(d['assets'])==3
+          assert {a['name']:a['digest'] for a in d['assets'] if a['state']=='uploaded'}=={k:'sha256:'+v for k,v in expected.items()}
+          assert get('/releases/latest')['tag_name']=='v2.7.4'
+          assert not any(r['ref']=='refs/tags/v2.7.5' for r in get('/git/matching-refs/tags/v2.7.5'))
+          request=urllib.request.Request(root+path,method='PATCH',headers={**headers,'Content-Type':'application/json'},data=json.dumps({'draft':False,'make_latest':'false'}).encode())
+          with urllib.request.urlopen(request,timeout=60) as r: result=json.load(r)
+          assert result['id']==467298186 and result['draft'] is False
+          print(result['html_url'])
