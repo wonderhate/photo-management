@@ -1,0 +1,97 @@
+name: Candidate Windows installer acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/released-installer-acceptance]
+    paths:
+      - '.github/workflows/candidate-installer.yml'
+      - 'desktop/verify_released_installer.py'
+      - 'desktop/launcher.py'
+permissions:
+  contents: read
+env:
+  PHOTO_AUTOLOAD_AI: '0'
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    outputs:
+      sha256: ${{ steps.package.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install the existing build dependencies
+        shell: pwsh
+        run: |
+          python -m venv .venv
+          ./.venv/Scripts/python.exe -m pip install torch==2.14.0 --index-url https://download.pytorch.org/whl/cpu
+          if ($LASTEXITCODE) { throw 'CPU torch installation failed.' }
+          ./.venv/Scripts/python.exe -m pip install -r backend/requirements.txt -r backend/requirements-ai.txt -r backend/requirements-faces.txt -r desktop/requirements.txt
+          if ($LASTEXITCODE) { throw 'Build dependencies failed.' }
+          npm ci --prefix frontend
+          if ($LASTEXITCODE) { throw 'Frontend dependencies failed.' }
+      - name: Install the pinned installer translation
+        shell: pwsh
+        run: |
+          $language='C:/Program Files (x86)/Inno Setup 6/Languages/ChineseSimplified.isl'
+          Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/jrsoftware/issrc/347bf29bc619ca8a644e05ff22879df5c5e5e5ff/Files/Languages/ChineseSimplified.isl' -OutFile $language
+          if ((Get-FileHash -LiteralPath $language -Algorithm SHA256).Hash.ToLower() -ne 'e0b0b350e2245f3c5e65586dfe43d574f6e7f06f2261149aba284954b3fc9a8d') { throw 'Installer translation integrity verification failed.' }
+      - name: Build and identify the candidate
+        id: package
+        shell: pwsh
+        run: |
+          ./build-windows.ps1 -SkipDependencies
+          ./build-installer.ps1
+          New-Item -ItemType Directory -Path candidate
+          $name = "PhotoCollection-Setup-2.7.4-candidate-$env:GITHUB_SHA-x64.exe"
+          Move-Item releases/PhotoCollection-Setup-2.7.4-x64.exe "candidate/$name"
+          $hash = (Get-FileHash "candidate/$name" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $name" | Set-Content candidate/SHA256SUMS.txt -Encoding ascii
+          "sha256=$hash" >> $env:GITHUB_OUTPUT
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-candidate-${{ github.sha }}
+          path: candidate/
+          retention-days: 14
+          compression-level: 0
+          if-no-files-found: error
+  acceptance:
+    needs: build
+    runs-on: windows-2022
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        source: ['2.6.1', '2.7.3', '2.7.4']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: installer-candidate-${{ github.sha }}
+          path: candidate
+      - run: python -m pip install Pillow
+      - name: Verify installed candidate and persistent library
+        shell: pwsh
+        env:
+          EXPECTED_SHA256: ${{ needs.build.outputs.sha256 }}
+        run: |
+          python desktop/verify_released_installer.py ${{ matrix.source }} --candidate "candidate/PhotoCollection-Setup-2.7.4-candidate-$env:GITHUB_SHA-x64.exe" --sha256 $env:EXPECTED_SHA256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: candidate-evidence-${{ matrix.source }}-${{ github.sha }}
+          path: .test-artifacts/evidence-${{ matrix.source }}
+          include-hidden-files: true
+          if-no-files-found: warn

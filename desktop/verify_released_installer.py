@@ -109,7 +109,7 @@ def populate(exe, env, work, logs, original):
             process.wait()
 
 
-def accept(old, packages, work, logs):
+def accept(old, packages, work, logs, source_probe):
     from PIL import Image
     from verify_installer import registration
 
@@ -185,7 +185,7 @@ def accept(old, packages, work, logs):
                     and digest(exported) == export_hash, "Configuration, original or export changed")
 
         candidate_profile = work / "legacy-webview-copy"
-        if old == "2.6.1":
+        if source_probe:
             shutil.copytree(profile / "PhotoCollection/webview", candidate_profile)
         setup(TARGET, "overlay")
         preserved(schema)
@@ -199,7 +199,7 @@ def accept(old, packages, work, logs):
         setup(TARGET, "reinstall")
         window(TARGET, "reinstalled-window")
         preserved(28)
-        if old == "2.6.1":
+        if source_probe:
             # Probe the source fix separately against the shipped backend and a
             # copy of the retained OLD profile, never a warmed target profile.
             candidate = subprocess.run([sys.executable, "-m", "desktop.test_desktop_url",
@@ -208,7 +208,7 @@ def accept(old, packages, work, logs):
         preserved(28)
         (logs / "library-checks.json").write_text(json.dumps(dict(source=old, target=TARGET, old_schema=schema,
             original_sha256=original_hash, export_sha256=export_hash, backups=len(new_backups), records=records, failed_windows=window_failures)))
-        if old == "2.6.1":
+        if source_probe:
             require(candidate.returncode == 0, "Source window regression probe failed")
         require(not window_failures, window_failures)
     finally:
@@ -221,7 +221,11 @@ def accept(old, packages, work, logs):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("source", choices=DIGESTS)
+    parser.add_argument("--candidate", type=Path)
+    parser.add_argument("--sha256")
     args = parser.parse_args()
+    if bool(args.candidate) != bool(args.sha256):
+        parser.error("--candidate and --sha256 must be supplied together")
     require(os.name == "nt" and os.environ.get("RUNNER_ENVIRONMENT") == "github-hosted"
             and os.environ.get("GITHUB_ACTIONS") == "true", "Requires a disposable hosted Windows runner")
     root = ROOT / ".test-artifacts"
@@ -229,8 +233,18 @@ def main():
     work = Path(tempfile.mkdtemp(prefix="released-", dir=root))
     logs = root / ("evidence-" + args.source)
     logs.mkdir()
-    packages = {v: installer(v, work) for v in dict.fromkeys((args.source, TARGET))}
-    accept(args.source, packages, work, logs)
+    if args.candidate:
+        path = args.candidate.resolve(strict=True)
+        actual = digest(path)
+        require(actual == args.sha256 and actual != DIGESTS[TARGET], "Candidate hash mismatch or released binary")
+        packages = {TARGET: path}
+        if args.source != TARGET:
+            packages[args.source] = installer(args.source, work)
+        (logs / "candidate.json").write_text(json.dumps(dict(commit=os.environ["GITHUB_SHA"],
+            sha256=actual, source_sha256=digest(packages[args.source]), filename=path.name)))
+    else:
+        packages = {v: installer(v, work) for v in dict.fromkeys((args.source, TARGET))}
+    accept(args.source, packages, work, logs, source_probe=args.source == "2.6.1" and not args.candidate)
 
 
 if __name__ == "__main__":
