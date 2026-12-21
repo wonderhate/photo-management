@@ -7,6 +7,7 @@ from sqlalchemy import select
 from ..config import SCAN_PATHS, DATA, MODELS, EXPORTS, EXTENSIONS
 from ..models import Session, Photo, now
 from . import jobs, import_service
+from .. import source_health
 from .directory_hints import DirectoryHints
 
 _lock=Lock()
@@ -53,7 +54,8 @@ def _scan(job_id, force=False):
         return path.is_symlink() or getattr(path,'is_junction',lambda:False)() or _key(resolved) in generated or any(resolved==d or d in resolved.parents for d in excluded)
     for root in paths:
         jobs.check(job_id);folder=Path(root)
-        state={'path':root,'state':'connected','checked_at':now(),'files':0,'missing':0,'changed':0,'removed':0,'errors':0,'missing_ids':[],'changed_ids':[]}
+        state={'path':root,'state':'connected','checked_at':now(),'files':0,'missing':0,'changed':0,'removed':0,'errors':0,
+               'missing_ids':[],'changed_ids':[],'health_counts':{'healthy':0,'missing':0,'changed':0,'unreadable':0}}
         seen=set();errors=[]
         if not folder.is_dir():state['state']='disconnected'
         elif blocked(folder):state['state']='excluded'
@@ -77,15 +79,19 @@ def _scan(job_id, force=False):
                 key=_key(Path(path))
                 if key not in seen:
                     state['missing']+=1
+                    state['health_counts']['missing']+=1
                     if len(state['missing_ids'])<100:state['missing_ids'].append(photo_id)
                 else:
                     try:
                         observed=import_service.file_hash(Path(path),job_id) if key in candidates else _hashes.get(key)
                         hashes[key]=observed
-                        if observed is not None and observed!=digest:
+                        classification=source_health.inspect(Path(path),digest,observed)['state']
+                        state['health_counts'][classification]=state['health_counts'].get(classification,0)+1
+                        if classification=='changed':
                             state['changed']+=1
                             if len(state['changed_ids'])<100:state['changed_ids'].append(photo_id)
-                    except OSError:state['errors']+=1;state['state']='partial'
+                    except OSError:
+                        state['errors']+=1;state['state']='partial';state['health_counts']['unreadable']+=1
         summaries.append(state)
     # Existing import code verifies hashes and relinks missing same-hash sources.
     # Recheck tombstones at import time, including removals during enumeration.

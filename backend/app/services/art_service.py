@@ -17,7 +17,7 @@ from ..art_schemas import ArtLayout, ArtGenerate, ArtBatchGenerate, ArtTitleRequ
 from ..config import DATA, EXPORTS
 from ..models import Artwork, Photo, Session, uid
 from ..watermark.signatures import signature_image, paste_signature
-from . import art_credentials, jobs, export_registry
+from . import art_credentials, jobs, export_registry, qwen_ledger
 from .thumbnail_service import open_image
 
 pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix='watercolor')
@@ -207,12 +207,24 @@ def update_layout(session, item: Artwork, layout: ArtLayout) -> dict:
 def request_for_job(job_id: str, **kwargs):
     jobs.update(job_id, request_id='', provider='Qwen', model=kwargs.get('json',{}).get('model',''))
     jobs.mark_submitted(job_id)
+    request_payload = kwargs.get('json', {})
     try:
         response = request_api(_request_id=lambda value:jobs.update(job_id,request_id=value), **kwargs)
     except Exception:
         jobs.update(job_id, billing_state='unknown')
+        state = jobs.get(job_id) or {}
+        qwen_ledger.record(qwen_ledger.event(state.get('request_id') or f'job:{job_id}', qwen_ledger.payload_hash(request_payload),
+            status='unknown', model=state.get('model'), cost_evidence='provider response unavailable'))
         raise
     jobs.update(job_id, billing_state='responded')
+    state = jobs.get(job_id) or {}
+    usage = response.get('usage') if isinstance(response, dict) else None
+    evidence = response.get('cost_evidence') if isinstance(response, dict) else None
+    cost = response.get('estimated_cost') if isinstance(response, dict) else None
+    if cost is None and not evidence:
+        evidence = 'provider response has no cost field'
+    qwen_ledger.record(qwen_ledger.event(state.get('request_id') or f'job:{job_id}', qwen_ledger.payload_hash(request_payload),
+        status='succeeded', model=state.get('model'), usage=usage, cost=cost, cost_evidence=evidence))
     return response
 
 

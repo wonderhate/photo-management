@@ -28,6 +28,8 @@ from .schemas import AlbumDeleteRequest
 from .schemas import AnnotationResult
 from .services import album_service
 from .services import rating_service
+from .recovery_routes import router as recovery_router
+from .qwen_ledger_routes import router as qwen_ledger_router
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
@@ -89,6 +91,8 @@ app.include_router(frame_router)
 from .catalog_routes import router as catalog_router
 from . import runtime_control
 app.include_router(catalog_router)
+app.include_router(recovery_router)
+app.include_router(qwen_ledger_router)
 app.add_middleware(CORSMiddleware, allow_origins=['http://localhost:5173','http://127.0.0.1:5173','http://localhost:8000','http://127.0.0.1:8000'], allow_methods=['GET','POST','PATCH','DELETE','PUT'], allow_headers=['Content-Type','X-PhotoCollection-Session','X-PhotoCollection-Library'], expose_headers=['X-PhotoCollection-Session','X-PhotoCollection-Library'])
 
 # Keep these exact-host rules aligned with edgeone.json. Google resources are
