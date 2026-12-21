@@ -223,6 +223,7 @@ test('storage directories can be selected, saved for restart and cancelled',asyn
     '/search/index':{available:true,indexed:0,total:0,pending:0,job_id:null,error:null},
     '/faces/import-policy':{enabled:false,available:false,reason:'models_unavailable'},
     '/workspace/catalogs':{current:{path:current.data_dir,name:'Photo Library',library_id:'synthetic-library',photo_count:0,schema_version:3},recent:[],pending:null,locked:false,migration_pending:false,managed_restart:false,switching:false,error:null},
+    '/qwen/ledger/monthly':{months:[]},
   };
   await page.route('**/api/**',async route=>{
     const request=route.request(),key=new URL(request.url()).pathname.slice(4);

@@ -32,7 +32,7 @@
 | `AIStudio.tsx` | `74d23c87df7f5ae388bd36b8d318a92b67c38d71c35e66f7bcdafe1b039eb9f7` | `0afba10eb0953ef85399d395b94e25d425da1ed27ec579edae931f7fa5891639` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
 | `AlbumsPage.tsx` | `f1808abee7ea6adf9ca07956dfe253c7f27ed2c3baa655445df4b22d792fd827` | `16ef73872f2afc72a919af4d6cd030067dfc8ca90f3464b164d02e55ef0ebd88` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
 | `AnalysisPages.tsx` | `2a6f98d06b5cad0356938fff113990881b0362af6c95e3c4fc5bca0a0b423fcc` | `00dcee0c0c1bb66154dc04f99fa643eaf8b791a46a4a1b27c355dc3400761efb` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
-| `App.tsx` | `4500f0bc519f6786196edf17b81fac332f621ff1604bf9b2fc50aaf7df58c170` | `57afd748687b4c50e03d34d0e09777b45959b7daceb3892c7b93996a0c90ac1a` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
+| `App.tsx` | `04a6090e9709ab5f2d8e2546017a10ef2e8fb76040d8f28276bf06008081f1db` | `57afd748687b4c50e03d34d0e09777b45959b7daceb3892c7b93996a0c90ac1a` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
 | `BatchEditDialog.tsx` | `500c3f2f3cd8402fe30e5e5b3309f27c8056e578252ef33d5b239730d8c6d951` | `8174045c74a51be8ca77ac66d66d96dc6ad0c8b47676009cb2ebd78a7872b78e` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
 | `ComparePage.tsx` | `030e20d51ee6e9d3f15e2e2447b991145edbea69bfa5cb2f95c12dc03cb0276e` | `bda4fae6744e65eab55cb94210f7fc63df598dcdd63a63f826387e9cebdfc6e7` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
 | `FaceGroupDecisions.tsx` | `46542ad332f77672adec194c7702ae5c2363503995bad616d5a765bae8807be8` | `296f6d72c6b31fa4c1e614b49b3b82e09e45b8a719c53c56ec65e3e4871335cb` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
@@ -40,14 +40,14 @@
 | `FilmTrain.tsx` | `6199424fe373304f815214b841e51365149d602cffb44e3dd8ac7782bf1949df` | `b6d8b4d0f67f2e080353ed08f8f4116745debcd685df72918f8f8baf6aa0f696` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
 | `RatingColorLabel.tsx` | `3461efc97007a26a43e2cf4a3fe51db2d0a261543715ad83a2aa9cd204bbc556` | `f5c858718e584fd8d271f5f7d68b11472d1eb799eff833e4be78254711ab0d84` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
 | `RuleAlbumDialog.tsx` | `9bc2e7f3a59a350a3f376b59526c564fc2ae70cd408a6c96a98f9ea2c702cb9a` | `d71ec5085b1ec2bebee1db35b212f7ae5ee1a60133c643912b631553de921ab4` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
-| `SettingsPage.tsx` | `848f917afcd4f537a7906298d9b2ce7f504bd6cc973930295b4f3db9327af683` | `7d0cc1f15ac2691b34e708228dd3db0d56668f4e4b4c5c895a6e6973bd52afde` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
+| `SettingsPage.tsx` | `0b6a5a13a62edbd89da23f6e1d57931afc23cfa23c344def71c153c2e06a49c2` | `7d0cc1f15ac2691b34e708228dd3db0d56668f4e4b4c5c895a6e6973bd52afde` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
 | `TimelinePage.tsx` | `9dd7c4be617b8226524075957002c16234ab5ec40f46a8e7cb8ca7536a27e689` | `3ef88cee3e4bfb10c231b089eef832138c89fd00dce139da10eb73504a2a14ac` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
 | `WatermarkExportDialog.tsx` | `dc972abfb66212ca3a7b998bbcc80cef24d6b69dec293fb0a64c6bd51b51d17f` | `39820163674706afe5e02d62123eab7922bc2230b55a8fb7c5580c4235f831a3` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
 | `WatermarkGalleryPage.tsx` | `dcafd12e9a69e842dd06c7d7613284fac3b9f568d9f10a573418965869b9e095` | `658f6b1f4856c3c54865eab037c6a756599b4241199a011e1ceb774d19d43adc` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
 | `WatermarkPage.tsx` | `21955be164bfbdbb7a56e511f09bbdb8a7db5fa8def1d15603164b48a95e0a77` | `561281792d516c7d450222a4c2e467bd263c6728b97c771fe207213260ddb683` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
 | `ai-studio.css` | `6a58e3f15f3b91dd561cada83c3a1b95604170a3a9c47ce301091b2cd3ccca3f` | `cc62a0d72bf6d71ed24122f15ef6b26c89b92f504309cf9877fdf6b29f8ec735` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
 | `api.ts` | `07182798ac483468b4a3c2f06dbe288a89febaceec984fb05850ba8f43409af9` | `a7b50597610e223f187e9fd1958ab3446c0456c112f9c1c2d13a136b78aa7285` | 适配 | 共享接口和交互契约，运行时差异通过 adapter 保持 |
-| `archive.css` | `f5ac26c060c8ced667fde891184f01d7fb341dc5713a4b4768e2a0853b115fa3` | `5996345eed92741a13898603f5c4e75cfd2e50022ebefd9df4ec00c9b0a77461` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
+| `archive.css` | `62e0682d9878ddbf69afd81d1ad2a29d9c50f8015d88cc0ae5570f5b6260491f` | `5996345eed92741a13898603f5c4e75cfd2e50022ebefd9df4ec00c9b0a77461` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
 | `browser/DemoExperience.tsx` | `5ef0240e1f8f6e7286f8c2b1460efe50974bc82f78441b0f71f2caa399f91395` | `ee5ac3fa5621183863e4e564a0cda71a4d6ef70eaf1a32471a59b82c61b73cfd` | 适配 | 共享接口和交互契约，运行时差异通过 adapter 保持 |
 | `browser/PublicSite.tsx` | `523d5e466c8071e30d27ea6c3903d499e757106e9e8cdd4ee78e30e8741d204b` | `87e5b73983d2aa13d4c754d7828aaf18749b5073616f9d311d54a5456cc3f562` | 适配 | 共享接口和交互契约，运行时差异通过 adapter 保持 |
 | `browser/Settings.tsx` | `df34542516b3f1c085127ef3a4cba2bd2ed5a50247894d2de4b4714247a78f3b` | `cb843ddb09d281ca850301119e1f799e7d2b0c37de00b09bc599197295ba3fde` | 适配 | 共享接口和交互契约，运行时差异通过 adapter 保持 |
@@ -56,7 +56,7 @@
 | `browser/ToolsPage.tsx` | `b2d4aa36aec16b7acfac220ed709ce1f3c3c801a9a9ee382e8f852dcb98cd473` | `e6db91be1adc18a6c5f04c5750f0e165375e4f7b7a92c7ec532cb29e42a9e4d8` | 适配 | 共享接口和交互契约，运行时差异通过 adapter 保持 |
 | `browser/ai-studio.ts` | `92713f3b8a275d3795aede08bf46e1fcd6349393d91be32a1ef8cf3d4d24da51` | `d82af4bb53979a5b7b8127f4d526415226b62ecf8df4c6a5acdb345e0ed22d6c` | 独占 | 浏览器、桌面、文件系统、worker 或网络能力不同，保留边界 |
 | `browser/api.ts` | `35cecc514e255ecf0f0ee922e32eb68ffff370b47f2a34762b3516046c6ec49e` | `95ee615bb2285d64fa50ba00e4f894999fe1c52790e510963c1d705204db8512` | 独占 | 浏览器、桌面、文件系统、worker 或网络能力不同，保留边界 |
-| `browser/browser.css` | `9200cbdb9efc9752d0bd099e9bec3e1b4de52f488bb9a3d343b316138ba9a323` | `0f3a04d54fac837a2379be43e8920f49b74dfefe45805cbe718fbea6f4f41888` | 独占 | 浏览器、桌面、文件系统、worker 或网络能力不同，保留边界 |
+| `browser/browser.css` | `4bcffa6e853b9e17f18e2d28cb1224c09a287802eec7789d2a8055d53a8eb089` | `0f3a04d54fac837a2379be43e8920f49b74dfefe45805cbe718fbea6f4f41888` | 独占 | 浏览器、桌面、文件系统、worker 或网络能力不同，保留边界 |
 | `browser/cloud.ts` | `9469fb98eacc23804573e0d9ac4fc71f8e4038bda63965878a4723e6161fc513` | `6be733235cd6b4d23ea99f437840d81a91f06a6cf6b28b34ecf490280f9c6cdd` | 独占 | 浏览器、桌面、文件系统、worker 或网络能力不同，保留边界 |
 | `browser/collage-render.ts` | `b6b51df48b245f035f00d195e8948eb4ca0e476e85e0c59df62609da8f3a6887` | `867a1d545ca837951678cdc73e7db34282d375141aa4ea2dc68bc6f53d384a0b` | 独占 | 浏览器、桌面、文件系统、worker 或网络能力不同，保留边界 |
 | `browser/collage-session.ts` | `9d08f5248f02b560da63553a5605f0dd546c724a679dcdaab087916b4c97f675` | `505ac79385802a1fc02d32775ee7bd4b559d2b4b416bf862b10dc82061dc1aed` | 独占 | 浏览器、桌面、文件系统、worker 或网络能力不同，保留边界 |
