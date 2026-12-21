@@ -55,6 +55,8 @@ def apply_window_theme(window, light: bool) -> None:
     try:
         import ctypes
         hwnd = getattr(window.native, 'hwnd', None) or getattr(window.native, '_hwnd', None)
+        if not hwnd and hasattr(window.native, 'Handle'):
+            hwnd = ctypes.c_void_p(window.native.Handle.ToInt64())
         if not hwnd: return
         value = ctypes.c_int(0 if light else 1)
         ctypes.windll.dwmapi.DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, ctypes.byref(value), ctypes.sizeof(value))
@@ -178,16 +180,46 @@ def main() -> None:
             webview.settings['ALLOW_DOWNLOADS'] = True
             initial_light = prefers_light_theme()
             window=webview.create_window('光影集 · 摄影管理', url+(args.window_check_path if args.window_check else ''), width=1440, height=960, min_size=(900, 650), background_color=window_background(initial_light))
+            first_paint = threading.Event()
+            if os.name == 'nt':
+                # Keep WebView2 painting while the page resolves its stored theme.
+                def before_show():
+                    window.native.Opacity = 0
+                window.events.before_show += before_show
             window_check_result={}
             def shown() -> None:
-                apply_window_theme(window, initial_light)
                 if os.name == 'nt':
+                    from System import Action
+                    apply_window_theme(window, initial_light)
+                    first_paint.wait(5)  # Reveal even if navigation fails.
+                    if window.events.closed.is_set(): return
+                    def reveal():
+                        try:
+                            from System.Drawing import ColorTranslator
+                            color = ColorTranslator.FromHtml(window.background_color)
+                            window.native.BackColor = color
+                            window.native.webview.DefaultBackgroundColor = color
+                        finally:
+                            window.native.Opacity = 1
+                    window.native.Invoke(Action(reveal))
                     from desktop.native_file_drag import NativeFileDrag
                     from backend.app.services.file_actions import install_native_drag
                     install_native_drag(NativeFileDrag(window.native))
             window.events.shown += shown
             def loaded() -> None:
-                apply_window_theme(window, page_prefers_light_theme(window, initial_light))
+                light = page_prefers_light_theme(window, initial_light)
+                apply_window_theme(window, light)
+                if os.name == 'nt' and not first_paint.is_set():
+                    window.background_color = window_background(light)
+                    window.evaluate_js("""new Promise(resolve => {
+                        const observer = new PerformanceObserver(entries => {
+                            if (entries.getEntriesByName('first-contentful-paint').length) {
+                                observer.disconnect();
+                                resolve(true);
+                            }
+                        });
+                        observer.observe({type:'paint', buffered:true});
+                    })""", lambda _: first_paint.set())
                 follow_browser_fullscreen(window)
                 if args.window_check:
                     # A WebView load event can also mean a blank React shell or

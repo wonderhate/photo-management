@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
-import {readFileSync,readdirSync} from 'node:fs';
+import {readFileSync,readdirSync,realpathSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {createHash,randomBytes} from 'node:crypto';
 import {emptyPortfolio} from './src/browser/portfolio';
@@ -23,7 +23,9 @@ export default defineConfig(({mode,command})=>{
     const rules=JSON.parse(readFileSync(fileURLToPath(new URL('../edgeone.json',import.meta.url)),'utf8')).headers;
     for(const rule of rules)if(rule.source.endsWith('*')?path.startsWith(rule.source.slice(0,-1)):path===rule.source)for(const h of rule.headers)res.setHeader(h.key,h.key==='Content-Security-Policy'?h.value.replace("script-src 'self'",`script-src 'self' 'nonce-${nonce}'`).replace("connect-src 'self' blob: wss:",`connect-src 'self' blob: wss: ws://127.0.0.1:9000 ws://localhost:9000 ws://127.0.0.1:${port} ws://localhost:${port}`):h.value);
   }
-  return {html:{cspNonce:nonce},define:{'import.meta.env.VITE_APP_RUNTIME':JSON.stringify(browser?'browser':'desktop'),'import.meta.env.VITE_PUBLIC_SHOWCASE':JSON.stringify(showcase?'true':'false')},plugins:[react(),tailwindcss(),{
+  // Match Vite's resolved HTML entry even through a cross-drive Windows junction.
+  return {root:realpathSync(new URL('.',import.meta.url)),
+    html:{cspNonce:nonce},define:{'import.meta.env.VITE_APP_RUNTIME':JSON.stringify(browser?'browser':'desktop'),'import.meta.env.VITE_PUBLIC_SHOWCASE':JSON.stringify(showcase?'true':'false')},plugins:[react(),tailwindcss(),{
     name:'shared-raw-assets',
     configureServer(server:any){server.middlewares.use((req:any,res:any,next:any)=>{
       const fontPrefix='/local-assets/signatures/',assetPath=(req.url||'').split('?')[0],fontDir=fileURLToPath(new URL('../backend/app/assets/signatures/',import.meta.url));

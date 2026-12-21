@@ -5,7 +5,8 @@
 :root:root[data-theme] body{color:var(--text);background:var(--bg);font-family:var(--font-sans);line-height:1.55;-webkit-font-smoothing:antialiased;transition:background-color var(--dur-normal) var(--ease-glass),color var(--dur-normal) var(--ease-glass)}
 :root:root[data-theme] button{color:var(--text);background:var(--surface-2);border-color:var(--border-subtle);border-radius:var(--radius-md);font-size:13px;min-height:36px;padding:7px 14px;transition:background-color var(--dur-fast) var(--ease-glass),border-color var(--dur-fast) var(--ease-glass),color var(--dur-fast) var(--ease-glass),filter var(--dur-fast) var(--ease-glass),transform var(--dur-fast) var(--ease-glass)}
 :root:root[data-theme] button:hover{background:var(--accent-soft);border-color:var(--accent-border);filter:brightness(1.06)}
-:root:root[data-theme] button:active:not(:disabled){transform:scale(.97)}
+/* Map pins use transform to stay anchored to their coordinates. */
+:root:root[data-theme] button:active:not(:disabled,.satellite-photo-pin,.globe-pin){transform:scale(.97)}
 :root:root[data-theme] button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);border-radius:var(--radius-pill);font-weight:600}
 :root:root[data-theme=light] button.primary{color:var(--accent-ink)}
 :root:root[data-theme] button.primary:hover{filter:brightness(1.06)}

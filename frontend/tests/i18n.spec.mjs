@@ -65,7 +65,7 @@ test('English interface covers pages, dialogs and live language changes',async({
   page.once('dialog',async dialog=>{expect(dialog.message()).toContain('Person Album Name');expect(dialog.defaultValue()).toBe(person.name);await dialog.dismiss()});
   await page.getByRole('button',{name:'Create Person Album',exact:true}).click();
   await page.goto('/?page=albums');
-  await page.getByRole('button',{name:'New Album',exact:true}).click();
+  await page.locator('.album-create-actions').getByRole('button',{name:'New Album',exact:true}).click();
   await checkEnglish('album dialog');
   await page.getByLabel('Album Name',{exact:true}).fill('用户自定义影集');
   await page.getByRole('button',{name:'Add Photos Manually',exact:true}).click();
@@ -76,7 +76,7 @@ test('English interface covers pages, dialogs and live language changes',async({
   await expect(page.locator('.album-card h3')).toContainText(['用户自定义影集']);
   await checkEnglish('saved user album');
   await page.goto('/?page=smart');
-  await page.getByRole('button',{name:'New Smart Album',exact:true}).click();
+  await page.locator('.album-create-actions').getByRole('button',{name:'New Smart Album',exact:true}).click();
   await checkEnglish('smart album dialog');
   await page.getByRole('dialog').getByRole('button',{name:'Close',exact:true}).click();
   await page.goto('/?page=settings');

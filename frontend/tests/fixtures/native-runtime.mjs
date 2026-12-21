@@ -1,4 +1,15 @@
 import {test as base,expect} from '@playwright/test';
+import {readdirSync} from 'node:fs';
+
+// The core loader and native implementation share a basename. Hash order varies by build.
+export async function editorAdapterModule(page){
+  const files=readdirSync(new URL('../../dist/assets/',import.meta.url));
+  for(const file of files.filter(f=>/^editor-adapter-.*\.js$/.test(f))){
+    const url='/assets/'+file;
+    if(await page.evaluate(async path=>typeof (await import(path)).createEditorServices==='function',url))return url;
+  }
+  throw new Error('Missing native createEditorServices export');
+}
 
 // Each browser context is fresh; the isolated native server's library is shared.
 // Restore tool defaults between cases, never against an installed/personal library.
