@@ -1,3 +1,4 @@
+import GlassSelect from './GlassSelect';
 import {PhotoSimilarityContext} from './workspace/PhotoSimilarityContext';
 import {useCameraName} from './workspace/CameraNames';
 import MediaImage from './media/MediaImage';
@@ -89,7 +90,7 @@ export function SearchBox({value,options,onFilter,onSemantic,onSearch,literalFie
   }
   const icons={camera_model:<Camera size={13}/>,lens_model:<Focus size={13}/>,tag:<TagIcon size={13}/>,search:<FileText size={13}/>,text:<FileText size={13}/>};
   const kindNames={camera_model:t("相机"),lens_model:t("镜头"),tag:t("标签"),search:t("文件名"),text:bt('文字','Text')};
-  return <div className="photo-search-controls"><select className="search-mode" aria-label={bt('搜索方式','Search mode')} value={mode} onChange={e=>{setMode(e.target.value as SearchMode);setOpen(false);setActive(-1)}}><option value="natural" disabled={IS_BROWSER}>{bt('自然语言','Natural language')}</option><option value="text">{bt('全部文字','All text')}</option><option value="filename">{bt('文件名','File name')}</option><option value="semantic" disabled={IS_BROWSER}>{bt('画面语义','Visual meaning')}</option></select><label className="search search-autocomplete" ref={boxRef}><Search size={16}/>
+  return <div className="photo-search-controls"><GlassSelect className="search-mode" aria-label={bt('搜索方式','Search mode')} value={mode} onChange={e=>{setMode(e.target.value as SearchMode);setOpen(false);setActive(-1)}}><option value="natural" disabled={IS_BROWSER}>{bt('自然语言','Natural language')}</option><option value="text">{bt('全部文字','All text')}</option><option value="filename">{bt('文件名','File name')}</option><option value="semantic" disabled={IS_BROWSER}>{bt('画面语义','Visual meaning')}</option></GlassSelect><label className="search search-autocomplete" ref={boxRef}><Search size={16}/>
     <input aria-label={bt('搜索照片','Search photos')} maxLength={256} placeholder={t("试试：上个月用 50mm 拍的照片")} value={draft} onChange={e=>{setDraft(e.target.value);setOpen(true);setActive(-1);if(!e.target.value)submit(mode,'')}} onFocus={()=>setOpen(true)} onKeyDown={key}/>
     {open&&shown.length>0&&<div className="autocomplete-panel">{shown.map((item,i)=><button key={item.kind+item.value} className={i===active?'active':''} onMouseDown={e=>{e.preventDefault();pick(item)}} onMouseEnter={()=>setActive(i)}>{icons[item.kind]}<span className="ac-label">{item.label}</span><small>{kindNames[item.kind]}</small></button>)}{tagLoading?<small role="status">{bt('正在搜索标签…','Searching tags…')}</small>:tagResult?.key===tagKey&&tagResult.error?<small role="status">{bt('标签建议暂不可用，可继续文字搜索。','Tag suggestions are unavailable. Text search is still available.')}</small>:null}</div>}
   </label></div>;

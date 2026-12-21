@@ -290,7 +290,7 @@ test('all pages and watermark workflow under production CSP',async({page,request
     await expect.poll(()=>page.evaluate(()=>[...document.querySelectorAll('*')].filter(el=>{
       if(!(el instanceof HTMLElement))return false;
       // Accent actions and photographic overlays deliberately use dark colors in light mode.
-      if(el.matches('.primary,.format-badge,.score,.select-box,.favorite,.scrim,.photo-badges *'))return false;
+      if(el.matches('.primary,.workspace-nav-icon[aria-current=page],.format-badge,.score,.select-box,.favorite,.scrim,.photo-badges *'))return false;
       const rect=el.getBoundingClientRect();
       if(rect.width<40||rect.height<20||getComputedStyle(el).visibility==='hidden')return false;
       const rgba=getComputedStyle(el).backgroundColor.match(/[\d.]+/g)?.map(Number);

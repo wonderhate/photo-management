@@ -1,3 +1,4 @@
+import GlassSelect from '../GlassSelect';
 import {useEffect,useRef,useState} from 'react';
 import {Modal} from '../components';
 import {bt,browserError} from '../browser/text';
@@ -77,8 +78,8 @@ export default function SplitTool({recipe,source,session,library,name,documentId
       </section><fieldset className="split-options" disabled={busy||gesturing}><legend className="sr-only">{bt('分图设置','Split settings')}</legend>
         <h3>{bt('单张比例','Panel aspect')}</h3><div className="split-presets">{SPLIT_PRESETS.map(p=><button key={p.width+':'+p.height} aria-pressed={spec.aspect.width===p.width&&spec.aspect.height===p.height} onClick={()=>aspect(p)}>{p.width}:{p.height}</button>)}</div>
         <div className="split-custom"><label>{bt('比例宽','Aspect width')}<input type="number" min={1} max={100} step="any" value={width} onChange={e=>{touched.current=true;setWidth(e.target.value);}}/></label><span>:</span><label>{bt('比例高','Aspect height')}<input type="number" min={1} max={100} step="any" value={height} onChange={e=>{touched.current=true;setHeight(e.target.value);}}/></label></div><button onClick={()=>aspect({width:Number(width),height:Number(height)})}>{bt('应用自定义比例','Apply custom aspect')}</button>
-        <label>{bt('分图张数','Panel count')}<select value={spec.count??'auto'} onChange={e=>change(reshapeSplit(spec,spec.aspect,e.target.value==='auto'?null:Number(e.target.value)))}><option value="auto">{bt('自动','Automatic')} · {resolveSplitCount(spec.basis,spec.aspect)}</option>{Array.from({length:9},(_,i)=><option key={i+2} value={i+2}>{i+2}</option>)}</select></label>
-        <label>{bt('分图格式','Panel format')}<select value={format} onChange={e=>{setFormat(e.target.value as 'png'|'jpg');setSaved(null);}}><option value="png">PNG · sRGB</option><option value="jpg">JPG · sRGB</option></select></label>
+        <label>{bt('分图张数','Panel count')}<GlassSelect value={spec.count??'auto'} onChange={e=>change(reshapeSplit(spec,spec.aspect,e.target.value==='auto'?null:Number(e.target.value)))}><option value="auto">{bt('自动','Automatic')} · {resolveSplitCount(spec.basis,spec.aspect)}</option>{Array.from({length:9},(_,i)=><option key={i+2} value={i+2}>{i+2}</option>)}</GlassSelect></label>
+        <label>{bt('分图格式','Panel format')}<GlassSelect value={format} onChange={e=>{setFormat(e.target.value as 'png'|'jpg');setSaved(null);}}><option value="png">PNG · sRGB</option><option value="jpg">JPG · sRGB</option></GlassSelect></label>
         {format==='jpg'&&<label>{bt('分图质量','Panel quality')} · {quality}<input type="range" min={1} max={100} value={quality} onChange={e=>{setQuality(Number(e.target.value));setSaved(null);}}/></label>}
         <p className="muted">{bt('按选区原始像素保存，先整体处理再分片，避免锐化和降噪在接缝处不一致。','Saves original-resolution pixels. Processing the whole region before slicing keeps sharpening and denoising consistent across seams.')}</p>
         {plan&&<p className="split-dimensions">{plan.width} × {plan.height} → {count} {bt('张','panels')}</p>}

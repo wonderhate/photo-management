@@ -1,3 +1,4 @@
+import GlassSelect from '../GlassSelect';
 import {useEffect,useRef,useState} from 'react';
 import {Crosshair,MapPin,RotateCcw} from 'lucide-react';
 import {Modal} from '../components';
@@ -36,7 +37,7 @@ export default function LocationMapPicker({photoName,initialPoint,onChoose,onClo
         <button type="button" disabled={!hasView} onClick={()=>choose(viewport.current.latitude,viewport.current.longitude)}><Crosshair size={17} aria-hidden="true"/>{bt('使用地图中心','Use map center')}</button>
         <button type="button" disabled={!point||!hasView} onClick={()=>point&&fly({...point,zoom:Math.max(6,viewport.current.zoom)})}><MapPin size={17} aria-hidden="true"/>{bt('回到标记','Return to pin')}</button>
         <button type="button" disabled={!hasView} onClick={()=>fly(world)}><RotateCcw size={16} aria-hidden="true"/>{bt('全球概览','Global overview')}</button>
-        {!!packs.length&&<label>{bt('离线地区','Offline region')}<select aria-label={bt('跳转到离线地区','Jump to offline region')} value="" onChange={e=>{const pack=packs.find(p=>p.record.id===e.target.value);if(pack)fly(packCamera(pack));}}><option value="">{bt('选择地区…','Choose a region…')}</option>{packs.map(p=><option key={p.record.id} value={p.record.id}>{p.record.name}</option>)}</select></label>}
+        {!!packs.length&&<label>{bt('离线地区','Offline region')}<GlassSelect aria-label={bt('跳转到离线地区','Jump to offline region')} value="" onChange={e=>{const pack=packs.find(p=>p.record.id===e.target.value);if(pack)fly(packCamera(pack));}}><option value="">{bt('选择地区…','Choose a region…')}</option>{packs.map(p=><option key={p.record.id} value={p.record.id}>{p.record.name}</option>)}</GlassSelect></label>}
       </div>
       <div ref={area} className="location-map-area">
         {loaded?<LeafletSatelliteMap source={{provider:packs.length?'local':'nasa',key:packs.map(p=>p.record.id).join(',')}} packs={packs} clusters={[]} photos={{}} selected="" command={command} pointPicker={{point,onChange:setPoint}} onBounds={(_bounds,camera)=>{viewport.current=camera;setHasView(true);}} onSelect={()=>{}} onDismiss={()=>{}} onError={()=>{}} loadNearby={async()=>[]} onOpenPhoto={()=>{}} onPackIssue={()=>setNotice(bt('部分高清瓦片读取失败，未显示的部分使用全球概览。','Some detail tiles could not be read. Unavailable areas use the global overview.'))}/>:<p className="location-map-loading" role="status">{bt('正在打开本机地图…','Opening local map…')}</p>}

@@ -8,8 +8,10 @@ async function start(){
     setStoredLang(lang);url.searchParams.delete('lang');history.replaceState(null,'',url);
   }
   if('serviceWorker' in navigator&&import.meta.env.PROD){void navigator.serviceWorker.register('/sw.js').catch(()=>{})}
+  const storedTheme=localStorage.getItem('theme');
+  document.documentElement.dataset.theme=storedTheme==='dark'||storedTheme==='light'?storedTheme:(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
   if(IS_BROWSER){
-    document.documentElement.dataset.runtime='browser';document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark';
+    document.documentElement.dataset.runtime='browser';
     if(import.meta.env.VITE_PUBLIC_SHOWCASE==='true'&&url.searchParams.get('local')!=='1'){
       if(lang==='en'||lang==='zh'){url.pathname=lang==='en'?'/en/':'/';history.replaceState(null,'',url);}
       setStoredLang(url.pathname==='/en'||url.pathname.startsWith('/en/')?'en':'zh');
