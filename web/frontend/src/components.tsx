@@ -3,7 +3,7 @@ import {PhotoSimilarityContext} from './workspace/PhotoSimilarityContext';
 import {useCameraName} from './workspace/CameraNames';
 import MediaImage from './media/MediaImage';
 import {t} from './i18n';
-import {useContext,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
+import {memo,useContext,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import type {ReactNode,MouseEvent,KeyboardEvent,CSSProperties} from 'react';
 import {FixedSizeGrid,VariableSizeList} from 'react-window';
@@ -109,7 +109,7 @@ export function HoverPreview({photo,pos}:{photo:Photo;pos:{x:number;y:number}}) 
     {photo.date_taken&&<div className="hp-exif">{photo.date_taken.slice(0,16).replace('T',' ')}</div>}
   </div>;
 }
-export function PhotoCard({photo,selected,onToggle,onOpen,onFavorite,dragHandle,highlight,interaction='browse'}:{photo:Photo;selected:boolean;onToggle:()=>void;onOpen:()=>void;onFavorite?:(photo:Photo)=>void;dragHandle?:{onStart:()=>void;onDrop:()=>void};highlight?:string;interaction?:'browse'|'pick'}) {
+export const PhotoCard=memo(function PhotoCard({photo,selected,onToggle,onOpen,onFavorite,favoriteBusy=false,dragHandle,highlight,interaction='browse'}:{photo:Photo;selected:boolean;onToggle:()=>void;onOpen:()=>void;onFavorite?:(photo:Photo)=>void;favoriteBusy?:boolean;dragHandle?:{onStart:()=>void;onDrop:()=>void};highlight?:string;interaction?:'browse'|'pick'}) {
   const displayCamera=useCameraName(photo.camera_make,photo.camera_model);
   const [failed,setFailed]=useState(false);
   const [loaded,setLoaded]=useState(false);
@@ -133,10 +133,10 @@ export function PhotoCard({photo,selected,onToggle,onOpen,onFavorite,dragHandle,
       <PhotoBadge rating={photo.rating??null} colorLabel={photo.color_label??null} flag={photo.flag}/>
     </button>
     <button className={'select-box '+(selected?'checked':'')} onClick={onToggle} aria-label={t("选择 ")+photo.file_name} aria-pressed={selected}>{selected&&<Check size={13}/>}</button>
-    {onFavorite&&<button className={'favorite '+(photo.favorite?'on':'')} aria-label={t("收藏 ")+photo.file_name} onClick={()=>onFavorite(photo)}><Heart size={16} fill={photo.favorite?'currentColor':'none'}/></button>}
+    {onFavorite&&<button className={'favorite '+(photo.favorite?'on':'')} aria-label={t("收藏 ")+photo.file_name} aria-pressed={photo.favorite} disabled={favoriteBusy} onClick={()=>onFavorite(photo)}><Heart size={16} fill={photo.favorite?'currentColor':'none'}/></button>}
     <div className="photo-caption"><span title={photo.file_name}><Marked text={photo.file_name} term={highlight}/></span><small title={photo.camera_model||undefined}>{displayCamera||photo.file_format}</small></div>
   </article>;
-}
+});
 export function Pager({page,total,size=80,onChange}:{page:number;total:number;size?:number;onChange:(value:number)=>void}) {const pages=Math.max(1,Math.ceil(total/size));return <div className="pager"><span>{t("共 ")}{total.toLocaleString()}{t(" 次拍摄")}</span><button disabled={page<=1} onClick={()=>onChange(page-1)}><ChevronLeft size={16}/>{t("上一页")}</button><span>{page} / {pages}</span><button disabled={page>=pages} onClick={()=>onChange(page+1)}>{t("下一页")}<ChevronRight size={16}/></button></div>}
 type GridData={ids:string[];cache:Record<string,Photo>;cols:number;gap:number;renderCard:(photo:Photo|undefined,id:string)=>ReactNode};
 function GalleryCell({columnIndex,rowIndex,style,data}:{columnIndex:number;rowIndex:number;style:CSSProperties;data:GridData}) {const index=rowIndex*data.cols+columnIndex;const id=data.ids[index];if(!id)return null;return <div style={{...style,padding:`0 ${data.gap/2}px ${data.gap}px`}}>{data.renderCard(data.cache[id],id)}</div>}
@@ -149,13 +149,23 @@ export function VirtualGallery({ids,cache,grid,gap,dense,layout='grid',reveal,on
   const [size,setSize]=useState({width:0,height:600});
   const listRef=useRef<VariableSizeList|null>(null);
   const gridRef=useRef<FixedSizeGrid|null>(null),revealed=useRef(0);
-  const geometryMemory=useRef<{ids:string[];members:Set<string>;aspects:Map<string,number>}>({ids:[],members:new Set(),aspects:new Map()});
+  const geometryMemory=useRef<{ids:string[];members:Set<string>;aspects:Map<string,number>;dirtyId:string|null}>({ids:[],members:new Set(),aspects:new Map(),dirtyId:null});
   const dimensions=useMemo(()=>{
-    const previous=geometryMemory.current;let changed=previous.ids!==ids;
-    const aspects=changed?new Map(ids.filter(id=>previous.aspects.has(id)).map(id=>[id,previous.aspects.get(id)!])):previous.aspects;
-    const members=changed?new Set(ids):previous.members;
-    for(const photo of Object.values(cache))if(members.has(photo.id)&&photo.width&&photo.height){const ratio=photoAspect(photo);if((aspects.get(photo.id)??1.5)!==ratio){aspects.set(photo.id,ratio);changed=true;}}
-    if(changed)geometryMemory.current={ids,members,aspects};return geometryMemory.current;
+    const previous=geometryMemory.current;let changed=previous.ids!==ids,dirtyId:string|null=changed?null:previous.dirtyId;
+    let aspects=previous.aspects,members=previous.members;
+    if(changed){
+      members=new Set(ids);
+      aspects=new Map<string,number>();
+      if(previous.aspects.size){for(let i=0;i<ids.length;i++){const id=ids[i],prev=previous.aspects.get(id);if(prev!==undefined)aspects.set(id,prev);}}
+    }
+    for(const key in cache){
+      const photo=cache[key];
+      if(photo.width&&photo.height&&members.has(photo.id)){
+        const ratio=photoAspect(photo);
+        if((aspects.get(photo.id)??1.5)!==ratio){aspects.set(photo.id,ratio);if(!changed){changed=true;dirtyId=photo.id;}}
+      }
+    }
+    if(changed)geometryMemory.current={ids,members,aspects,dirtyId};return geometryMemory.current;
   },[ids,cache]);
   useEffect(()=>{const el=wrapRef.current;if(!el)return;const measure=()=>setSize({width:el.clientWidth,height:el.clientHeight});measure();const observer=new ResizeObserver(measure);observer.observe(el);return()=>observer.disconnect()},[]);
   const mobile=size.width<=760;
@@ -165,7 +175,18 @@ export function VirtualGallery({ids,cache,grid,gap,dense,layout='grid',reveal,on
   const rows=Math.ceil(ids.length/cols);
   const rowHeight=layout==='tiles'?(colWidth-cellGap)/.75+cellGap:mobile?colWidth+(dense?10:34):215+(dense?6:34)+gap;
   const justified=useMemo(()=>layout==='justified'?galleryRows(ids,{},size.width,Math.min(grid,size.width*.66),gap,dimensions.aspects):[],[ids,dimensions,size.width,grid,gap,layout]);
-  useEffect(()=>{listRef.current?.resetAfterIndex(0)},[dimensions,size.width,grid,gap,dense]);
+  useEffect(()=>{
+    let resetFrom=0;
+    if(dimensions.dirtyId&&justified.length){
+      const idx=ids.indexOf(dimensions.dirtyId);
+      if(idx>0){
+        let lo=0,hi=justified.length-1;
+        while(lo<hi){const mid=(lo+hi)>>>1;if(justified[mid].end<idx)lo=mid+1;else hi=mid;}
+        resetFrom=lo;
+      }
+    }
+    listRef.current?.resetAfterIndex(resetFrom);
+  },[dimensions,size.width,grid,gap,dense]);
   useEffect(()=>{
     if(!reveal||revealed.current===reveal.token||size.width<=0||layout==='waterfall')return;
     const index=ids.indexOf(reveal.id);if(index<0)return;

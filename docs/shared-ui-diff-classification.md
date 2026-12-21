@@ -32,7 +32,7 @@
 | `AIStudio.tsx` | `74d23c87df7f5ae388bd36b8d318a92b67c38d71c35e66f7bcdafe1b039eb9f7` | `0afba10eb0953ef85399d395b94e25d425da1ed27ec579edae931f7fa5891639` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
 | `AlbumsPage.tsx` | `f1808abee7ea6adf9ca07956dfe253c7f27ed2c3baa655445df4b22d792fd827` | `16ef73872f2afc72a919af4d6cd030067dfc8ca90f3464b164d02e55ef0ebd88` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
 | `AnalysisPages.tsx` | `2a6f98d06b5cad0356938fff113990881b0362af6c95e3c4fc5bca0a0b423fcc` | `00dcee0c0c1bb66154dc04f99fa643eaf8b791a46a4a1b27c355dc3400761efb` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
-| `App.tsx` | `bcc2fd64427f07dc7152e2a567ad6bb858548b6e8c21a98e5e84964e78a6b981` | `b115c851e0edc70f355eff8b521155980fc748199a260500ce7305ebd1dbf1ba` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
+| `App.tsx` | `4b934b53307a85717e0ec2311c7790303e69b1124efe6656a80c163eef53b27f` | `6541bba1e707d6e7b8f2923391e09452ace4f1e6b68f5a3124b569880f4a80cf` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
 | `BatchEditDialog.tsx` | `500c3f2f3cd8402fe30e5e5b3309f27c8056e578252ef33d5b239730d8c6d951` | `8174045c74a51be8ca77ac66d66d96dc6ad0c8b47676009cb2ebd78a7872b78e` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
 | `ComparePage.tsx` | `030e20d51ee6e9d3f15e2e2447b991145edbea69bfa5cb2f95c12dc03cb0276e` | `bda4fae6744e65eab55cb94210f7fc63df598dcdd63a63f826387e9cebdfc6e7` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
 | `FaceGroupDecisions.tsx` | `46542ad332f77672adec194c7702ae5c2363503995bad616d5a765bae8807be8` | `296f6d72c6b31fa4c1e614b49b3b82e09e45b8a719c53c56ec65e3e4871335cb` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
@@ -94,7 +94,7 @@
 | `browser/vision-models.ts` | `e904abfe57e787d9380bdee0746d83f4ae9f1a9ccb84b391f7307204e01ae7e2` | `3479976cd8c7eaa9c3ccd666cdbaa203f02ff5b0bdd326e08b328ef64733a046` | 独占 | 浏览器、桌面、文件系统、worker 或网络能力不同，保留边界 |
 | `browser/vision-worker.ts` | `0a5c198c4987cb4261944f6636067ace39af59bd0c9c6c54698daa210cb89570` | `0a1419e8b6b27c630c5d4d80c5180762b867db26b359ebea558eef45500aa58d` | 独占 | 浏览器、桌面、文件系统、worker 或网络能力不同，保留边界 |
 | `browser/worker.ts` | `61e94a9659349cbb089e4cd3e68bf3e75904825296beaa512f3a03cb8b4e14e7` | `abd87eb47414b2a8729dbd840fc429e5b8f53f2d4c5af09ad1905ba0f585c139` | 独占 | 浏览器、桌面、文件系统、worker 或网络能力不同，保留边界 |
-| `components.tsx` | `63620f96eda55c61ba3164cbceda5891b558f834a5d519c7117a7134ed611996` | `2efe388d04003c11005f06f72521e8857f50e9f906b17773e5790355390fcc45` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
+| `components.tsx` | `4a26ff0e7f5d9638aec821bd1db554b545cf3ada0cb009edba670b34de77620c` | `224da72f079ae605a9f99531c9b4bc518655c93c45deb061c350610399035d24` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
 | `core/ai-studio.ts` | `5905e224fcd5d262c30e09930d762e127ed22af8941f4fb37d81ccee65fa1ee0` | `dbbbc5e5da7c0054bbf4fc88ca7b3af122a007fa190c99b71f23848609f691f5` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
 | `core/ai-styles.json` | `639749346e04a15a6705aae8de76855767b041d658d679d2368ab9f151236709` | `785b0bef56e7d6f23a6277621abe1ca7853f746b11092bc03973eb7c44ce0b3e` | 保留 | 运行时数据或模型清单先保持双份，后续只通过 schema 校验 |
 | `core/asset-origin.ts` | `7b7fed505da3e2c504d841bba092b426b26fe7ef18d89c25a574aa5d9ce66bc9` | `8106d3a103e535120334ae9859c1cf1036a0cbfbb7feb57b8d3947a0d366345f` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
@@ -139,7 +139,7 @@
 | `core/vision-assets.ts` | `340f5bb19f0a584f84df5d496f6c3c1d8238c890ee47ea8758dd83818e3d0cb3` | `5c74e8f15fe7be838bf80c74cbb43654d56f20803e5f7065503a72c077a8540c` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
 | `core/vision-models.json` | `73e92e4f540850ba9b1c13a4d01c643eaacc681503aef5dd79b7175afc61ce25` | `01c37176dfb4f40f74f4c3db741273c4559ff69afe39a7e44e7ed5a73d2d7fc0` | 保留 | 运行时数据或模型清单先保持双份，后续只通过 schema 校验 |
 | `core/zip-store.ts` | `3690ae3093f4dd49fbcb978efd9656724836994cd340aed9756de7172ac7556e` | `bce981b747bee64a512f6520615fcc604c698ea6e8414321c30368a356cba5a8` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
-| `gallery-cache.ts` | `3ab44dfd14c6b95af1070cf54165f9447e5d2d1acaa48b4db675bb4896c1badd` | `bb05d681d2daa1ee9d8b125d8265195daf1cbf9b685ccbf9e3d9377997b95ab4` | 适配 | 共享接口和交互契约，运行时差异通过 adapter 保持 |
+| `gallery-cache.ts` | `739cff888aab834d32906d5dfe2017232de043cb6686b349fa428cd4c0a28e51` | `ae98f72fafd7093a59e3a7e76b34498d837944a1d854538f234c909d7d7cdf2d` | 适配 | 共享接口和交互契约，运行时差异通过 adapter 保持 |
 | `i18n.ts` | `be1220fd568921662fdc9f975f235de190db194e783e7d6b8dc845beaf60e61f` | `a8c4847f7517657f4b04862b5c9455e40c005816f1b7a02e61e48e594548fe0b` | 适配 | 共享接口和交互契约，运行时差异通过 adapter 保持 |
 | `main.tsx` | `a3deefe1015d94fd1596815dbc4250ba4a329528c812f8680b9a4f8f06e2e92a` | `d217e9bc0f6c5116879e0cf4003ddce0d177e1c2a62bb14de8e9db59c2e0f55a` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
 | `media/MediaImage.tsx` | `7267867c7aa495c15b62ec1be735224cad31929bba9b6ad0edb37ada7004a9ec` | `1eefe3b38b596cf1aa3e2c4d8813e2a57feb617c807c4bd10b69cc7f21e9d352` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
@@ -162,7 +162,7 @@
 | `workspace/CompositionPanel.tsx` | `bf589c60cb4cd120e8d3976c8f8615c1d05262a058d24afb115965dafae88bfb` | `dc4c1bee7488a35b948076b7933dc74570fafb0624640348da8975babe6ce72b` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
 | `workspace/DerivedRecycle.tsx` | `b78ad936f898a7baf259bed9ebbfebac8bfe70962b36fc87f282a043ad935a3e` | `80ea56f95c69f7ac7fee257c828e8ad7b62462846096f550398f5074f973bb3f` | 适配 | 共享接口和交互契约，运行时差异通过 adapter 保持 |
 | `workspace/Discover.tsx` | `cd521da4deedfbd770ff7a42db24be269e1314d29e822d0af283cf1c18f71d13` | `52b12a5e09e795521fef2e898a21e4a6b8edaf5d131c7c9f6dea422f8d119abd` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
-| `workspace/FacetBar.tsx` | `616bf9ceb5281e292c276fa3e484be80154ced762a2e16c1aa7b51a2d69104ce` | `29e5167723b715ee22110fa044d6c0668d0c628395d9d5dd7fd8bcccba85c3e9` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
+| `workspace/FacetBar.tsx` | `f62f30a90c4b5b5d3bde7f716f288787f8f768019784d7075eda6613f10e2c88` | `479991f0c6e29f9f3ab980a907415e7ab08cef33af84398a2e0380284f214846` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
 | `workspace/FrameEditor.tsx` | `67273467b71a5dbd3f24dec71e3e4d2ddf2c76cfb32f655569bf27acec72fde1` | `398e37b1fe457754ebde2f1d39f1dd7c4cfcda8bcdb12dad50e02246eb650e48` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
 | `workspace/LayerCanvas.tsx` | `0d61ff093cd1bf9ddbd338bb7b8c5f8f9ae54134d9c63aa2d3b4156126303ad9` | `cf4a5d6b299363e587facdf99107069730f8d09693201dd949dc25dd055d4db7` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
 | `workspace/LocalVisionPanel.tsx` | `1ed329299639237c82f4f5cae6da81b6c383b06cb88d4d206ae4210181a407c6` | `32273ac407b285a330b392dee85c91c0c1d76850bf11671088dd7f1d528c8b9a` | 适配 | 共享接口和交互契约，运行时差异通过 adapter 保持 |
@@ -194,7 +194,7 @@
 | `workspace/useSplitPreview.ts` | `09654e95c385fd4661896ef104ed7de39e54c8b41fab69ac6c5e30173cc5c8cf` | `dec5c71a4221d14f90e1ec921ed9cebd18298dec9d54740ab76c9cf2b18f41cb` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
 | `workspace/useToolPreferences.ts` | `7446b942e01395e7b61c95d7f4ae1c4e6151608d041b3d10c633dfc639a8f7f3` | `feaa597ad88ac7425c40fce26a98e9357ef0a0c52007c70f9ef1cd1c55fd07ef` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
 | `workspace/video.css` | `c0450a9874f653dc3cfd13366a07b7a969d134ba9a1e58385a9ebf11f20622af` | `57bce3a4e4aed47f9071576116db7b418657973fed2931410a458e96548227d2` | 适配 | 共享接口和交互契约，运行时差异通过 adapter 保持 |
-| `workspace/workspace.css` | `57f8e174271c1232aa9f3fadda6ba0a86a0c5b373e5f456b8928f0a9ce110db3` | `80306d697610340cee9ab419f2e0c16695f975c660f681339a01b00efa743741` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
+| `workspace/workspace.css` | `74603cb486b7fa138fecb259d9bbc977de2340a135b4568f4226fbb76b33388c` | `47f7b006cfc643a7ad06b664e00d542a7ba193ebf07cc796dff8ead48794e88c` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
 
 | `runtime.ts` | `51163c268cad18028dada7173fa099c10ab3a1d4c4a8698e70e4c1ee76eca37b` | `3d855150d582cc6eeb91eaa679a7683190bf71f45e610892b04e3fe95f58af01` | 适配 | 桌面临时会话通过同源代理重写运行时可访问 URL |
 
