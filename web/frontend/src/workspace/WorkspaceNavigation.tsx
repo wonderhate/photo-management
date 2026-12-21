@@ -3,14 +3,9 @@ import {ArrowLeft,Download,ChevronDown} from 'lucide-react';
 import type {LucideIcon} from 'lucide-react';
 import {t,getLang} from '../i18n';
 import {IS_BROWSER} from '../runtime';
+import {NAV_GROUPS,primaryNavIds} from '../routes';
 
 export interface WorkspaceNavItem {id:string;label:string;icon:LucideIcon;active?:boolean;select:()=>void}
-const groups=[
-  {zh:'照片',en:'Photos',ids:['photos','locations','favorite','videos','timeline']},
-  {zh:'整理',en:'Organize',ids:['albums','smart','faces','stats','reports']},
-  {zh:'创作',en:'Create',ids:['tools','watermark','watermark-gallery','collage-gallery','watercolor','ai-studio']},
-  {zh:'偏好',en:'Preferences',ids:['settings']},
-];
 export default function WorkspaceNavigation({items}:{items:WorkspaceNavItem[]}){
   const nav=useRef<HTMLElement>(null),panel=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement>(null);
   const [expanded,setExpanded]=useState(false);
@@ -20,7 +15,9 @@ export default function WorkspaceNavigation({items}:{items:WorkspaceNavItem[]}){
   const lastScrollY=useRef(0),hoverTimer=useRef<number|null>(null),pressing=useRef(false);
   const clearHover=()=>{if(hoverTimer.current!==null){window.clearTimeout(hoverTimer.current);hoverTimer.current=null;}};
   const english=getLang()==='en',bt=(zh:string,en:string)=>english?en:zh;
-  const primary=new Set(narrow?['photos','favorite','albums','ai-studio']:medium?['photos','favorite','timeline','albums','tools','ai-studio']:['photos','favorite','timeline','albums','tools','watermark-gallery','ai-studio','watercolor']);
+  const viewport=narrow?'narrow':medium?'medium':'wide';
+  const primary=new Set(primaryNavIds(viewport));
+  const itemById=new Map(items.map(item=>[item.id,item]));
   const selected=items.find(item=>item.active&&item.id==='favorite')||items.find(item=>item.active);
   const extras=items.filter(item=>!primary.has(item.id));
   const extraActive=extras.some(item=>item===selected);
@@ -56,11 +53,11 @@ export default function WorkspaceNavigation({items}:{items:WorkspaceNavItem[]}){
     return()=>{clearHover();window.removeEventListener('pointerup',release);window.removeEventListener('pointercancel',release);};
   },[]);
   function button(item:WorkspaceNavItem){return <button key={item.id} type="button" className="workspace-nav-icon" aria-label={t(item.label)} aria-current={selected===item?'page':undefined} onClick={()=>{setExpanded(false);item.select();}}><item.icon size={18} aria-hidden="true"/><span>{t(item.label)}</span></button>;}
-  return <nav ref={nav} className={'workspace-subnav workspace-labeled-nav workspace-capsule'+(compact?' is-compact':'')} data-compact={compact?'true':undefined} aria-label={t('工作区导航')} onMouseEnter={()=>{if(!compact||pressing.current)return;clearHover();hoverTimer.current=window.setTimeout(()=>{hoverTimer.current=null;if(!pressing.current)setCompact(false);},180);}} onMouseLeave={clearHover} onPointerDown={()=>{pressing.current=true;clearHover();}} onFocus={event=>{if(event.target.matches(':focus-visible')){clearHover();setCompact(false);}}}>
-    {groups.map(group=>{const choices=items.filter(item=>primary.has(item.id)&&group.ids.includes(item.id));return choices.length>0&&<div key={group.en} className="workspace-nav-group"><span className="workspace-nav-heading">{bt(group.zh,group.en)}</span><div>{choices.map(button)}</div></div>;})}
+  return <nav ref={nav} className={'workspace-subnav workspace-labeled-nav workspace-capsule'+(compact?' is-compact':'')} data-compact={compact?'true':undefined} data-nav-viewport={viewport} aria-label={t('工作区导航')} onMouseEnter={()=>{if(!compact||pressing.current)return;clearHover();hoverTimer.current=window.setTimeout(()=>{hoverTimer.current=null;if(!pressing.current)setCompact(false);},180);}} onMouseLeave={clearHover} onPointerDown={()=>{pressing.current=true;clearHover();}} onFocus={event=>{if(event.target.matches(':focus-visible')){clearHover();setCompact(false);}}}>
+    {NAV_GROUPS.map(group=>{const choices=group.ids.filter(id=>primary.has(id)).flatMap(id=>{const item=itemById.get(id);return item?[item]:[];});return choices.length>0&&<div key={group.en} className="workspace-nav-group"><span className="workspace-nav-heading">{bt(group.zh,group.en)}</span><div>{choices.map(button)}</div></div>;})}
     <button ref={trigger} type="button" className="workspace-nav-icon workspace-more-trigger" aria-label={bt('更多功能','More features')} aria-expanded={expanded} aria-controls="workspace-more-panel" data-active={extraActive||undefined} onClick={()=>setExpanded(value=>!value)}><span>{extraActive&&!narrow?t(selected!.label):bt('更多','More')}</span><ChevronDown size={16} aria-hidden="true"/></button>
     {expanded&&<div ref={panel} id="workspace-more-panel" className="workspace-more-panel" data-liquid-glass="panel" aria-label={bt('更多功能','More features')}>
-      {groups.map(group=>{const choices=extras.filter(item=>group.ids.includes(item.id));return choices.length>0&&<section key={group.en}><h2>{bt(group.zh,group.en)}</h2><div>{choices.map(button)}</div></section>;})}
+      {NAV_GROUPS.map(group=>{const choices=group.ids.filter(id=>!primary.has(id)).flatMap(id=>{const item=itemById.get(id);return item?[item]:[];});return choices.length>0&&<section key={group.en}><h2>{bt(group.zh,group.en)}</h2><div>{choices.map(button)}</div></section>;})}
       {IS_BROWSER&&<div className="workspace-site-links">
         {import.meta.env.VITE_PUBLIC_SHOWCASE==='true'&&<a className="workspace-nav-icon workspace-portfolio-link" href={english?'/en/':'/'}><ArrowLeft size={17}/>{bt('返回作品展示','Back to portfolio')}</a>}
         <a className="workspace-nav-icon windows-download-link" href="/windows.html?local=1" target="_blank" rel="noopener noreferrer" aria-label={bt('Windows 版下载（新窗口）','Download for Windows (new tab)')}><Download size={17}/>{bt('Windows 下载 ↗','Windows download ↗')}</a>
