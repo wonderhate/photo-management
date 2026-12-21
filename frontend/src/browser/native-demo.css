@@ -1,0 +1,10 @@
+.native-demo-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:1360px;margin:0 auto 22px;padding:0;list-style:none}
+.native-demo-steps li{padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);display:flex;flex-direction:column;gap:5px}
+.native-demo-steps li[aria-current=step]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.native-demo-steps span{font-weight:650}.native-demo-steps small{color:var(--muted);line-height:1.5}
+.demo-step-heading{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:0 0 18px}
+.demo-step-heading h2{margin:0}.demo-workspace{max-width:1360px;margin:auto}.native-demo-stage{display:grid;gap:20px}.native-demo-stage>img{display:block;max-width:100%;max-height:62vh;object-fit:contain;margin:auto;border-radius:14px}
+.native-demo-layout{max-width:1360px;margin:0 auto}.native-demo-controls{padding:24px;border:1px solid var(--line);border-radius:16px;background:var(--panel);display:flex;flex-direction:column;gap:20px}.native-demo-controls label{display:flex;flex-direction:column;gap:10px}.native-demo-controls input{width:100%}.native-demo-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end}.native-demo-actions button,.native-demo>footer button{min-height:44px}
+.native-demo-result{display:grid;justify-items:center;gap:10px;text-align:center;padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}.native-demo-result .primary{display:inline-flex;align-items:center;gap:8px;min-height:44px;text-decoration:none}.native-demo-name{word-break:break-all}.native-demo-error{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.native-demo>footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.native-demo>footer p{flex:1;min-width:220px}
+@media(max-width:820px){.native-demo-steps{grid-template-columns:1fr 1fr}.native-demo-layout{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.native-demo *{animation:none!important;transition:none!important}}
