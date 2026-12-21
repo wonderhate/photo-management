@@ -51,11 +51,11 @@ export default defineConfig(({mode,command})=>{
       const stamp=createHash('sha256'),earthPaths=offlineEarthAssets(stamp);
       if(showcase)this.emitFile({type:'asset',fileName:'portfolio/manifest.json',source:JSON.stringify(emptyPortfolio)});
       this.emitFile({type:'asset',fileName:'edgeone.json',source:readFileSync(fileURLToPath(new URL('../edgeone.json',import.meta.url)))});
-      for(const name of ['index.html','public/manifest.webmanifest','public/icon-192.png','public/icon-512.png',...satellitePaths.map(path=>'public'+path)])stamp.update(readFileSync(fileURLToPath(new URL('./'+name,import.meta.url))));
+      for(const name of ['index.html','public/theme-init.js','public/manifest.webmanifest','public/icon-192.png','public/icon-512.png',...satellitePaths.map(path=>'public'+path)])stamp.update(readFileSync(fileURLToPath(new URL('./'+name,import.meta.url))));
       for(const folder of ['signatures','brand_logos']){const base=fileURLToPath(new URL('../backend/app/assets/'+folder+'/',import.meta.url));for(const file of readdirSync(base)){const source=readFileSync(base+file);stamp.update(folder+'/'+file).update(source);this.emitFile({type:'asset',fileName:'local-assets/'+folder+'/'+file,source});}}
       for(const name of ['index.js','worker.js','libraw.js','libraw.wasm']){const source=readFileSync(fileURLToPath(new URL('./node_modules/libraw-wasm/dist/'+name,import.meta.url)));stamp.update(source);}
       const localWorker=readFileSync(fileURLToPath(new URL('./public/local-file-worker.js',import.meta.url)),'utf8');
-      const assets=Object.keys(bundle).filter(file=>/\.(js|mjs|css|wasm)$/.test(file)&&!file.startsWith('raw-')),version=stamp.update(localWorker).update(assets.join('\n')).update(readFileSync(fileURLToPath(new URL('../edgeone.json',import.meta.url)))).digest('hex').slice(0,12),precache=['/',...satellitePaths,...earthPaths,'/manifest.webmanifest','/icon-192.png','/icon-512.png',...assets.map(file=>'/'+file)];
+      const assets=Object.keys(bundle).filter(file=>/\.(js|mjs|css|wasm)$/.test(file)&&!file.startsWith('raw-')),version=stamp.update(localWorker).update(assets.join('\n')).update(readFileSync(fileURLToPath(new URL('../edgeone.json',import.meta.url)))).digest('hex').slice(0,12),precache=['/theme-init.js','/',...satellitePaths,...earthPaths,'/manifest.webmanifest','/icon-192.png','/icon-512.png',...assets.map(file=>'/'+file)];
       this.emitFile({type:'asset',fileName:'sw.js',source:`${localWorker}
 const CACHE='photo-browser-${version}',FILES=${JSON.stringify(precache)};
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));

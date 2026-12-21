@@ -34,6 +34,50 @@ def follow_browser_fullscreen(window) -> None:
     native.Invoke(Action(bind))
 
 
+
+LIGHT_THEME_REGISTRY_PATH = r'Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
+DWMWA_USE_IMMERSIVE_DARK_MODE = 20
+LIGHT_BACKGROUND = '#f6f4ee'
+DARK_BACKGROUND = '#0c0d0e'
+
+def prefers_light_theme() -> bool:
+    if os.name != 'nt': return True
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, LIGHT_THEME_REGISTRY_PATH) as key:
+            return bool(winreg.QueryValueEx(key, 'AppsUseLightTheme')[0])
+    except (OSError, ImportError):
+        return True
+
+
+def apply_window_theme(window, light: bool) -> None:
+    if os.name != 'nt': return
+    try:
+        import ctypes
+        hwnd = getattr(window.native, 'hwnd', None) or getattr(window.native, '_hwnd', None)
+        if not hwnd: return
+        value = ctypes.c_int(0 if light else 1)
+        ctypes.windll.dwmapi.DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, ctypes.byref(value), ctypes.sizeof(value))
+    except (AttributeError, OSError):
+        pass  # WebView2 backend versions expose HWND differently; page theme remains authoritative.
+
+
+def page_prefers_light_theme(window, fallback: bool) -> bool:
+    """Read the same remembered/system theme that the page applies before React mounts."""
+    try:
+        value = window.evaluate_js("""(() => {
+            const stored = localStorage.getItem('theme');
+            return stored === 'light' || (stored !== 'dark' && matchMedia('(prefers-color-scheme: light)').matches);
+        })()""")
+        if isinstance(value, bool): return value
+    except Exception:
+        pass
+    return fallback
+
+
+def window_background(light: bool) -> str:
+    return LIGHT_BACKGROUND if light else DARK_BACKGROUND
+
 def state_dir() -> Path:
     """Mirrors backend.app.config.state_root() so logging works before the app imports."""
     if os.name == 'nt':
@@ -132,15 +176,18 @@ def main() -> None:
             import webview
             from desktop.icon import application_icon
             webview.settings['ALLOW_DOWNLOADS'] = True
-            window=webview.create_window('光影集 · 摄影管理', url+(args.window_check_path if args.window_check else ''), width=1440, height=960, min_size=(900, 650), background_color='#f4f5f8')
+            initial_light = prefers_light_theme()
+            window=webview.create_window('光影集 · 摄影管理', url+(args.window_check_path if args.window_check else ''), width=1440, height=960, min_size=(900, 650), background_color=window_background(initial_light))
             window_check_result={}
             def shown() -> None:
+                apply_window_theme(window, initial_light)
                 if os.name == 'nt':
                     from desktop.native_file_drag import NativeFileDrag
                     from backend.app.services.file_actions import install_native_drag
                     install_native_drag(NativeFileDrag(window.native))
             window.events.shown += shown
             def loaded() -> None:
+                apply_window_theme(window, page_prefers_light_theme(window, initial_light))
                 follow_browser_fullscreen(window)
                 if args.window_check:
                     # A WebView load event can also mean a blank React shell or
