@@ -1,8 +1,9 @@
+import GlassSelect from './GlassSelect';
 import {PhotoSimilarityContext} from './workspace/PhotoSimilarityContext';
 import {useCameraName} from './workspace/CameraNames';
 import MediaImage from './media/MediaImage';
 import {t} from './i18n';
-import {useContext,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
+import {memo,useContext,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import type {ReactNode,MouseEvent,KeyboardEvent,CSSProperties} from 'react';
 import {FixedSizeGrid,VariableSizeList} from 'react-window';
@@ -12,7 +13,6 @@ import type {GalleryRow,GalleryLayout} from './gallery-layout';
 import WaterfallGallery from './gallery/WaterfallGallery';
 import GalleryContent from './gallery/GalleryContent';
 import {ImageOff, Heart, Check, X, ChevronLeft, ChevronRight, Star, Search, Camera, Focus, Tag as TagIcon, FileText} from 'lucide-react';
-import {BarChart,Bar,XAxis,YAxis,Tooltip,ResponsiveContainer,CartesianGrid} from 'recharts';
 import type {Photo,Bin,Summary} from './types';
 import {PhotoBadge} from './RatingColorLabel';
 import {PhotoHoverContext} from './workspace/usePhotoInspector';
@@ -22,11 +22,11 @@ import {api,query} from './api';
 import type {Filters} from './types';
 import type {TagPage} from './core/tag-index';
 
-export function Modal({title,onClose,children,wide=false,className=''}:{title:string;onClose:()=>void;children:ReactNode;wide?:boolean;className?:string}) {
+export function Modal({title,onClose,children,wide=false,className='',actions}:{actions?:ReactNode;title:string;onClose:()=>void;children:ReactNode;wide?:boolean;className?:string}) {
   const ref=useRef<HTMLElement|null>(null),close=useRef(onClose);close.current=onClose;
   useEffect(()=>{
     const previous=document.activeElement as HTMLElement|null,overflow=document.body.style.overflow;
-    document.body.style.overflow='hidden';ref.current?.querySelector<HTMLButtonElement>('button')?.focus();
+    document.body.style.overflow='hidden';ref.current?.querySelector<HTMLButtonElement>('header>button')?.focus();
     const key=(event:globalThis.KeyboardEvent)=>{
       if([...document.querySelectorAll('[aria-modal=true]')].at(-1)!==ref.current)return;
       if(event.target instanceof Element&&event.target.closest('[data-command-menu]'))return;
@@ -40,7 +40,7 @@ export function Modal({title,onClose,children,wide=false,className=''}:{title:st
     return()=>{document.body.style.overflow=overflow;document.removeEventListener('keydown',key,true);if(previous?.isConnected)previous.focus()};
   },[]);
   const fullscreen=document.fullscreenElement,host=fullscreen&&fullscreen!==ref.current&&!ref.current?.contains(fullscreen)?fullscreen:document.body;
-  return createPortal(<div className={'scrim '+className} onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}><section ref={ref} role="dialog" aria-modal="true" aria-label={title} className={'modal '+(wide?'wide':'')}><header><h2>{title}</h2><button className="icon" aria-label={t("关闭")} onClick={onClose}><X size={20}/></button></header>{children}</section></div>,host);
+  return createPortal(<div className={'scrim '+className} onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}><section ref={ref} role="dialog" aria-modal="true" aria-label={title} className={'modal '+(wide?'wide':'')}><header><h2>{title}</h2>{actions}<button className="icon" aria-label={t("关闭")} onClick={onClose}><X size={20}/></button></header>{children}</section></div>,host);
 }
 type Suggestion={kind:'camera_model'|'lens_model'|'tag'|'search'|'text';value:string;label:string};
 export type SearchMode='natural'|'text'|'filename'|'semantic';
@@ -89,7 +89,7 @@ export function SearchBox({value,options,onFilter,onSemantic,onSearch,literalFie
   }
   const icons={camera_model:<Camera size={13}/>,lens_model:<Focus size={13}/>,tag:<TagIcon size={13}/>,search:<FileText size={13}/>,text:<FileText size={13}/>};
   const kindNames={camera_model:t("相机"),lens_model:t("镜头"),tag:t("标签"),search:t("文件名"),text:bt('文字','Text')};
-  return <div className="photo-search-controls"><select className="search-mode" aria-label={bt('搜索方式','Search mode')} value={mode} onChange={e=>{setMode(e.target.value as SearchMode);setOpen(false);setActive(-1)}}><option value="natural" disabled={IS_BROWSER}>{bt('自然语言','Natural language')}</option><option value="text">{bt('全部文字','All text')}</option><option value="filename">{bt('文件名','File name')}</option><option value="semantic" disabled={IS_BROWSER}>{bt('画面语义','Visual meaning')}</option></select><label className="search search-autocomplete" ref={boxRef}><Search size={16}/>
+  return <div className="photo-search-controls"><GlassSelect className="search-mode" aria-label={bt('搜索方式','Search mode')} value={mode} onChange={e=>{setMode(e.target.value as SearchMode);setOpen(false);setActive(-1)}}><option value="natural" disabled={IS_BROWSER}>{bt('自然语言','Natural language')}</option><option value="text">{bt('全部文字','All text')}</option><option value="filename">{bt('文件名','File name')}</option><option value="semantic" disabled={IS_BROWSER}>{bt('画面语义','Visual meaning')}</option></GlassSelect><label className="search search-autocomplete" ref={boxRef}><Search size={16}/>
     <input aria-label={bt('搜索照片','Search photos')} maxLength={256} placeholder={t("试试：上个月用 50mm 拍的照片")} value={draft} onChange={e=>{setDraft(e.target.value);setOpen(true);setActive(-1);if(!e.target.value)submit(mode,'')}} onFocus={()=>setOpen(true)} onKeyDown={key}/>
     {open&&shown.length>0&&<div className="autocomplete-panel">{shown.map((item,i)=><button key={item.kind+item.value} className={i===active?'active':''} onMouseDown={e=>{e.preventDefault();pick(item)}} onMouseEnter={()=>setActive(i)}>{icons[item.kind]}<span className="ac-label">{item.label}</span><small>{kindNames[item.kind]}</small></button>)}{tagLoading?<small role="status">{bt('正在搜索标签…','Searching tags…')}</small>:tagResult?.key===tagKey&&tagResult.error?<small role="status">{bt('标签建议暂不可用，可继续文字搜索。','Tag suggestions are unavailable. Text search is still available.')}</small>:null}</div>}
   </label></div>;
@@ -108,7 +108,7 @@ export function HoverPreview({photo,pos}:{photo:Photo;pos:{x:number;y:number}}) 
     {photo.date_taken&&<div className="hp-exif">{photo.date_taken.slice(0,16).replace('T',' ')}</div>}
   </div>;
 }
-export function PhotoCard({photo,selected,onToggle,onOpen,onFavorite,dragHandle,highlight,interaction='browse'}:{photo:Photo;selected:boolean;onToggle:()=>void;onOpen:()=>void;onFavorite?:(photo:Photo)=>void;dragHandle?:{onStart:()=>void;onDrop:()=>void};highlight?:string;interaction?:'browse'|'pick'}) {
+export const PhotoCard=memo(function PhotoCard({photo,selected,onToggle,onOpen,onFavorite,favoriteBusy=false,dragHandle,highlight,interaction='browse'}:{photo:Photo;selected:boolean;onToggle:()=>void;onOpen:()=>void;onFavorite?:(photo:Photo)=>void;favoriteBusy?:boolean;dragHandle?:{onStart:()=>void;onDrop:()=>void};highlight?:string;interaction?:'browse'|'pick'}) {
   const displayCamera=useCameraName(photo.camera_make,photo.camera_model);
   const [failed,setFailed]=useState(false);
   const [loaded,setLoaded]=useState(false);
@@ -132,10 +132,10 @@ export function PhotoCard({photo,selected,onToggle,onOpen,onFavorite,dragHandle,
       <PhotoBadge rating={photo.rating??null} colorLabel={photo.color_label??null} flag={photo.flag}/>
     </button>
     <button className={'select-box '+(selected?'checked':'')} onClick={onToggle} aria-label={t("选择 ")+photo.file_name} aria-pressed={selected}>{selected&&<Check size={13}/>}</button>
-    {onFavorite&&<button className={'favorite '+(photo.favorite?'on':'')} aria-label={t("收藏 ")+photo.file_name} onClick={()=>onFavorite(photo)}><Heart size={16} fill={photo.favorite?'currentColor':'none'}/></button>}
+    {onFavorite&&<button className={'favorite '+(photo.favorite?'on':'')} aria-label={t("收藏 ")+photo.file_name} aria-pressed={photo.favorite} disabled={favoriteBusy} onClick={()=>onFavorite(photo)}><Heart size={16} fill={photo.favorite?'currentColor':'none'}/></button>}
     <div className="photo-caption"><span title={photo.file_name}><Marked text={photo.file_name} term={highlight}/></span><small title={photo.camera_model||undefined}>{displayCamera||photo.file_format}</small></div>
   </article>;
-}
+});
 export function Pager({page,total,size=80,onChange}:{page:number;total:number;size?:number;onChange:(value:number)=>void}) {const pages=Math.max(1,Math.ceil(total/size));return <div className="pager"><span>{t("共 ")}{total.toLocaleString()}{t(" 次拍摄")}</span><button disabled={page<=1} onClick={()=>onChange(page-1)}><ChevronLeft size={16}/>{t("上一页")}</button><span>{page} / {pages}</span><button disabled={page>=pages} onClick={()=>onChange(page+1)}>{t("下一页")}<ChevronRight size={16}/></button></div>}
 type GridData={ids:string[];cache:Record<string,Photo>;cols:number;gap:number;renderCard:(photo:Photo|undefined,id:string)=>ReactNode};
 function GalleryCell({columnIndex,rowIndex,style,data}:{columnIndex:number;rowIndex:number;style:CSSProperties;data:GridData}) {const index=rowIndex*data.cols+columnIndex;const id=data.ids[index];if(!id)return null;return <div style={{...style,padding:`0 ${data.gap/2}px ${data.gap}px`}}>{data.renderCard(data.cache[id],id)}</div>}
@@ -148,13 +148,23 @@ export function VirtualGallery({ids,cache,grid,gap,dense,layout='grid',reveal,on
   const [size,setSize]=useState({width:0,height:600});
   const listRef=useRef<VariableSizeList|null>(null);
   const gridRef=useRef<FixedSizeGrid|null>(null),revealed=useRef(0);
-  const geometryMemory=useRef<{ids:string[];members:Set<string>;aspects:Map<string,number>}>({ids:[],members:new Set(),aspects:new Map()});
+  const geometryMemory=useRef<{ids:string[];members:Set<string>;aspects:Map<string,number>;dirtyId:string|null}>({ids:[],members:new Set(),aspects:new Map(),dirtyId:null});
   const dimensions=useMemo(()=>{
-    const previous=geometryMemory.current;let changed=previous.ids!==ids;
-    const aspects=changed?new Map(ids.filter(id=>previous.aspects.has(id)).map(id=>[id,previous.aspects.get(id)!])):previous.aspects;
-    const members=changed?new Set(ids):previous.members;
-    for(const photo of Object.values(cache))if(members.has(photo.id)&&photo.width&&photo.height){const ratio=photoAspect(photo);if((aspects.get(photo.id)??1.5)!==ratio){aspects.set(photo.id,ratio);changed=true;}}
-    if(changed)geometryMemory.current={ids,members,aspects};return geometryMemory.current;
+    const previous=geometryMemory.current;let changed=previous.ids!==ids,dirtyId:string|null=changed?null:previous.dirtyId;
+    let aspects=previous.aspects,members=previous.members;
+    if(changed){
+      members=new Set(ids);
+      aspects=new Map<string,number>();
+      if(previous.aspects.size){for(let i=0;i<ids.length;i++){const id=ids[i],prev=previous.aspects.get(id);if(prev!==undefined)aspects.set(id,prev);}}
+    }
+    for(const key in cache){
+      const photo=cache[key];
+      if(photo.width&&photo.height&&members.has(photo.id)){
+        const ratio=photoAspect(photo);
+        if((aspects.get(photo.id)??1.5)!==ratio){aspects.set(photo.id,ratio);if(!changed){changed=true;dirtyId=photo.id;}}
+      }
+    }
+    if(changed)geometryMemory.current={ids,members,aspects,dirtyId};return geometryMemory.current;
   },[ids,cache]);
   useEffect(()=>{const el=wrapRef.current;if(!el)return;const measure=()=>setSize({width:el.clientWidth,height:el.clientHeight});measure();const observer=new ResizeObserver(measure);observer.observe(el);return()=>observer.disconnect()},[]);
   const mobile=size.width<=760;
@@ -164,7 +174,18 @@ export function VirtualGallery({ids,cache,grid,gap,dense,layout='grid',reveal,on
   const rows=Math.ceil(ids.length/cols);
   const rowHeight=layout==='tiles'?(colWidth-cellGap)/.75+cellGap:mobile?colWidth+(dense?10:34):215+(dense?6:34)+gap;
   const justified=useMemo(()=>layout==='justified'?galleryRows(ids,{},size.width,Math.min(grid,size.width*.66),gap,dimensions.aspects):[],[ids,dimensions,size.width,grid,gap,layout]);
-  useEffect(()=>{listRef.current?.resetAfterIndex(0)},[dimensions,size.width,grid,gap,dense]);
+  useEffect(()=>{
+    let resetFrom=0;
+    if(dimensions.dirtyId&&justified.length){
+      const idx=ids.indexOf(dimensions.dirtyId);
+      if(idx>0){
+        let lo=0,hi=justified.length-1;
+        while(lo<hi){const mid=(lo+hi)>>>1;if(justified[mid].end<idx)lo=mid+1;else hi=mid;}
+        resetFrom=lo;
+      }
+    }
+    listRef.current?.resetAfterIndex(resetFrom);
+  },[dimensions,size.width,grid,gap,dense]);
   useEffect(()=>{
     if(!reveal||revealed.current===reveal.token||size.width<=0||layout==='waterfall')return;
     const index=ids.indexOf(reveal.id);if(index<0)return;
@@ -175,9 +196,6 @@ export function VirtualGallery({ids,cache,grid,gap,dense,layout='grid',reveal,on
   if(layout==='justified')return <div className="virtual-gallery justified-gallery" ref={wrapRef}>{size.width>0&&<VariableSizeList innerElementType={GalleryContent} ref={listRef} height={size.height} width={size.width} itemCount={justified.length} itemSize={i=>justified[i].height+(dense?0:38)+gap} itemData={{rows:justified,cache,gap,renderCard}} overscanCount={2} onItemsRendered={({overscanStartIndex,overscanStopIndex,visibleStartIndex,visibleStopIndex})=>{if(!justified.length)return;onNeed(justified[overscanStartIndex].start,justified[overscanStopIndex].end);onRange?.(justified[visibleStartIndex].start,justified[visibleStopIndex].end);onVisible?.(ids.slice(justified[visibleStartIndex].start,justified[visibleStopIndex].end+1));}}>{JustifiedRow as (props:ListChildComponentProps<RowData>)=>ReactNode}</VariableSizeList>}</div>;
   if(layout==='waterfall')return <div className="virtual-gallery waterfall-gallery" ref={wrapRef}>{size.width>0&&<WaterfallGallery ids={ids} cache={cache} reveal={reveal} dimensions={dimensions} height={size.height} grid={grid} gap={gap} dense={dense} mobile={mobile} onNeed={onNeed} onRange={onRange} onVisible={onVisible} renderCard={renderCard}/>}</div>;
   return <div className={'virtual-gallery'+(layout==='tiles'?' tile-gallery':'')} ref={wrapRef}>{size.width>0&&<FixedSizeGrid innerElementType={GalleryContent} ref={gridRef} itemData={{ids,cache,cols,gap:cellGap,renderCard}} columnCount={cols} columnWidth={colWidth} height={size.height} rowCount={rows} rowHeight={rowHeight} width={size.width} overscanRowCount={2} onItemsRendered={({overscanRowStartIndex,overscanRowStopIndex,visibleRowStartIndex,visibleRowStopIndex})=>{onNeed(overscanRowStartIndex*cols,(overscanRowStopIndex+1)*cols-1);onRange?.(visibleRowStartIndex*cols,(visibleRowStopIndex+1)*cols-1);onVisible?.(ids.slice(visibleRowStartIndex*cols,(visibleRowStopIndex+1)*cols));}}>{GalleryCell as (props:GridChildComponentProps<GridData>)=>ReactNode}</FixedSizeGrid>}</div>;
-}
-export function Histogram({title,items,onSelect}:{title:string;items:Bin[];onSelect:(bin:Bin)=>void}) {
-  return <section className="chart-panel"><header><h3>{title}</h3><small>{t("点击筛选照片")}</small></header><div className="chart"><ResponsiveContainer width="100%" height={210}><BarChart data={items.map(bin=>({...bin,label:t(bin.label)}))} margin={{left:-20,right:8,top:15,bottom:10}}><CartesianGrid vertical={false} stroke="var(--line)"/><XAxis dataKey="label" tick={{fill:'var(--muted)',fontSize:10}} axisLine={false} tickLine={false}/><YAxis tick={{fill:'var(--muted)',fontSize:10}} axisLine={false} tickLine={false} allowDecimals={false}/><Tooltip cursor={{fill:'var(--line)',fillOpacity:.35}} contentStyle={{background:'var(--panel)',border:'1px solid var(--line)',color:'inherit',borderRadius:8}}/><Bar isAnimationActive={false} dataKey="count" name={t("拍摄数量")} fill="#c6b08a" radius={[4,4,0,0]} onClick={(_data,index)=>{if(items[index])onSelect(items[index])}} style={{cursor:'pointer'}}/></BarChart></ResponsiveContainer></div><div className="chart-legend">{items.filter(i=>i.count>0).slice(0,20).map(item=><button key={item.label} onClick={()=>onSelect(item)}>{t(item.label)}<b>{item.count}</b>{item.percent!==undefined&&<small>{item.percent}%</small>}</button>)}</div></section>
 }
 export function SummaryCards({summary,report=false}:{summary:Summary;report?:boolean}) {
   const metrics=report?[[t("拍摄次数"),summary.captures??summary.total],[t("原始文件"),summary.files??summary.total],[t("拍摄天数"),summary.shooting_days],[t("使用镜头"),summary.lenses]]:[[t("照片 / 拍摄"),summary.total],[t("相机"),summary.cameras],[t("镜头"),summary.lenses],[t("最常用焦段"),summary.common_focal?`${summary.common_focal} mm`:'—']];

@@ -141,7 +141,7 @@ test('confirmed person can create and open a named album',async({page})=>{
   page.once('dialog',dialog=>dialog.accept(' 家人影集 '));
   await create.click();await expect(page).toHaveURL(/page=photos/);
   expect(submitted).toEqual([{name:'家人影集',person_id:'test-person'},{name:'家人影集',person_id:'test-person'}]);
-  await expect(page.getByRole('status')).toContainText('家人影集');
+  await expect(page.locator('.toast')).toContainText('家人影集');
   await navigateWorkspace(page,'影集');
   await expect(page.locator('.album-card h3')).toHaveText('家人影集');
   await expect(page.locator('.album-card p')).toContainText('81 次拍摄');
@@ -223,6 +223,7 @@ test('storage directories can be selected, saved for restart and cancelled',asyn
     '/search/index':{available:true,indexed:0,total:0,pending:0,job_id:null,error:null},
     '/faces/import-policy':{enabled:false,available:false,reason:'models_unavailable'},
     '/workspace/catalogs':{current:{path:current.data_dir,name:'Photo Library',library_id:'synthetic-library',photo_count:0,schema_version:3},recent:[],pending:null,locked:false,migration_pending:false,managed_restart:false,switching:false,error:null},
+    '/qwen/ledger/monthly':{months:[]},
   };
   await page.route('**/api/**',async route=>{
     const request=route.request(),key=new URL(request.url()).pathname.slice(4);
@@ -290,7 +291,7 @@ test('all pages and watermark workflow under production CSP',async({page,request
     await expect.poll(()=>page.evaluate(()=>[...document.querySelectorAll('*')].filter(el=>{
       if(!(el instanceof HTMLElement))return false;
       // Accent actions and photographic overlays deliberately use dark colors in light mode.
-      if(el.matches('.primary,.format-badge,.score,.select-box,.favorite,.scrim,.photo-badges *'))return false;
+      if(el.matches('.primary,.workspace-nav-icon[aria-current=page],.format-badge,.score,.select-box,.favorite,.scrim,.photo-badges *'))return false;
       const rect=el.getBoundingClientRect();
       if(rect.width<40||rect.height<20||getComputedStyle(el).visibility==='hidden')return false;
       const rgba=getComputedStyle(el).backgroundColor.match(/[\d.]+/g)?.map(Number);

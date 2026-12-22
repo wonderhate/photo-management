@@ -58,7 +58,7 @@ for(const theme of ['light','dark'])test(`liquid glass ${theme} covers navigatio
 
   await page.locator('.photo-card .photo-image').first().dblclick();
   await expect(page.locator('.photo-viewer')).toBeVisible();
-  await expectGlass(page.locator('.viewer-toolbar'));
+  await expect(page.locator('.photo-viewer .modal>header .viewer-toolbar')).toHaveCSS('backdrop-filter','none');
   await page.locator('.viewer-toolbar').getByRole('button',{name:'照片信息',exact:true}).click();
   await expectGlass(page.locator('.photo-detail>aside'));
   await page.keyboard.press('Escape');
@@ -160,7 +160,7 @@ test('liquid glass reaches real settings and darkroom controls without filtering
   await page.addInitScript(()=>{localStorage.setItem('theme','dark');localStorage.setItem('lang','zh');localStorage.setItem('onboarded','1');});
   await page.goto('/?page=settings');
   await expect(page.locator('html')).toHaveAttribute('data-material','liquid-glass');
-  await expectGlass(page.locator('.settings-card').first());
+  await expectSolid(page.locator('.settings-card').first());
   await page.goto('/tools/edit');
   const image=await page.evaluate(()=>{
     const canvas=document.createElement('canvas');canvas.width=240;canvas.height=160;
@@ -170,7 +170,7 @@ test('liquid glass reaches real settings and darkroom controls without filtering
   await page.locator('.editor-toolbar input[type=file]').setInputFiles({name:'liquid-glass-synthetic.png',mimeType:'image/png',buffer:Buffer.from(image,'base64')});
   const preview=page.locator('.edit-image img');
   await expect(preview).toBeVisible();await expect(preview).toHaveJSProperty('complete',true);
-  await expectGlass(page.locator('.edit-controls'));
+  await expectSolid(page.locator('.edit-controls'));
   expect(await preview.evaluate(element=>{
     const style=getComputedStyle(element);return {filter:style.filter,backdrop:style.backdropFilter||style.webkitBackdropFilter||'none'};
   })).toEqual({filter:'none',backdrop:'none'});

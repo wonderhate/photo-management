@@ -245,7 +245,7 @@ test('closing a library while sidecar hashing is pending discards its late metad
 test('sidecars require a photo and damaged source bindings cannot silently open a library',async({page})=>{
   await page.locator('.topbar-actions').getByRole('button',{name:'导入照片',exact:true}).click();
   await page.getByLabel('导入照片文件',{exact:true}).setInputFiles([side('Only.xmp',xml('exif:ISOSpeedRatings="400"'))]);
-  await page.getByRole('button',{name:'开始导入',exact:true}).click();await expect(page.getByText('请同时选择照片和对应的 XMP 文件。',{exact:true})).toBeVisible();expect(await call(page,'/jobs?summary=true')).toEqual([]);
+  await expect(page.getByRole('button',{name:'开始导入',exact:true})).toBeDisabled();await expect(page.getByText('XMP 文件需要与对应照片一同选择。',{exact:true})).toBeVisible();expect(await call(page,'/jobs?summary=true')).toEqual([]);
   await page.getByRole('dialog',{name:'导入你的照片'}).getByRole('button',{name:'取消',exact:true}).click();
   await selected(page,[payload('Only.jpg','blank.jpg'),side('Only.xmp',xml('exif:ISOSpeedRatings="400"'))]);
   const snapshot=await saved(page);expect(snapshot.photos[0].metadata_sidecars).toHaveLength(1);

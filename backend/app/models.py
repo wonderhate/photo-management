@@ -371,6 +371,11 @@ class DetectedFace(Base):
     model_space: Mapped[str] = mapped_column(ForeignKey('face_model_spaces.id',ondelete='RESTRICT'),default=LEGACY_SPACE,server_default=LEGACY_SPACE,index=True)
 
 Index('ix_photo_date_lens', Photo.date_taken, Photo.lens_model)
+Index('ix_capture_group_preferred_photo', CaptureGroup.preferred_photo_id)
+Index('ix_photo_active_date_id', Photo.removed_at, Photo.date_taken, Photo.id, Photo.file_name)
+Index('ix_photo_active_created_id', Photo.removed_at, Photo.created_at, Photo.id)
+Index('ix_photo_active_favorite_date_id', Photo.removed_at, Photo.favorite, Photo.date_taken, Photo.id)
+Index('ix_photo_active_camera_date_id', Photo.removed_at, Photo.camera_model, Photo.date_taken, Photo.id)
 Index('ix_face_ignore_source_space',FaceIgnoredMember.source_hash,FaceIgnoredMember.model_space)
 engine = create_engine(f'sqlite:///{DATA / "library.db"}', connect_args={'check_same_thread': False, 'timeout': 30})
 

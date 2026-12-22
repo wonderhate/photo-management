@@ -180,7 +180,7 @@ const EN:Record<string,string>={
   '活动中心':'Activity center','进行中 {0} · 最近 {1}':'Active {0} · Recent {1}','刷新任务':'Refresh tasks','暂无任务':'No tasks yet','任务列表':'Task list','任务详情':'Task details','选择任务查看详情':'Select a task to view details','等待中':'Queued','已提交':'Submitted','结果待确认':'Result needs confirmation','已中断':'Interrupted','取消中…':'Cancelling…','批量水彩':'Batch watercolor','已提交的云请求可能已计费，取消不会自动重发。':'Submitted cloud requests may already be billed. Cancellation never resends them.',
   '快捷键已用于：{0}':'Shortcut already used by: {0}','快捷键未能保存':'Could not save the shortcut',
   '紧凑拼贴':'Compact tiles','瀑布流':'Waterfall',
-  '工作区导航':'Workspace navigation','悬停照片信息':'Hovered photo information','显示照片信息':'Show photo information','关闭照片信息':'Close photo information','正在读取照片信息…':'Loading photo information…','打开照片':'Open photo','创作工具':'Creative tools',
+  '工作区导航':'Workspace navigation','悬停照片信息':'Hovered photo information','显示照片信息':'Show photo information','关闭照片信息':'Close photo information','正在读取照片信息…':'Loading photo information…','打开照片':'Open photo','创作工具':'Creative tools','光影暗房':'Darkroom','实验性功能：真实画质与费用以你的账户实际请求为准。需你确认后才发送，不会自动重试。':'Experimental: image quality and cost depend on your account and actual requests. Nothing is sent until you confirm, and requests are never retried automatically.',
   '上传照片':'Upload Photos',
   '批量上传照片':'Upload Multiple Photos',
   '从一张或多张旅行照片开始':'Start with one or more travel photos',

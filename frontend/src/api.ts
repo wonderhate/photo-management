@@ -1,23 +1,34 @@
 import {t,getLang} from './i18n';
 import {IS_BROWSER} from './runtime';
 import {browserError} from './browser/text';
+import {activeDemoBase,activeNativeDemoURL,resolveNativeRequest,updateDemoBinding} from './browser/native-demo';
 let nativeBinding:{session:string;library:string}|undefined;
 export async function nativeFetch(url:string,init:RequestInit={}):Promise<Response>{
   const headers=new Headers(init.headers);
-  if(nativeBinding){headers.set('X-PhotoCollection-Session',nativeBinding.session);headers.set('X-PhotoCollection-Library',nativeBinding.library);}
-  const response=await fetch(url,{...init,headers});
+  const target=resolveNativeRequest(url),binding=target.demo?undefined:nativeBinding;
+  if(binding){headers.set('X-PhotoCollection-Session',binding.session);headers.set('X-PhotoCollection-Library',binding.library);}
+  const response=await fetch(target.url,{...init,headers});
   const session=response.headers.get('X-PhotoCollection-Session'),library=response.headers.get('X-PhotoCollection-Library');
   if(session&&library){
-    if(nativeBinding&&(nativeBinding.session!==session||nativeBinding.library!==library))throw new Error('图库已切换，请刷新页面后继续');
-    nativeBinding={session,library};
+    if(target.demo)updateDemoBinding(session,library);
+    else{
+      if(nativeBinding&&(nativeBinding.session!==session||nativeBinding.library!==library))throw new Error('图库已切换，请刷新页面后继续');
+      nativeBinding={session,library};
+    }
   }
   return response;
 }
 export function scopeNativeResult<T>(value:T):T{
-  if(!nativeBinding)return value;
+  if(!nativeBinding&&!activeDemoBase())return value;
   const visit=(item:any):any=>{
     if(Array.isArray(item))return item.map(visit);
-    if(item&&typeof item==='object')return Object.fromEntries(Object.entries(item).map(([key,entry])=>[key,typeof entry==='string'&&(key==='url'||key.endsWith('_url'))&&entry.startsWith('/api/')?entry+(entry.includes('?')?'&':'?')+'pc_session='+encodeURIComponent(nativeBinding!.session):visit(entry)]));
+    if(item&&typeof item==='object')return Object.fromEntries(Object.entries(item).map(([key,entry])=>{
+      if(typeof entry==='string'&&(key==='url'||key.endsWith('_url'))&&entry.startsWith('/api/')){
+        if(activeDemoBase())return [key,activeNativeDemoURL(entry)];
+        return [key,entry+(entry.includes('?')?'&':'?')+'pc_session='+encodeURIComponent(nativeBinding!.session)];
+      }
+      return [key,visit(entry)];
+    }));
     return item;
   };
   return visit(value) as T;

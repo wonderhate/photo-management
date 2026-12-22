@@ -61,7 +61,7 @@ for(const [width,theme,lang] of [[1440,'light','zh'],[1440,'dark','en'],[390,'li
   await (await history).finished();
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   const en=lang==='en';
-  await expect(page.getByRole('heading',{name:en?'Watercolor':'水彩转绘',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:en?'Watercolor · Beta':'水彩转绘 · Beta',exact:true})).toBeVisible();
   await expect(page.getByRole('alert')).toHaveCount(0);
   await expect(page.locator('.art-task')).toHaveCount(0);
   await page.getByRole('button',{name:en?'AI Service Settings':'AI 服务设置',exact:true}).click();

@@ -1,17 +1,48 @@
 name: Windows release files
 on:
   workflow_dispatch:
+    inputs:
+      signing:
+        description: 'Authenticode policy for files uploaded to the draft'
+        type: choice
+        options:
+          - required
+          - disabled
+        default: required
 permissions:
   contents: write
 jobs:
   windows:
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     env:
       GH_TOKEN: ${{ github.token }}
       PHOTO_AUTOLOAD_AI: '0'
     steps:
       - uses: actions/checkout@v4
+      - name: Configure Authenticode signing
+        shell: pwsh
+        env:
+          PHOTO_SIGNING_CERTIFICATE_BASE64: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_BASE64 }}
+          PHOTO_SIGNING_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_PASSWORD }}
+        run: |
+          $required = '${{ inputs.signing }}' -eq 'required'
+          if (!$required) {
+            Write-Warning 'UNSIGNED RELEASE EXPLICITLY REQUESTED: installer, application and uninstaller will not be Authenticode signed.'
+            Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Value '**Unsigned release explicitly requested.** No Authenticode signature validation is applied.'
+            return
+          }
+          if ([string]::IsNullOrWhiteSpace($env:PHOTO_SIGNING_CERTIFICATE_BASE64)) { throw 'Set the WINDOWS_SIGNING_CERTIFICATE_BASE64 repository secret, or explicitly select signing=disabled.' }
+          if ([string]::IsNullOrEmpty($env:PHOTO_SIGNING_CERTIFICATE_PASSWORD)) { throw 'Set the WINDOWS_SIGNING_CERTIFICATE_PASSWORD repository secret.' }
+          $certificatePath = Join-Path $env:RUNNER_TEMP 'photocollection-release.pfx'
+          try { $bytes = [Convert]::FromBase64String($env:PHOTO_SIGNING_CERTIFICATE_BASE64) } catch { throw 'WINDOWS_SIGNING_CERTIFICATE_BASE64 is not valid Base64.' }
+          [IO.File]::WriteAllBytes($certificatePath, $bytes)
+          $securePassword = ConvertTo-SecureString $env:PHOTO_SIGNING_CERTIFICATE_PASSWORD -AsPlainText -Force
+          $certificate = Get-PfxCertificate -FilePath $certificatePath -Password $securePassword
+          if (!$certificate.HasPrivateKey) { throw 'The signing PFX does not contain a private key.' }
+          if ($certificate.NotAfter -le [DateTime]::Now) { throw 'The signing certificate has expired.' }
+          "PHOTO_SIGNING_CERTIFICATE=$certificatePath" >> $env:GITHUB_ENV
+          Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Value "Authenticode signing enabled for $($certificate.Subject); SHA-256 and timestamp verification are required."
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -27,6 +58,17 @@ jobs:
           $tag="v$version"
           if ((gh release view $tag --json isDraft --jq .isDraft) -ne 'true') { throw 'Only an existing draft may receive rebuilt files.' }
           "RELEASE_TAG=$tag" >> $env:GITHUB_ENV
+      - name: Download the pinned previous installer
+        shell: pwsh
+        run: |
+          $directory = '.test-artifacts/previous-installer'
+          New-Item -ItemType Directory -Force $directory | Out-Null
+          gh release download v2.7.3 --pattern 'PhotoCollection-Setup-2.7.3-x64.exe' --dir $directory --clobber
+          if ($LASTEXITCODE) { throw 'Pinned 2.7.3 installer download failed.' }
+          $previous = (Resolve-Path "$directory/PhotoCollection-Setup-2.7.3-x64.exe").Path
+          $hash = (Get-FileHash -LiteralPath $previous -Algorithm SHA256).Hash.ToLower()
+          if ($hash -ne '2a98b01aa7069481e8d92cec445dd92cfef5d995975ac6bafbe89bade5160891') { throw "Unexpected 2.7.3 installer hash: $hash" }
+          "PREVIOUS_INSTALLER=$previous" >> $env:GITHUB_ENV
       - name: Install the existing build dependencies
         shell: pwsh
         run: |
@@ -43,16 +85,28 @@ jobs:
           $language='C:/Program Files (x86)/Inno Setup 6/Languages/ChineseSimplified.isl'
           Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/jrsoftware/issrc/347bf29bc619ca8a644e05ff22879df5c5e5e5ff/Files/Languages/ChineseSimplified.isl' -OutFile $language
           if ((Get-FileHash -LiteralPath $language -Algorithm SHA256).Hash.ToLower() -ne 'e0b0b350e2245f3c5e65586dfe43d574f6e7f06f2261149aba284954b3fc9a8d') { throw 'Installer translation integrity verification failed.' }
-      - name: Build and verify the Windows package
+      - name: Build, sign and verify the Windows package
         shell: pwsh
+        env:
+          PHOTO_SIGNING_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_PASSWORD }}
         run: |
-          ./build-windows.ps1 -SkipDependencies
+          $requireSignature = '${{ inputs.signing }}' -eq 'required'
+          ./build-windows.ps1 -SkipDependencies -RequireSignature:$requireSignature
           if ($LASTEXITCODE) { throw 'Windows package failed.' }
           ./.venv/Scripts/python.exe -m unittest desktop.test_icon
           if ($LASTEXITCODE) { throw 'Web icon verification failed.' }
           ./.venv/Scripts/python.exe -m desktop.verify_package releases/windows/PhotoCollection/PhotoCollection.exe
           if ($LASTEXITCODE) { throw 'Packaged local application verification failed.' }
-          ./build-installer.ps1
+          ./build-installer.ps1 -RequireSignature:$requireSignature
+          if ($LASTEXITCODE) { throw 'Installer build or signature verification failed.' }
+          $version = ./.venv/Scripts/python.exe -c "from backend.version import VERSION; print(VERSION)"
+          $verification = @('desktop/verify_installer.py', "releases/PhotoCollection-Setup-$version-x64.exe",
+            '--previous-installer', $env:PREVIOUS_INSTALLER, '--previous-version', '2.7.3',
+            '--previous-sha256', '2a98b01aa7069481e8d92cec445dd92cfef5d995975ac6bafbe89bade5160891')
+          if ($requireSignature) { $verification += '--require-signatures' }
+          & ./.venv/Scripts/python.exe @verification
+          if ($LASTEXITCODE) { throw 'Real install, cross-version upgrade or uninstall verification failed.' }
+          Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Value 'Real 2.7.3 installation, current-version overwrite upgrade, application startup and uninstall passed on a fresh Windows runner.'
       - name: Upload the verified files to the draft
         shell: pwsh
         run: |

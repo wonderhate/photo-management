@@ -2,24 +2,36 @@ import {useEffect,useRef,useState} from 'react';
 import {ChevronDown} from 'lucide-react';
 import type {LucideIcon} from 'lucide-react';
 import {t,getLang} from '../i18n';
+import {NAV_GROUPS,primaryNavIds} from '../routes';
 
 export interface WorkspaceNavItem {id:string;label:string;icon:LucideIcon;active?:boolean;select:()=>void}
-const groups=[
-  {zh:'照片',en:'Photos',ids:['photos','locations','favorite','videos','timeline']},
-  {zh:'整理',en:'Organize',ids:['albums','smart','faces','stats','reports']},
-  {zh:'创作',en:'Create',ids:['tools','watermark','watermark-gallery','collage-gallery','watercolor','ai-studio']},
-  {zh:'偏好',en:'Preferences',ids:['settings']},
-];
 export default function WorkspaceNavigation({items}:{items:WorkspaceNavItem[]}){
   const nav=useRef<HTMLElement>(null),panel=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement>(null);
   const [expanded,setExpanded]=useState(false);
   const [narrow,setNarrow]=useState(()=>matchMedia('(max-width: 760px)').matches);
+  const [medium,setMedium]=useState(()=>matchMedia('(max-width: 1080px)').matches);
+  const [compact,setCompact]=useState(false);
+  const lastScrollY=useRef(0),hoverTimer=useRef<number|null>(null),pressing=useRef(false);
+  const clearHover=()=>{if(hoverTimer.current!==null){window.clearTimeout(hoverTimer.current);hoverTimer.current=null;}};
   const english=getLang()==='en',bt=(zh:string,en:string)=>english?en:zh;
-  const primary=new Set(narrow?['photos','albums','tools']:['photos','locations','favorite','albums','tools','watermark-gallery','collage-gallery']);
+  const viewport=narrow?'narrow':medium?'medium':'wide';
+  const primary=new Set(primaryNavIds(viewport));
+  const itemById=new Map(items.map(item=>[item.id,item]));
   const selected=items.find(item=>item.active&&item.id==='favorite')||items.find(item=>item.active);
   const extras=items.filter(item=>!primary.has(item.id));
   const extraActive=extras.some(item=>item===selected);
-  useEffect(()=>{const query=matchMedia('(max-width: 760px)');const change=()=>{setNarrow(query.matches);setExpanded(false);};query.addEventListener('change',change);return()=>query.removeEventListener('change',change);},[]);
+  useEffect(()=>{const qNarrow=matchMedia('(max-width: 760px)'),qMed=matchMedia('(max-width: 1080px)');const change=()=>{setNarrow(qNarrow.matches);setMedium(qMed.matches);setExpanded(false);};qNarrow.addEventListener('change',change);qMed.addEventListener('change',change);return()=>{qNarrow.removeEventListener('change',change);qMed.removeEventListener('change',change);};},[]);
+  useEffect(()=>{
+    const onScroll=()=>{
+      const y=window.scrollY,delta=y-lastScrollY.current;
+      if(y<=32)setCompact(false);
+      else if(delta>6&&!expanded)setCompact(true);
+      else if(delta<-6)setCompact(false);
+      lastScrollY.current=y;
+    };
+    window.addEventListener('scroll',onScroll,{passive:true});
+    return()=>window.removeEventListener('scroll',onScroll);
+  },[expanded]);
   useEffect(()=>{
     const node=nav.current,topbar=node?.previousElementSibling as HTMLElement|null;if(!node)return;
     const measure=()=>{const shell=node.closest<HTMLElement>('.app-shell');shell?.style.setProperty('--workspace-nav-height',node.offsetHeight+'px');if(topbar)shell?.style.setProperty('--workspace-topbar-height',topbar.offsetHeight+'px');};
@@ -33,12 +45,18 @@ export default function WorkspaceNavigation({items}:{items:WorkspaceNavItem[]}){
     document.addEventListener('pointerdown',pointer);document.addEventListener('keydown',key);document.addEventListener('focusin',focus);
     return()=>{document.removeEventListener('pointerdown',pointer);document.removeEventListener('keydown',key);document.removeEventListener('focusin',focus);};
   },[expanded]);
+  useEffect(()=>{
+    const release=()=>{pressing.current=false;};
+    window.addEventListener('pointerup',release,{passive:true});
+    window.addEventListener('pointercancel',release,{passive:true});
+    return()=>{clearHover();window.removeEventListener('pointerup',release);window.removeEventListener('pointercancel',release);};
+  },[]);
   function button(item:WorkspaceNavItem){return <button key={item.id} type="button" className="workspace-nav-icon" aria-label={t(item.label)} aria-current={selected===item?'page':undefined} onClick={()=>{setExpanded(false);item.select();}}><item.icon size={18} aria-hidden="true"/><span>{t(item.label)}</span></button>;}
-  return <nav ref={nav} className="workspace-subnav workspace-labeled-nav" aria-label={t('工作区导航')}>
-    {groups.map(group=>{const choices=items.filter(item=>primary.has(item.id)&&group.ids.includes(item.id));return choices.length>0&&<div key={group.en} className="workspace-nav-group"><span className="workspace-nav-heading">{bt(group.zh,group.en)}</span><div>{choices.map(button)}</div></div>;})}
+  return <nav ref={nav} className={'workspace-subnav workspace-labeled-nav workspace-capsule'+(compact?' is-compact':'')} data-compact={compact?'true':undefined} data-nav-viewport={viewport} aria-label={t('工作区导航')} onMouseEnter={()=>{if(!compact||pressing.current)return;clearHover();hoverTimer.current=window.setTimeout(()=>{hoverTimer.current=null;if(!pressing.current)setCompact(false);},180);}} onMouseLeave={clearHover} onPointerDown={()=>{pressing.current=true;clearHover();}} onFocus={event=>{if(event.target.matches(':focus-visible')){clearHover();setCompact(false);}}}>
+    {NAV_GROUPS.map(group=>{const choices=group.ids.filter(id=>primary.has(id)).flatMap(id=>{const item=itemById.get(id);return item?[item]:[];});return choices.length>0&&<div key={group.en} className="workspace-nav-group"><span className="workspace-nav-heading">{bt(group.zh,group.en)}</span><div>{choices.map(button)}</div></div>;})}
     <button ref={trigger} type="button" className="workspace-nav-icon workspace-more-trigger" aria-label={bt('更多功能','More features')} aria-expanded={expanded} aria-controls="workspace-more-panel" data-active={extraActive||undefined} onClick={()=>setExpanded(value=>!value)}><span>{extraActive&&!narrow?t(selected!.label):bt('更多','More')}</span><ChevronDown size={16} aria-hidden="true"/></button>
     {expanded&&<div ref={panel} id="workspace-more-panel" className="workspace-more-panel" data-liquid-glass="panel" aria-label={bt('更多功能','More features')}>
-      {groups.map(group=>{const choices=extras.filter(item=>group.ids.includes(item.id));return choices.length>0&&<section key={group.en}><h2>{bt(group.zh,group.en)}</h2><div>{choices.map(button)}</div></section>;})}
+      {NAV_GROUPS.map(group=>{const choices=group.ids.filter(id=>!primary.has(id)).flatMap(id=>{const item=itemById.get(id);return item?[item]:[];});return choices.length>0&&<section key={group.en}><h2>{bt(group.zh,group.en)}</h2><div>{choices.map(button)}</div></section>;})}
       {false}
     </div>}
   </nav>;

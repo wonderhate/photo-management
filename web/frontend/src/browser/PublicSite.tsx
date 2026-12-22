@@ -68,7 +68,7 @@ export default function PublicSite(){
   const [portfolio,setPortfolio]=useState<Portfolio|null>(null),[status,setStatus]=useState<'loading'|'ready'|'error'>('loading'),[revision,setRevision]=useState(0);
   const [route,setRoute]=useState(readRoute),[search,setSearch]=useState(''),[active,setActive]=useState(0),[playing,setPlaying]=useState(()=>!matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [lang,setLang]=useState<Lang>(()=>{try{return getLang();}catch{return 'zh';}});
-  const [theme,setTheme]=useState<'light'|'dark'>(()=>{try{return localStorage.getItem('theme')==='light'?'light':'dark';}catch{return 'dark';}});
+  const [theme,setTheme]=useState<'light'|'dark'>(()=>{try{const s=localStorage.getItem('theme');return s==='light'||s==='dark'?s:(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');}catch{return 'dark';}});
   const [reduced,setReduced]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [stuck,setStuck]=useState(false),[copied,setCopied]=useState(false);
   const main=useRef<HTMLElement>(null),openedHere=useRef(false),previousPath=useRef(route.path);
@@ -79,7 +79,7 @@ export default function PublicSite(){
   const demoHref='/?local=1&demo=1&lang='+lang+'#/';
   useEffect(()=>{let alive=true;setStatus('loading');loadPortfolio().then(value=>{if(alive){setPortfolio(value);setStatus('ready');setActive(0);}}).catch(()=>{if(alive)setStatus('error');});return()=>{alive=false};},[revision]);
   useEffect(()=>{const change=()=>setRoute(readRoute());window.addEventListener('hashchange',change);window.addEventListener('popstate',change);return()=>{window.removeEventListener('hashchange',change);window.removeEventListener('popstate',change);};},[]);
-  useEffect(()=>{document.documentElement.dataset.theme=theme;try{localStorage.setItem('theme',theme);}catch{}},[theme]);
+  useEffect(()=>{document.documentElement.dataset.theme=theme;const mq=matchMedia('(prefers-color-scheme: light)');const onChange=()=>{try{if(!localStorage.getItem('theme'))setTheme(mq.matches?'light':'dark');}catch{}};mq.addEventListener('change',onChange);return()=>mq.removeEventListener('change',onChange);},[theme]);
   useEffect(()=>{document.documentElement.lang=lang;setStoredLang(lang);document.title=profile.title;for(const [selector,value]of [['meta[name="description"]',profile.description],['meta[property="og:title"]',profile.title],['meta[property="og:description"]',profile.description]])document.querySelector(selector)?.setAttribute('content',value);document.querySelector('link[rel="canonical"]')?.setAttribute('href','https://photomanagement.online'+(lang==='en'?'/en/':'/'));},[lang]);
   useEffect(()=>{const media=matchMedia('(prefers-reduced-motion: reduce)'),change=()=>{setReduced(media.matches);if(media.matches)setPlaying(false);};media.addEventListener('change',change);return()=>media.removeEventListener('change',change);},[]);
   useEffect(()=>{if(previousPath.current!==route.path){previousPath.current=route.path;setSearch('');openedHere.current=false;window.scrollTo({top:0,behavior:'instant'});main.current?.focus({preventScroll:true});}},[route.path]);
@@ -129,7 +129,7 @@ export default function PublicSite(){
           <a href="/windows.html">{t('Windows 2.7.5 下载','Windows 2.7.5 download')}</a>
         </nav>
         <div className="tools">
-          <button className="icon-btn" type="button" onClick={()=>setTheme(theme==='dark'?'light':'dark')} aria-label={t(theme==='dark'?'切换到亮色主题':'切换到暗色主题',theme==='dark'?'Switch to light theme':'Switch to dark theme')}>{theme==='dark'?<Sun size={18}/>:<Moon size={18}/>}</button>
+          <button className="icon-btn" type="button" onClick={()=>{const next=theme==='dark'?'light':'dark';try{localStorage.setItem('theme',next);}catch{}setTheme(next);}} aria-label={t(theme==='dark'?'切换到亮色主题':'切换到暗色主题',theme==='dark'?'Switch to light theme':'Switch to dark theme')}>{theme==='dark'?<Sun size={18}/>:<Moon size={18}/>}</button>
           <button className="lang" type="button" onClick={switchLanguage} aria-label={t('切换到英文','Switch to English')}>{lang==='zh'?'EN':'中文'}</button>
         </div>
       </div>

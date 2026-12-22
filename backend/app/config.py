@@ -35,6 +35,7 @@ SCAN_PATHS = [str(Path(value).resolve()) for value in LOCAL_CONFIG.get('scan_pat
 MODELS = Path(os.environ.get('PHOTO_MODELS_DIR', LOCAL_CONFIG.get('models_dir', USER_ROOT / 'models' if USE_LOCAL_CONFIG else DATA / 'models'))).resolve()
 EXPORT_ROOTS = [EXPORTS] + [Path(value).resolve() for value in LOCAL_CONFIG.get('previous_exports_dirs',[])]
 AUTOLOAD_AI = os.environ.get('PHOTO_AUTOLOAD_AI', '1') == '1'
+DEMO_MODE = os.environ.get('PHOTO_DEMO_MODE') == '1'
 for folder in ('thumbnails', 'watermark_previews', 'previews', 'embeddings', 'exports', 'imports', 'artworks'):
     (DATA / folder).mkdir(parents=True, exist_ok=True)
 MODELS.mkdir(parents=True, exist_ok=True)

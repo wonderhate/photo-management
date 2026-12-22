@@ -1,6 +1,7 @@
 # 文档索引
 
 - [2.7.4 版本验证记录](windows-2.7.4-verification.md)
+- [Windows 签名与安装验收](windows-release-signing.md)
 - [中国地区地图包下载与覆盖说明](offline-map-downloads.md)
 
 - [Windows 2.7.3 与首次使用优化](windows-2.7.3-verification.md)

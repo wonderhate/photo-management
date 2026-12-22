@@ -15,7 +15,7 @@ import {exerciseLutWorker} from './fixtures/lut-worker.mjs';
 import {exerciseLutErrors} from './fixtures/lut-errors.mjs';
 import {exerciseTextUI} from './fixtures/text-ui.mjs';
 import {exerciseTextWorker} from './fixtures/text-worker.mjs';
-import {test,expect} from './fixtures/native-runtime.mjs';
+import {test,expect,editorAdapterModule} from './fixtures/native-runtime.mjs';
 import {exerciseSplitChildUI} from './fixtures/split-child-ui.mjs';
 import {exerciseSplitUI,holdSplitWorker,cancelSplitUI} from './fixtures/split-ui.mjs';
 import {execFileSync} from 'node:child_process';
@@ -82,7 +82,7 @@ for(const [width,lang] of [[1440,'zh'],[390,'en']])test(`LUT batch import favori
   test.setTimeout(90000);const f=await fixture(page,request,width,lang,'AF36');await exerciseLutUI(page,info,lang,'/tools/darkroom');expect(createHash('sha256').update(readFileSync(f.path)).digest('hex')).toBe(f.hash);
 });
 test('LUT batch native worker grades before layers and preserves split snapshots',async({page,request})=>{
-  test.setTimeout(90000);await fixture(page,request);const module='/assets/'+readdirSync('frontend/dist/assets').find(f=>/^editor-adapter-.*\.js$/.test(f)),document=JSON.parse(readFileSync('frontend/tests/fixtures/layer-stack-contract.json','utf8'));await exerciseLutWorker(page,module,document);
+  test.setTimeout(90000);await fixture(page,request);const module=await editorAdapterModule(page),document=JSON.parse(readFileSync('frontend/tests/fixtures/layer-stack-contract.json','utf8'));await exerciseLutWorker(page,module,document);
 });
 for(const [width,lang] of [[1440,'zh'],[390,'en']])test(`split UI preserves gestures, crop, saved groups and downloads ${width} ${lang}`,async({page,request},info)=>{
   test.setTimeout(60000);const f=await fixture(page,request,width,lang),result=await exerciseSplitUI(page,info,lang),text=(zh,en)=>lang==='en'?en:zh;
@@ -127,14 +127,14 @@ for(const [width,lang] of [[1440,'zh'],[390,'en']])test(`text layers batch persi
   const rows=(await(await request.get('/api/editor/edits')).json()).edits,record=rows.find(r=>r.source_name===result.name);expect(record.recipe.version).toBe(4);expect(record.recipe.layer_stack.layers).toHaveLength(1);expect(createHash('sha256').update(readFileSync(f.path)).digest('hex')).toBe(f.hash);
 });
 test('text layers batch real worker retains seamless glyphs and neutral child pixels on native storage',async({page,request})=>{
-  test.setTimeout(90000);await fixture(page,request);const module='/assets/'+readdirSync('frontend/dist/assets').find(f=>/^editor-adapter-.*\.js$/.test(f)),document=JSON.parse(readFileSync('frontend/tests/fixtures/text-layer-contract.json','utf8'));await exerciseTextWorker(page,module,document);
+  test.setTimeout(90000);await fixture(page,request);const module=await editorAdapterModule(page),document=JSON.parse(readFileSync('frontend/tests/fixtures/text-layer-contract.json','utf8'));await exerciseTextWorker(page,module,document);
 });
 
 for(const [width,lang] of [[1440,'zh'],[390,'en']])test(`overlay layers batch mixed order, alpha, undo and reopening ${width} ${lang}`,async({page,request},info)=>{
   test.setTimeout(90000);const f=await fixture(page,request,width,lang),result=await exerciseOverlayUI(page,info,lang,'/tools/darkroom'),rows=(await(await request.get('/api/editor/edits')).json()).edits,r=rows.find(r=>r.source_name===result.name);expect(r.recipe.version).toBe(4);expect(r.recipe.layer_stack.layers.map(l=>l.kind)).toEqual(['overlay','text']);expect(createHash('sha256').update(readFileSync(f.path)).digest('hex')).toBe(f.hash);
 });
 test('overlay layers batch worker order coverage and split pixels persist on native storage',async({page,request})=>{
-  test.setTimeout(90000);await fixture(page,request);const module='/assets/'+readdirSync('frontend/dist/assets').find(f=>/^editor-adapter-.*\.js$/.test(f)),document=JSON.parse(readFileSync('frontend/tests/fixtures/text-layer-contract.json','utf8')),overlay=JSON.parse(readFileSync('frontend/tests/fixtures/layer-stack-contract.json','utf8')).layers[0];await exerciseTextWorker(page,module,document,overlay);
+  test.setTimeout(90000);await fixture(page,request);const module=await editorAdapterModule(page),document=JSON.parse(readFileSync('frontend/tests/fixtures/text-layer-contract.json','utf8')),overlay=JSON.parse(readFileSync('frontend/tests/fixtures/layer-stack-contract.json','utf8')).layers[0];await exerciseTextWorker(page,module,document,overlay);
 });
 
 for(const [width,lang] of [[1440,'zh'],[390,'en']])test(`vision sticker eight handles, hidden assets and reopen ${width} ${lang}`,async({page,request},info)=>{

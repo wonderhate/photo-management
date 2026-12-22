@@ -1,3 +1,4 @@
+import GlassSelect from '../GlassSelect';
 import {bt} from '../browser/text';
 import type {OverlayLayer,GradientStop} from '../core/layer-stack';
 export default function OverlayPanel({layer,onChange}:{layer:OverlayLayer;onChange:(layer:OverlayLayer)=>void}){
@@ -6,9 +7,9 @@ export default function OverlayPanel({layer,onChange}:{layer:OverlayLayer;onChan
   const color=(label:string,value:string,change:(s:string)=>void)=><label>{label}<input type="color" aria-label={label} value={value} onChange={e=>change(e.target.value)}/></label>;
   const stops=(rows:GradientStop[])=>{if(p.kind==='linear')set({paint:{...p,stops:[...rows].sort((a,b)=>a.offset-b.offset)}});};
   return <fieldset className="text-fields overlay-fields" disabled={layer.locked}><legend>{bt('蒙层样式','Overlay style')}</legend>
-    <label>{bt('蒙层填充','Overlay fill')}<select aria-label={bt('蒙层填充','Overlay fill')} value={p.kind} onChange={e=>set({paint:e.target.value==='solid'?{kind:'solid',color:'#000000',opacity:1}:{kind:'linear',angle:90,stops:[{offset:0,color:'#000000',opacity:0},{offset:1,color:'#000000',opacity:1}]}})}><option value="solid">{bt('纯色','Solid')}</option><option value="linear">{bt('多色渐变','Multi-stop gradient')}</option></select></label>
+    <label>{bt('蒙层填充','Overlay fill')}<GlassSelect aria-label={bt('蒙层填充','Overlay fill')} value={p.kind} onChange={e=>set({paint:e.target.value==='solid'?{kind:'solid',color:'#000000',opacity:1}:{kind:'linear',angle:90,stops:[{offset:0,color:'#000000',opacity:0},{offset:1,color:'#000000',opacity:1}]}})}><option value="solid">{bt('纯色','Solid')}</option><option value="linear">{bt('多色渐变','Multi-stop gradient')}</option></GlassSelect></label>
     {number(bt('蒙层透明度','Overlay opacity'),layer.opacity,0,1,.01,n=>set({opacity:n}))}
-    <label>{bt('覆盖起边','Coverage edge')}<select aria-label={bt('覆盖起边','Coverage edge')} value={layer.edge} onChange={e=>set({edge:e.target.value as OverlayLayer['edge']})}>{(['top','bottom','left','right'] as const).map((edge,i)=><option key={edge} value={edge}>{[bt('顶部','Top'),bt('底部','Bottom'),bt('左侧','Left'),bt('右侧','Right')][i]}</option>)}</select></label>
+    <label>{bt('覆盖起边','Coverage edge')}<GlassSelect aria-label={bt('覆盖起边','Coverage edge')} value={layer.edge} onChange={e=>set({edge:e.target.value as OverlayLayer['edge']})}>{(['top','bottom','left','right'] as const).map((edge,i)=><option key={edge} value={edge}>{[bt('顶部','Top'),bt('底部','Bottom'),bt('左侧','Left'),bt('右侧','Right')][i]}</option>)}</GlassSelect></label>
     {number(bt('覆盖比例','Coverage'),layer.coverage,.01,1,.01,n=>set({coverage:n}))}
     {p.kind==='solid'?<div className="text-field-grid">{color(bt('蒙层颜色','Overlay color'),p.color,color=>set({paint:{...p,color}}))}{number(bt('填充透明度','Fill opacity'),p.opacity,0,1,.01,opacity=>set({paint:{...p,opacity}}))}</div>:<>
       {number(bt('渐变角度','Gradient angle'),p.angle,-360,360,1,angle=>set({paint:{...p,angle}}))}

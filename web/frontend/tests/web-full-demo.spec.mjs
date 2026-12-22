@@ -106,7 +106,7 @@ for(const [lang,width,theme,format]of [['zh',1440,'dark','png'],['en',390,'light
   await expect(page.getByRole('button',{name:/送入水彩|Send to watercolor/})).toHaveCount(0);
   if(lang==='zh'){
     const frame=page.locator('.frame-editor');await frame.getByRole('button',{name:'22套模板与自定义',exact:true}).click();
-    const select=frame.getByRole('combobox',{name:'模板',exact:true});await expect(select.locator('optgroup').first().locator('option')).toHaveCount(22);
+    const select=frame.getByRole('combobox',{name:/^模板(?: |$)/});await expect(select.locator('optgroup').first().locator('option')).toHaveCount(22);
     await select.selectOption('bar-id');await frame.getByText('文字内容与自定义字段',{exact:true}).click();
     await frame.getByLabel('{title}',{exact:true}).fill('Synthetic session title');
   }else{

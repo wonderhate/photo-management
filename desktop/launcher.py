@@ -34,6 +34,53 @@ def follow_browser_fullscreen(window) -> None:
     native.Invoke(Action(bind))
 
 
+
+LIGHT_THEME_REGISTRY_PATH = r'Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
+DWMWA_USE_IMMERSIVE_DARK_MODE = 20
+LIGHT_BACKGROUND = '#f6f4ee'
+DARK_BACKGROUND = '#0c0d0e'
+
+def prefers_light_theme() -> bool:
+    if os.name != 'nt': return True
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, LIGHT_THEME_REGISTRY_PATH) as key:
+            return bool(winreg.QueryValueEx(key, 'AppsUseLightTheme')[0])
+    except (OSError, ImportError):
+        return True
+
+
+def apply_window_theme(window, light: bool) -> None:
+    if os.name != 'nt': return
+    try:
+        import ctypes
+        hwnd = getattr(window.native, 'hwnd', None) or getattr(window.native, '_hwnd', None)
+        if not hwnd and hasattr(window.native, 'Handle'):
+            hwnd = ctypes.c_void_p(window.native.Handle.ToInt64())
+        if not hwnd: return
+        value = ctypes.c_int(0 if light else 1)
+        ctypes.windll.dwmapi.DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, ctypes.byref(value), ctypes.sizeof(value))
+    except (AttributeError, OSError):
+        pass  # WebView2 backend versions expose HWND differently; page theme remains authoritative.
+
+
+def page_prefers_light_theme(window, fallback: bool) -> bool:
+    """Read the same remembered/system theme that the page applies before React mounts."""
+    try:
+        value = window.evaluate_js("""(() => {
+            const stored = localStorage.getItem('theme');
+            return stored === 'light' || (stored !== 'dark' && matchMedia('(prefers-color-scheme: light)').matches);
+        })()""")
+        if isinstance(value, bool): return value
+    except Exception:
+        pass
+    return fallback
+
+
+def window_background(light: bool) -> str:
+    return LIGHT_BACKGROUND if light else DARK_BACKGROUND
+
+
 def desktop_url(origin: str, path: str, build_id: str) -> str:
     # Keep the origin (and its local storage) while making the first document
     # request after an upgrade miss the previous build's navigation cache.
@@ -141,23 +188,58 @@ def main() -> None:
             import webview
             from desktop.icon import application_icon
             webview.settings['ALLOW_DOWNLOADS'] = True
-            window=webview.create_window('光影集 · 摄影管理', desktop_url(url, args.window_check_path if args.window_check else '/', health['build_id']), width=1440, height=960, min_size=(900, 650), background_color='#f4f5f8')
+            initial_light = prefers_light_theme()
+            window=webview.create_window('光影集 · 摄影管理', desktop_url(url, args.window_check_path if args.window_check else '/', health['build_id']), width=1440, height=960, min_size=(900, 650), background_color=window_background(initial_light))
+            first_paint = threading.Event()
+            if os.name == 'nt':
+                # Keep WebView2 painting while the page resolves its stored theme.
+                def before_show():
+                    window.native.Opacity = 0
+                window.events.before_show += before_show
             window_check_result={}
             def shown() -> None:
                 if os.name == 'nt':
+                    from System import Action
+                    apply_window_theme(window, initial_light)
+                    first_paint.wait(5)  # Reveal even if navigation fails.
+                    if window.events.closed.is_set(): return
+                    def reveal():
+                        try:
+                            from System.Drawing import ColorTranslator
+                            color = ColorTranslator.FromHtml(window.background_color)
+                            window.native.BackColor = color
+                            window.native.webview.DefaultBackgroundColor = color
+                        finally:
+                            window.native.Opacity = 1
+                    window.native.Invoke(Action(reveal))
                     from desktop.native_file_drag import NativeFileDrag
                     from backend.app.services.file_actions import install_native_drag
                     install_native_drag(NativeFileDrag(window.native))
             window.events.shown += shown
             def loaded() -> None:
+                light = page_prefers_light_theme(window, initial_light)
+                apply_window_theme(window, light)
+                if os.name == 'nt' and not first_paint.is_set():
+                    window.background_color = window_background(light)
+                    window.evaluate_js("""new Promise(resolve => {
+                        const observer = new PerformanceObserver(entries => {
+                            if (entries.getEntriesByName('first-contentful-paint').length) {
+                                observer.disconnect();
+                                resolve(true);
+                            }
+                        });
+                        observer.observe({type:'paint', buffered:true});
+                    })""", lambda _: first_paint.set())
                 follow_browser_fullscreen(window)
                 if args.window_check:
                     # A WebView load event can also mean a blank React shell or
                     # failed module import. Wait for the actual app and report
                     # supported browser primitives without opening any photos.
-                    deadline=time.monotonic()+40
+                    deadline=time.monotonic()+float(os.environ.get('PHOTO_WINDOW_CHECK_TIMEOUT','40'))
+                    start_dismissed=False
                     while time.monotonic()<deadline:
                         state=window.evaluate_js("""JSON.stringify({
+                            start_ready:!!document.querySelector('.desktop-start-card'),
                             app_ready:!!document.querySelector('.app-shell .topbar'),
                             home_ready:!!document.querySelector('.home-page'),
                             watercolor_ready:!!document.querySelector('.art-page'),
@@ -167,6 +249,11 @@ def main() -> None:
                             path:location.pathname
                         })""")
                         state=json.loads(state) if isinstance(state,str) else state
+                        if state and state.get('start_ready') and not state.get('app_ready') and not start_dismissed:
+                            window_check_result['start_screen_seen']=True
+                            start_dismissed=True
+                            window.evaluate_js("document.querySelector('.desktop-start-choices button:last-child')?.click()")
+                            time.sleep(.1);continue
                         if state and state.get('app_ready'):
                             if args.window_check_path=='/' and not state.get('home_ready'):time.sleep(.1);continue
                             if args.window_check_path=='/watercolor' and not state.get('watercolor_ready'):time.sleep(.1);continue
@@ -175,6 +262,7 @@ def main() -> None:
                         time.sleep(.1)
                     window_check_result['window_loaded']=bool(window_check_result.get('app_ready'))
                     if args.status_file: args.status_file.write_text(json.dumps({'url':url, **health, **window_check_result}), 'utf-8')
+                    first_paint.set()
                     window.destroy()
             window.events.loaded += loaded
             webview.start(gui=gui_backend(), private_mode=False, storage_path=str(log_dir.parent / 'webview'), icon=str(application_icon(log_dir.parent)))
@@ -203,6 +291,6 @@ if __name__ == '__main__':
         main()
     except Exception as error:
         logging.exception('Desktop application failed')
-        if '--serve' not in sys.argv and '--dialog' not in sys.argv:
+        if '--serve' not in sys.argv and '--dialog' not in sys.argv and '--window-check' not in sys.argv:
             report_fatal(error)
         raise

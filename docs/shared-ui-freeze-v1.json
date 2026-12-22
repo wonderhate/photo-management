@@ -1,0 +1,346 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-20",
+  "rows": [
+    {
+      "id": 1,
+      "desktop_path": "frontend/src/App.tsx",
+      "browser_path": "web/frontend/src/App.tsx",
+      "desktop_sha256": "255280f69b85b547d0c4b198630a87c78fce2cc396faf467bc69030644b0ccc6",
+      "browser_sha256": "fd99850468df2be14bae1be99d1b1b517df5fae3da1a8a4e252a88f1a6efde9c",
+      "owner": "Antigravity",
+      "conclusion": "适配",
+      "allowed_differences": "BrowserLibraryContext and browser runtime routing only",
+      "ci_rule": "hash-and-adapter-contract",
+      "target_stage": "M1-B",
+      "signoff": {
+        "Codex": "prepared 2026-12-20",
+        "Antigravity": "pending revalidation",
+        "Claude": "pending revalidation"
+      }
+    },
+    {
+      "id": 2,
+      "desktop_path": "frontend/src/browser/Start.tsx",
+      "browser_path": "web/frontend/src/browser/Start.tsx",
+      "desktop_sha256": "c1fb0631502828a2f008296cf3a4cae7f641a39b7dc4b96599d31a1457f720eb",
+      "browser_sha256": "7800bd9fc2b3564f27d7ee5b161cae7f84f5e55463c48b470e23ec2db3bedc67",
+      "owner": "Antigravity",
+      "conclusion": "适配",
+      "allowed_differences": "runtime adapter or platform capability only",
+      "ci_rule": "hash-and-adapter-contract",
+      "target_stage": "M1-B",
+      "signoff": {
+        "Codex": "prepared 2026-12-20",
+        "Antigravity": "pending revalidation",
+        "Claude": "pending revalidation"
+      }
+    },
+    {
+      "id": 3,
+      "desktop_path": "frontend/src/browser/DemoExperience.tsx",
+      "browser_path": "web/frontend/src/browser/DemoExperience.tsx",
+      "desktop_sha256": "6dd2bdb1d95c287c254724a847eba2ef92982f566a4c42608e4db006fe5a2b04",
+      "browser_sha256": "9779685be47e250ebbf3811194978c6b297c904f29c241abfd50d3d10b8a4cb8",
+      "owner": "Antigravity",
+      "conclusion": "适配",
+      "allowed_differences": "runtime adapter or platform capability only",
+      "ci_rule": "hash-and-adapter-contract",
+      "target_stage": "M1-B",
+      "signoff": {
+        "Codex": "prepared 2026-12-20",
+        "Antigravity": "pending revalidation",
+        "Claude": "pending revalidation"
+      }
+    },
+    {
+      "id": 4,
+      "desktop_path": "frontend/src/browser/Showcase.tsx",
+      "browser_path": "web/frontend/src/browser/Showcase.tsx",
+      "desktop_sha256": "ecd55215cd057b47b51ac7cb8cf331e1b94e8322496f9e64906e0b6a29293800",
+      "browser_sha256": "641eaec044b8c8a2cda1cd7657a940a1cdefc9a0fbc1ad1781f5ca16de593d8a",
+      "owner": "Codex",
+      "conclusion": "适配",
+      "allowed_differences": "runtime adapter or platform capability only",
+      "ci_rule": "hash-and-adapter-contract",
+      "target_stage": "M1-B",
+      "signoff": {
+        "Codex": "prepared 2026-12-20",
+        "Antigravity": "pending revalidation",
+        "Claude": "pending revalidation"
+      }
+    },
+    {
+      "id": 5,
+      "desktop_path": "frontend/src/browser/Settings.tsx",
+      "browser_path": "web/frontend/src/browser/Settings.tsx",
+      "desktop_sha256": "1c1e5303684e012e009e77cc39673bceb5fb1cf28ef422b5c2f0a53861a8c7fb",
+      "browser_sha256": "1c1e5303684e012e009e77cc39673bceb5fb1cf28ef422b5c2f0a53861a8c7fb",
+      "owner": "Antigravity",
+      "conclusion": "适配",
+      "allowed_differences": "runtime adapter or platform capability only",
+      "ci_rule": "hash-and-adapter-contract",
+      "target_stage": "M1-B",
+      "signoff": {
+        "Codex": "prepared 2026-12-20",
+        "Antigravity": "pending revalidation",
+        "Claude": "pending revalidation"
+      }
+    },
+    {
+      "id": 6,
+      "desktop_path": "frontend/src/browser/api.ts",
+      "browser_path": "web/frontend/src/browser/api.ts",
+      "desktop_sha256": "66606cf9fd490449077c6b46be4e48662fcdd4ae3a9a73725b96847742c974f1",
+      "browser_sha256": "770f8f83c8e61657c31b79e447181be8a4092339d0f45b5916695b9c50bb6cd2",
+      "owner": "Antigravity",
+      "conclusion": "独占",
+      "allowed_differences": "runtime implementation differences; shared export signatures and error types remain contract-checked",
+      "ci_rule": "runtime-adapter-contract",
+      "target_stage": "M1-B",
+      "signoff": {
+        "Codex": "prepared 2026-12-20",
+        "Antigravity": "pending revalidation",
+        "Claude": "pending revalidation"
+      }
+    },
+    {
+      "id": 7,
+      "desktop_path": "frontend/src/browser/storage.ts",
+      "browser_path": "web/frontend/src/browser/storage.ts",
+      "desktop_sha256": "3f01dbafc12daafb7b97342a6239757ebeb45d20f04cf02a32415022e4bedc69",
+      "browser_sha256": "5b7258270be6b59f681bf7811b5480dcf62c2e73a27d35e4d94a6ec8b329463e",
+      "owner": "Antigravity",
+      "conclusion": "独占",
+      "allowed_differences": "runtime implementation differences; shared export signatures and error types remain contract-checked",
+      "ci_rule": "runtime-adapter-contract",
+      "target_stage": "M1-B",
+      "signoff": {
+        "Codex": "prepared 2026-12-20",
+        "Antigravity": "pending revalidation",
+        "Claude": "pending revalidation"
+      }
+    },
+    {
+      "id": 8,
+      "desktop_path": "frontend/src/components.tsx",
+      "browser_path": "web/frontend/src/components.tsx",
+      "desktop_sha256": "f73d1688d789a2484fdf7b888ea67899905936fd0f335aa33dda4e99e9eb3d63",
+      "browser_sha256": "271683a87f72e5928d0dc46772b627d477d091eddf17b1649525752bce1defdd",
+      "owner": "Antigravity",
+      "conclusion": "收敛",
+      "allowed_differences": "none without ADR update",
+      "ci_rule": "hash-and-contract",
+      "target_stage": "M1-B",
+      "signoff": {
+        "Codex": "prepared 2026-12-20",
+        "Antigravity": "pending revalidation",
+        "Claude": "pending revalidation"
+      }
+    },
+    {
+      "id": 9,
+      "desktop_path": "frontend/src/core/capability-adapter.ts",
+      "browser_path": "web/frontend/src/core/capability-adapter.ts",
+      "desktop_sha256": "c1e69d2721dc6e902d340fb0f7afb4e56cc0d3bafa36577e87df85094b606bae",
+      "browser_sha256": "b352c9e6214fa8a43677332b2fd8f2e8636ba3b5b4d91fbf9b67fcc5c10ea575",
+      "owner": "Antigravity",
+      "conclusion": "适配",
+      "allowed_differences": "runtime adapter or platform capability only",
+      "ci_rule": "hash-and-adapter-contract",
+      "target_stage": "M1-B",
+      "signoff": {
+        "Codex": "prepared 2026-12-20",
+        "Antigravity": "pending revalidation",
+        "Claude": "pending revalidation"
+      }
+    },
+    {
+      "id": 10,
+      "desktop_path": "frontend/src/core/editing.ts",
+      "browser_path": "web/frontend/src/core/editing.ts",
+      "desktop_sha256": "f66969e446059c9894b2da127dc1f4b8bc3f69afe59358cea60f4584bd4c9018",
+      "browser_sha256": "f66969e446059c9894b2da127dc1f4b8bc3f69afe59358cea60f4584bd4c9018",
+      "owner": "Antigravity",
+      "conclusion": "收敛",
+      "allowed_differences": "none without ADR update",
+      "ci_rule": "hash-and-contract",
+      "target_stage": "M1-B",
+      "signoff": {
+        "Codex": "prepared 2026-12-20",
+        "Antigravity": "pending revalidation",
+        "Claude": "pending revalidation"
+      }
+    },
+    {
+      "id": 11,
+      "desktop_path": "frontend/src/SettingsPage.tsx",
+      "browser_path": "web/frontend/src/SettingsPage.tsx",
+      "desktop_sha256": "1378562b0b0c5096f14a4f7a0b60e4e2d2421c7236d7b1a5a18faacafce2e8a4",
+      "browser_sha256": "6c759d56920761530a0637d13283f9edea23c8f85d0d5d7e34a230ec89c74d8c",
+      "owner": "Antigravity",
+      "conclusion": "收敛",
+      "allowed_differences": "none without ADR update",
+      "ci_rule": "hash-and-contract",
+      "target_stage": "M1-B",
+      "signoff": {
+        "Codex": "prepared 2026-12-20",
+        "Antigravity": "pending revalidation",
+        "Claude": "pending revalidation"
+      }
+    },
+    {
+      "id": 12,
+      "desktop_path": "frontend/src/workspace/CapabilitiesPanel.tsx",
+      "browser_path": "web/frontend/src/workspace/CapabilitiesPanel.tsx",
+      "desktop_sha256": "f9cbaf09e14232f95b6a78a14534e6b345c920ea790041ec6a6f3fe91f9a001d",
+      "browser_sha256": "f9cbaf09e14232f95b6a78a14534e6b345c920ea790041ec6a6f3fe91f9a001d",
+      "owner": "Codex",
+      "conclusion": "收敛",
+      "allowed_differences": "none without ADR update",
+      "ci_rule": "hash-and-contract",
+      "target_stage": "M1-B",
+      "signoff": {
+        "Codex": "prepared 2026-12-20",
+        "Antigravity": "pending revalidation",
+        "Claude": "pending revalidation"
+      }
+    },
+    {
+      "id": 13,
+      "desktop_path": "frontend/src/workspace/WorkspaceNavigation.tsx",
+      "browser_path": "web/frontend/src/workspace/WorkspaceNavigation.tsx",
+      "desktop_sha256": "8c80c82385025458270825064161ebd52c3a14cd34431c68c70abf3ac3b747f7",
+      "browser_sha256": "673c6b4559f856a94971649e535b0bafc2025fecd10ca7b1d17a4b6cbed7cf08",
+      "owner": "Antigravity",
+      "conclusion": "收敛",
+      "allowed_differences": "none without ADR update",
+      "ci_rule": "hash-and-contract",
+      "target_stage": "M1-B",
+      "signoff": {
+        "Codex": "prepared 2026-12-20",
+        "Antigravity": "pending revalidation",
+        "Claude": "pending revalidation"
+      }
+    },
+    {
+      "id": 14,
+      "desktop_path": "frontend/src/workspace/PageTransition.tsx",
+      "browser_path": "web/frontend/src/workspace/PageTransition.tsx",
+      "desktop_sha256": "b4c04481dad61eac7e38b65a2adad8b0a795983cd03569d0d497e5b5b6112bc6",
+      "browser_sha256": "b4c04481dad61eac7e38b65a2adad8b0a795983cd03569d0d497e5b5b6112bc6",
+      "owner": "Antigravity",
+      "conclusion": "收敛",
+      "allowed_differences": "none without ADR update",
+      "ci_rule": "hash-and-contract",
+      "target_stage": "M1-B",
+      "signoff": {
+        "Codex": "prepared 2026-12-20",
+        "Antigravity": "pending revalidation",
+        "Claude": "pending revalidation"
+      }
+    },
+    {
+      "id": 15,
+      "desktop_path": "frontend/src/workspace/PhotoInformation.tsx",
+      "browser_path": "web/frontend/src/workspace/PhotoInformation.tsx",
+      "desktop_sha256": "540c7048f7dc343e9f83dc6290f29b9b55d5532b3c8f3283a8bb01073556e29f",
+      "browser_sha256": "540c7048f7dc343e9f83dc6290f29b9b55d5532b3c8f3283a8bb01073556e29f",
+      "owner": "Antigravity",
+      "conclusion": "收敛",
+      "allowed_differences": "none without ADR update",
+      "ci_rule": "hash-and-contract",
+      "target_stage": "M1-B",
+      "signoff": {
+        "Codex": "prepared 2026-12-20",
+        "Antigravity": "pending revalidation",
+        "Claude": "pending revalidation"
+      }
+    },
+    {
+      "id": 16,
+      "desktop_path": "frontend/src/workspace/PhotoSimilarity.tsx",
+      "browser_path": "web/frontend/src/workspace/PhotoSimilarity.tsx",
+      "desktop_sha256": "9b0ed89e3af56ea710abacf35e30a50c3324885178d3e3596cc65b08392c1943",
+      "browser_sha256": "9b0ed89e3af56ea710abacf35e30a50c3324885178d3e3596cc65b08392c1943",
+      "owner": "Antigravity",
+      "conclusion": "适配",
+      "allowed_differences": "runtime adapter or platform capability only",
+      "ci_rule": "hash-and-adapter-contract",
+      "target_stage": "M1-B",
+      "signoff": {
+        "Codex": "prepared 2026-12-20",
+        "Antigravity": "pending revalidation",
+        "Claude": "pending revalidation"
+      }
+    },
+    {
+      "id": 17,
+      "desktop_path": "frontend/src/workspace/ViewerPicture.tsx",
+      "browser_path": "web/frontend/src/workspace/ViewerPicture.tsx",
+      "desktop_sha256": "565f10b14fbe85cbfe7f0a28408650bd7b064fe217d9a43580bc065345c5ac5f",
+      "browser_sha256": "565f10b14fbe85cbfe7f0a28408650bd7b064fe217d9a43580bc065345c5ac5f",
+      "owner": "Antigravity",
+      "conclusion": "适配",
+      "allowed_differences": "runtime adapter or platform capability only",
+      "ci_rule": "hash-and-adapter-contract",
+      "target_stage": "M1-B",
+      "signoff": {
+        "Codex": "prepared 2026-12-20",
+        "Antigravity": "pending revalidation",
+        "Claude": "pending revalidation"
+      }
+    },
+    {
+      "id": 18,
+      "desktop_path": "frontend/src/StorageSettings.tsx",
+      "browser_path": "web/frontend/src/StorageSettings.tsx",
+      "desktop_sha256": "beffaa23072f3d5cf7a535c6bd14c253a862ae9f3d2cfbcc5fe24f3d9a7a1033",
+      "browser_sha256": "beffaa23072f3d5cf7a535c6bd14c253a862ae9f3d2cfbcc5fe24f3d9a7a1033",
+      "owner": "Codex",
+      "conclusion": "收敛",
+      "allowed_differences": "none without ADR update",
+      "ci_rule": "hash-and-contract",
+      "target_stage": "M1-B",
+      "signoff": {
+        "Codex": "prepared 2026-12-20",
+        "Antigravity": "pending revalidation",
+        "Claude": "pending revalidation"
+      }
+    },
+    {
+      "id": 19,
+      "desktop_path": "frontend/src/ArtPage.tsx",
+      "browser_path": "web/frontend/src/ArtPage.tsx",
+      "desktop_sha256": "d0894a9961a40e36b6f556ab50ce58de13cefd108b3cdaef4bd170b789cdb3b9",
+      "browser_sha256": "d0894a9961a40e36b6f556ab50ce58de13cefd108b3cdaef4bd170b789cdb3b9",
+      "owner": "Codex",
+      "conclusion": "收敛",
+      "allowed_differences": "none without ADR update",
+      "ci_rule": "hash-and-contract",
+      "target_stage": "M1-B",
+      "signoff": {
+        "Codex": "prepared 2026-12-20",
+        "Antigravity": "pending revalidation",
+        "Claude": "pending revalidation"
+      }
+    },
+    {
+      "id": 20,
+      "desktop_path": "frontend/src/i18n.ts",
+      "browser_path": "web/frontend/src/i18n.ts",
+      "desktop_sha256": "e4a49c8160f0bdd6b7eecc139c8f8f6545575a874857febb3fc13e59a1d84917",
+      "browser_sha256": "e4a49c8160f0bdd6b7eecc139c8f8f6545575a874857febb3fc13e59a1d84917",
+      "owner": "Codex",
+      "conclusion": "适配",
+      "allowed_differences": "runtime adapter or platform capability only",
+      "ci_rule": "hash-and-adapter-contract",
+      "target_stage": "M1-B",
+      "signoff": {
+        "Codex": "prepared 2026-12-20",
+        "Antigravity": "pending revalidation",
+        "Claude": "pending revalidation"
+      }
+    }
+  ]
+}

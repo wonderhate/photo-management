@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse, Response, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import select, func, delete
-from .config import DATA, EXPORTS, SCAN_PATHS, MODELS, PROJECT, EXTENSIONS, AUTOLOAD_AI, settings, save_settings
+from .config import DATA, EXPORTS, SCAN_PATHS, MODELS, PROJECT, EXTENSIONS, AUTOLOAD_AI, DEMO_MODE, settings, save_settings
 from .models import initialize, Session, Photo, CaptureGroup, Album, AlbumPhoto, Tag, PhotoTag, now
 from .schemas import ImportRequest, PhotoUpdate, SmartRequest, AlbumRequest, WatermarkRequest, BatchRequest, SettingsRequest
 from .services import jobs, import_service, library_service, stats_service, watermark_service, scan_service, export_registry
@@ -28,6 +28,8 @@ from .schemas import AlbumDeleteRequest
 from .schemas import AnnotationResult
 from .services import album_service
 from .services import rating_service
+from .recovery_routes import router as recovery_router
+from .qwen_ledger_routes import router as qwen_ledger_router
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
@@ -39,7 +41,11 @@ async def lifespan(_app: FastAPI):
         ai.start(False)
     scan_service.start_monitor()
     try:yield
-    finally:scan_service.stop_monitor()
+    finally:
+        scan_service.stop_monitor()
+        if not DEMO_MODE:
+            from .demo_service import sessions
+            sessions.dispose_all()
 
 from backend.version import VERSION,build_id
 BUILD_ID=build_id()
@@ -89,6 +95,14 @@ app.include_router(frame_router)
 from .catalog_routes import router as catalog_router
 from . import runtime_control
 app.include_router(catalog_router)
+app.include_router(recovery_router)
+app.include_router(qwen_ledger_router)
+if not DEMO_MODE:
+    from .demo_routes import router as demo_router
+    app.include_router(demo_router)
+else:
+    from .demo_session_routes import router as demo_session_router
+    app.include_router(demo_session_router)
 app.add_middleware(CORSMiddleware, allow_origins=['http://localhost:5173','http://127.0.0.1:5173','http://localhost:8000','http://127.0.0.1:8000'], allow_methods=['GET','POST','PATCH','DELETE','PUT'], allow_headers=['Content-Type','X-PhotoCollection-Session','X-PhotoCollection-Library'], expose_headers=['X-PhotoCollection-Session','X-PhotoCollection-Library'])
 
 # Keep these exact-host rules aligned with edgeone.json. Google resources are
@@ -111,13 +125,16 @@ async def protect_local_requests(request: Request, call_next):
     origin = request.headers.get('origin')
     allowed = {'http://localhost:5173','http://127.0.0.1:5173','http://localhost:8000','http://127.0.0.1:8000'}
     forwarded = any(name == 'forwarded' or name.startswith('x-forwarded-') or name in {'x-real-ip', 'cf-connecting-ip', 'cf-connecting-ipv6', 'tailscale-funnel-request'} for name in request.headers)
+    demo_proxy = request.url.path.startswith('/api/demo/proxy/')
     if request.url.hostname not in {'localhost', '127.0.0.1', '::1', 'testserver'}:
         response = JSONResponse({'detail':'仅支持本机访问'}, status_code=400)
     elif forwarded:
         response = JSONResponse({'detail':'本机照片服务不接受代理转发'}, status_code=403)
     elif request.method not in ('GET','HEAD','OPTIONS') and origin and origin not in allowed and origin != str(request.base_url).rstrip('/'):
         response = JSONResponse({'detail':'禁止来自其他网站的本地操作'}, status_code=403)
-    elif request.url.path.startswith('/api/') and (request.headers.get('x-photocollection-session',runtime_control.session_id)!=runtime_control.session_id or request.query_params.get('pc_session',runtime_control.session_id)!=runtime_control.session_id or runtime_control.library_id is not None and request.headers.get('x-photocollection-library',runtime_control.library_id)!=runtime_control.library_id):
+    elif DEMO_MODE and request.url.path.startswith(('/api/art/', '/api/ai/', '/api/plugins')):
+        response = JSONResponse({'detail':'示例会话不提供云端或插件能力'},status_code=403)
+    elif request.url.path.startswith('/api/') and (request.headers.get('x-photocollection-session',runtime_control.session_id)!=runtime_control.session_id or not demo_proxy and request.query_params.get('pc_session',runtime_control.session_id)!=runtime_control.session_id or runtime_control.library_id is not None and request.headers.get('x-photocollection-library',runtime_control.library_id)!=runtime_control.library_id):
         response=JSONResponse({'detail':'图库已切换，请刷新页面后继续'},status_code=409)
     else:
         mutation=request.url.path.startswith('/api/') and request.method not in ('GET','HEAD','OPTIONS')
@@ -137,7 +154,7 @@ async def protect_local_requests(request: Request, call_next):
         finally:
             if entered:runtime_control.leave_mutation()
     response.headers['X-Content-Type-Options'] = 'nosniff'
-    if request.url.path.startswith('/api/'):
+    if request.url.path.startswith('/api/') and not demo_proxy:
         response.headers['X-PhotoCollection-Session']=runtime_control.session_id
         if runtime_control.library_id:response.headers['X-PhotoCollection-Library']=runtime_control.library_id
     response.headers['X-Frame-Options'] = 'DENY'
@@ -280,7 +297,13 @@ def get_photos(request: Request, page: int = 1, page_size: int = 80, sort: str =
     q = ordered_photos(request, sort, direction)
     with Session() as session:
         total = session.scalar(select(func.count()).select_from(q.order_by(None).subquery()))
-        photos = session.scalars(q.offset((page-1)*page_size).limit(page_size)).all()
+        if page == 1:
+            photos = session.scalars(q.limit(page_size)).all()
+        else:
+            identifiers = list(session.scalars(q.with_only_columns(Photo.id).offset((page-1)*page_size).limit(page_size)))
+            records = session.scalars(select(Photo).where(Photo.id.in_(identifiers))).all() if identifiers else []
+            by_id = {photo.id: photo for photo in records}
+            photos = [by_id[identifier] for identifier in identifiers if identifier in by_id]
         return {'photos':library_service.serialize(session, photos), 'total':total, 'page':page, 'page_size':page_size}
 
 @app.get('/api/facets/{field}')
@@ -791,6 +814,7 @@ def backup():
 
 dist = PROJECT / 'frontend' / 'dist'
 if dist.exists():
+    @app.get('/photos')
     @app.get('/watermark')
     @app.get('/watermark/workshop')
     @app.get('/watermark/gallery')

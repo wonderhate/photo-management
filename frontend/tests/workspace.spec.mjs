@@ -88,7 +88,7 @@ for(const [theme,width,lang] of [['dark',1440,'zh'],['light',390,'en'],['light',
   await button.click();await expect(page.locator('.gallery-heading')).toBeVisible();await page.waitForTimeout(600);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   const palette=await page.evaluate(()=>{const s=getComputedStyle(document.documentElement);return ['--bg','--panel','--accent'].map(k=>s.getPropertyValue(k).trim());});
-  expect(palette).toEqual(theme==='dark'?['#080808','#141414','#c9a558']:['#f7f5f0','#fffefa','#826225']);
+  expect(palette).toEqual(theme==='dark'?['#0c0d0e','#151719','#d8bc86']:['#f6f4ee','#ffffff','#7a5b24']);
   await page.screenshot({path:info.outputPath('workspace.png'),fullPage:true});
   await page.locator('.photography-space-link').click();await expect(page.locator('.archive-hero')).toBeVisible();
   await page.emulateMedia({reducedMotion:'reduce'});await button.click();await expect(page.locator('.workspace-transition')).toHaveAttribute('data-motion','idle');

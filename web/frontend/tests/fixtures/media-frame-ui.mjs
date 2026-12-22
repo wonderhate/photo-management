@@ -3,7 +3,7 @@ import {expect} from '@playwright/test';
 export async function exerciseFrameV2(page,lang='zh',info){
   const text=(zh,en)=>lang==='en'?en:zh,frame=page.locator('.frame-editor');
   await frame.getByRole('button',{name:text('22套模板与自定义','22 templates and custom layouts'),exact:true}).click();
-  const select=frame.getByRole('combobox',{name:text('模板','Template'),exact:true});
+  const select=frame.getByRole('combobox',{name:text(/^模板(?: |$)/,/^Template(?: |$)/)});
   await expect.poll(()=>select.evaluate(node=>Array.from(node.options).filter(o=>!o.value.startsWith('frame-')).length)).toBe(22);
   for(const id of ['overlay-exif','vbar-right','bar-id']){
     await select.selectOption(id);

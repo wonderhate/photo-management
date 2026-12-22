@@ -8,7 +8,8 @@ export async function exerciseSplitWorker(page,module,saveNative=false){
     ctx.putImageData(input,0,0);const file=new File([await canvas.convertToBlob({type:'image/png'})],'split-synthetic.png',{type:'image/png'});
     const hash=async blob=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer()))].map(v=>v.toString(16).padStart(2,'0')).join('');
     const sourceHash=await hash(file),profile={version:2,extra_orientation:1};
-    const pixels=async blob=>{const bitmap=await createImageBitmap(blob),c=new OffscreenCanvas(bitmap.width,bitmap.height),context=c.getContext('2d');context.drawImage(bitmap,0,0);bitmap.close();return {width:c.width,height:c.height,data:context.getImageData(0,0,c.width,c.height).data};};
+    // Keep alpha rounding consistent when the master and narrow panels use different GPU paths.
+    const pixels=async blob=>{const bitmap=await createImageBitmap(blob),c=new OffscreenCanvas(bitmap.width,bitmap.height),context=c.getContext('2d',{willReadFrequently:true});context.drawImage(bitmap,0,0);bitmap.close();return {width:c.width,height:c.height,data:context.getImageData(0,0,c.width,c.height).data};};
     const recipe={version:1,exposure:.2,contrast:0,highlights:0,shadows:0,temperature:0,tint:0,saturation:0,hue:0,hslSaturation:0,lightness:0,curve:[0,.25,.5,.75,1],rotation:0,flipX:false,flipY:false,crop:{x:.1,y:.1,width:.8,height:.8},sharpen:45,denoise:20,match:0,preserveLuminance:true};
     const spec={version:1,aspect:{width:1001/(3*137)*10,height:10},count:3,region:{x:0,y:0,width:1,height:1},basis:{width,height},angle:0};
     const check=async output=>{

@@ -73,7 +73,7 @@ for(const theme of ['dark','light'])for(const width of [1440,390])test(`rebuilt 
   await page.getByRole('button',{name:'筛选',exact:true}).click();
   await page.locator('[data-facet=camera_model]').click();await page.locator('.facet-popover').getByRole('checkbox',{name:/^TEST CAMERA/}).check();await page.locator('.facet-popover').getByRole('button',{name:'关闭筛选',exact:true}).click();
   await expect(page.locator('.filter-chips')).toContainText('TEST CAMERA');
-  await page.getByRole('button',{name:'筛选',exact:true}).click();
+  await page.locator('.gallery-tools').getByRole('button',{name:/^筛选/}).click();
   await page.getByRole('button',{name:'网格显示设置',exact:true}).click();
   await page.getByLabel('浏览布局',{exact:true}).selectOption('grid');
   await expect(page.locator('.justified-gallery')).toHaveCount(0);

@@ -1,17 +1,13 @@
 // Pointer lighting is presentation-only: delegated listeners never change a
 // control's input, focus, selection, capture, or application state.
+// Content panels and toolbars stay flat; light belongs to navigation and overlays.
 export const GLASS_SURFACE_SELECTOR=[
   '[data-liquid-glass]',
-  '.topbar','.workspace-subnav','.photo-inspector','.detail-info',
-  '.photo-viewer .photo-detail > aside','.photo-viewer .viewer-top','.photo-viewer .viewer-bottom','.viewer-tools',
-  '.viewer-toolbar','.viewer-filmstrip','.exhibit-controls',
-  '.modal','.video-dialog','.activity-panel','.edit-controls','.art-controls','.settings-card','.settings-section',
-  '.command-menu','.editor-toolbar','.draft-editor-bar','.art-tabs','.filter-panel','.autocomplete-panel',
-  '.recent-panel','.hover-preview','.public-photo-info','.public-lightbox-bar','.public-lightbox-navigation','.public-thumbnails',
-  '.display-panel','.facet-popover','.facet-workbench','.library-toolbar','.selection-toolbar',
-  '.chart-panel','.editor-panel','.collage-controls','.split-options','.stage-toolbar','.collage-toolbar','.split-toolbar',
-  '.album-list-toolbar','.album-overview-controls','.timeline-sidebar','.map-controls','.map-connection','.map-selected-card','.map-view-switch','.leaflet-control-zoom','.art-task',
-  '.public-header','.public-search','.public-cover-controls',
+  '.topbar','.workspace-subnav','.photo-inspector','.detail-info','.selection-island',
+  '.photo-viewer .photo-detail > aside','.viewer-tools',
+  '.modal','.video-dialog','.command-menu','.autocomplete-panel','.recent-panel','.hover-preview',
+  '.display-panel','.facet-popover','.leaflet-control-zoom',
+  '.public-header','.public-photo-info','.public-lightbox-bar','.public-lightbox-navigation','.public-thumbnails',
 ].join(',');
 
 export const GLASS_CONTROL_SELECTOR=[
@@ -53,7 +49,8 @@ function targets(target:EventTarget|null):HTMLElement[]{
   const node=element(target);if(!node||node.closest(excludedSelector))return [];
   const control=safeControl(node.closest(GLASS_CONTROL_SELECTOR));
   const surface=styled(node.closest(GLASS_SURFACE_SELECTOR));
-  return surface&&surface!==control?[surface,...(control?[control]:[])]:control?[control]:surface?[surface]:[];
+  if(!surface)return [];
+  return control&&control!==surface?[surface,control]:[surface];
 }
 
 /** Install once before mounting React. Calling the returned function is safe
