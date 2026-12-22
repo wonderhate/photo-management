@@ -13,7 +13,6 @@ import type {GalleryRow,GalleryLayout} from './gallery-layout';
 import WaterfallGallery from './gallery/WaterfallGallery';
 import GalleryContent from './gallery/GalleryContent';
 import {ImageOff, Heart, Check, X, ChevronLeft, ChevronRight, Star, Search, Camera, Focus, Tag as TagIcon, FileText} from 'lucide-react';
-import {BarChart,Bar,XAxis,YAxis,Tooltip,ResponsiveContainer,CartesianGrid} from 'recharts';
 import type {Photo,Bin,Summary} from './types';
 import {PhotoBadge} from './RatingColorLabel';
 import {PhotoHoverContext} from './workspace/usePhotoInspector';
@@ -23,11 +22,11 @@ import {api,query} from './api';
 import type {Filters} from './types';
 import type {TagPage} from './core/tag-index';
 
-export function Modal({title,onClose,children,wide=false,className=''}:{title:string;onClose:()=>void;children:ReactNode;wide?:boolean;className?:string}) {
+export function Modal({title,onClose,children,wide=false,className='',actions}:{actions?:ReactNode;title:string;onClose:()=>void;children:ReactNode;wide?:boolean;className?:string}) {
   const ref=useRef<HTMLElement|null>(null),close=useRef(onClose);close.current=onClose;
   useEffect(()=>{
     const previous=document.activeElement as HTMLElement|null,overflow=document.body.style.overflow;
-    document.body.style.overflow='hidden';ref.current?.querySelector<HTMLButtonElement>('button')?.focus();
+    document.body.style.overflow='hidden';ref.current?.querySelector<HTMLButtonElement>('header>button')?.focus();
     const key=(event:globalThis.KeyboardEvent)=>{
       if([...document.querySelectorAll('[aria-modal=true]')].at(-1)!==ref.current)return;
       if(event.target instanceof Element&&event.target.closest('[data-command-menu]'))return;
@@ -41,7 +40,7 @@ export function Modal({title,onClose,children,wide=false,className=''}:{title:st
     return()=>{document.body.style.overflow=overflow;document.removeEventListener('keydown',key,true);if(previous?.isConnected)previous.focus()};
   },[]);
   const fullscreen=document.fullscreenElement,host=fullscreen&&fullscreen!==ref.current&&!ref.current?.contains(fullscreen)?fullscreen:document.body;
-  return createPortal(<div className={'scrim '+className} onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}><section ref={ref} role="dialog" aria-modal="true" aria-label={title} className={'modal '+(wide?'wide':'')}><header><h2>{title}</h2><button className="icon" aria-label={t("关闭")} onClick={onClose}><X size={20}/></button></header>{children}</section></div>,host);
+  return createPortal(<div className={'scrim '+className} onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}><section ref={ref} role="dialog" aria-modal="true" aria-label={title} className={'modal '+(wide?'wide':'')}><header><h2>{title}</h2>{actions}<button className="icon" aria-label={t("关闭")} onClick={onClose}><X size={20}/></button></header>{children}</section></div>,host);
 }
 type Suggestion={kind:'camera_model'|'lens_model'|'tag'|'search'|'text';value:string;label:string};
 export type SearchMode='natural'|'text'|'filename'|'semantic';
@@ -197,9 +196,6 @@ export function VirtualGallery({ids,cache,grid,gap,dense,layout='grid',reveal,on
   if(layout==='justified')return <div className="virtual-gallery justified-gallery" ref={wrapRef}>{size.width>0&&<VariableSizeList innerElementType={GalleryContent} ref={listRef} height={size.height} width={size.width} itemCount={justified.length} itemSize={i=>justified[i].height+(dense?0:38)+gap} itemData={{rows:justified,cache,gap,renderCard}} overscanCount={2} onItemsRendered={({overscanStartIndex,overscanStopIndex,visibleStartIndex,visibleStopIndex})=>{if(!justified.length)return;onNeed(justified[overscanStartIndex].start,justified[overscanStopIndex].end);onRange?.(justified[visibleStartIndex].start,justified[visibleStopIndex].end);onVisible?.(ids.slice(justified[visibleStartIndex].start,justified[visibleStopIndex].end+1));}}>{JustifiedRow as (props:ListChildComponentProps<RowData>)=>ReactNode}</VariableSizeList>}</div>;
   if(layout==='waterfall')return <div className="virtual-gallery waterfall-gallery" ref={wrapRef}>{size.width>0&&<WaterfallGallery ids={ids} cache={cache} reveal={reveal} dimensions={dimensions} height={size.height} grid={grid} gap={gap} dense={dense} mobile={mobile} onNeed={onNeed} onRange={onRange} onVisible={onVisible} renderCard={renderCard}/>}</div>;
   return <div className={'virtual-gallery'+(layout==='tiles'?' tile-gallery':'')} ref={wrapRef}>{size.width>0&&<FixedSizeGrid innerElementType={GalleryContent} ref={gridRef} itemData={{ids,cache,cols,gap:cellGap,renderCard}} columnCount={cols} columnWidth={colWidth} height={size.height} rowCount={rows} rowHeight={rowHeight} width={size.width} overscanRowCount={2} onItemsRendered={({overscanRowStartIndex,overscanRowStopIndex,visibleRowStartIndex,visibleRowStopIndex})=>{onNeed(overscanRowStartIndex*cols,(overscanRowStopIndex+1)*cols-1);onRange?.(visibleRowStartIndex*cols,(visibleRowStopIndex+1)*cols-1);onVisible?.(ids.slice(visibleRowStartIndex*cols,(visibleRowStopIndex+1)*cols));}}>{GalleryCell as (props:GridChildComponentProps<GridData>)=>ReactNode}</FixedSizeGrid>}</div>;
-}
-export function Histogram({title,items,onSelect}:{title:string;items:Bin[];onSelect:(bin:Bin)=>void}) {
-  return <section className="chart-panel"><header><h3>{title}</h3><small>{t("点击筛选照片")}</small></header><div className="chart"><ResponsiveContainer width="100%" height={210}><BarChart data={items.map(bin=>({...bin,label:t(bin.label)}))} margin={{left:-20,right:8,top:15,bottom:10}}><CartesianGrid vertical={false} stroke="var(--line)"/><XAxis dataKey="label" tick={{fill:'var(--muted)',fontSize:10}} axisLine={false} tickLine={false}/><YAxis tick={{fill:'var(--muted)',fontSize:10}} axisLine={false} tickLine={false} allowDecimals={false}/><Tooltip cursor={{fill:'var(--line)',fillOpacity:.35}} contentStyle={{background:'var(--panel)',border:'1px solid var(--line)',color:'inherit',borderRadius:8}}/><Bar isAnimationActive={false} dataKey="count" name={t("拍摄数量")} fill="#c6b08a" radius={[4,4,0,0]} onClick={(_data,index)=>{if(items[index])onSelect(items[index])}} style={{cursor:'pointer'}}/></BarChart></ResponsiveContainer></div><div className="chart-legend">{items.filter(i=>i.count>0).slice(0,20).map(item=><button key={item.label} onClick={()=>onSelect(item)}>{t(item.label)}<b>{item.count}</b>{item.percent!==undefined&&<small>{item.percent}%</small>}</button>)}</div></section>
 }
 export function SummaryCards({summary,report=false}:{summary:Summary;report?:boolean}) {
   const metrics=report?[[t("拍摄次数"),summary.captures??summary.total],[t("原始文件"),summary.files??summary.total],[t("拍摄天数"),summary.shooting_days],[t("使用镜头"),summary.lenses]]:[[t("照片 / 拍摄"),summary.total],[t("相机"),summary.cameras],[t("镜头"),summary.lenses],[t("最常用焦段"),summary.common_focal?`${summary.common_focal} mm`:'—']];

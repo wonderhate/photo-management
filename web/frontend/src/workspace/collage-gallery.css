@@ -8,7 +8,7 @@
 .collage-project-summary{display:flex;align-items:center;gap:20px;min-width:0}
 .collage-project-summary>svg{flex:none;color:var(--accent)}
 .collage-project-summary>div{min-width:0}
-.collage-project-card h2,.collage-output-card h2{margin:0 0 12px;font-size:18px;line-height:1.4;overflow-wrap:anywhere}
+.collage-project-card h2,.collage-output-card h2{margin:0 0 12px;font-size:16px;line-height:1.4;overflow-wrap:anywhere}
 .collage-project-card p{margin:0 0 8px;line-height:1.6}
 .collage-gallery-page time,.collage-project-card p{color:var(--muted);font-size:13px}
 .collage-project-card>.button-row{flex:none;flex-wrap:wrap}

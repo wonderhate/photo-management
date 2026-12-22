@@ -22,6 +22,11 @@ export function jobTerminalOutcome(status:string):JobTerminalOutcome|null{
   return status==='completed'||status==='failed'||status==='cancelled'||status==='interrupted'?status:null;
 }
 
+/** Clean, finished jobs need no decision, so their panel may close itself. */
+export function jobAutoDismiss(job:Pick<Job,'status'|'failed'|'results'>&{preview_failed?:number}):boolean{
+  return job.status==='cancelled'||job.status==='completed'&&!job.failed&&!job.preview_failed&&!job.results.length;
+}
+
 export interface JobProgressMeta{
   processed:number;
   total:number;

@@ -8,7 +8,8 @@ import {t,monthName} from './i18n';
 import {useEffect,useState} from 'react';
 import {ResponsiveContainer,LineChart,Line,XAxis,YAxis,Tooltip,CartesianGrid,Legend} from 'recharts';
 import {api,query,message} from './api';
-import {Histogram,SummaryCards} from './components';
+import {Histogram} from './AnalysisCharts';
+import {SummaryCards} from './components';
 import type {Filters,Bin,Statistics,Report,Lifecycle} from './types';
 const titles:Record<string,string>={focal_length:'焦段偏好',f_number:'光圈分布',iso:'ISO 分布',exposure_seconds:'快门速度'};
 

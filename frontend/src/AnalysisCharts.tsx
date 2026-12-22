@@ -1,0 +1,7 @@
+import {BarChart,Bar,XAxis,YAxis,Tooltip,ResponsiveContainer,CartesianGrid} from 'recharts';
+import {t} from './i18n';
+import type {Bin} from './types';
+
+export function Histogram({title,items,onSelect}:{title:string;items:Bin[];onSelect:(bin:Bin)=>void}) {
+  return <section className="chart-panel"><header><h3>{title}</h3><small>{t("点击筛选照片")}</small></header><div className="chart"><ResponsiveContainer width="100%" height={210}><BarChart data={items.map(bin=>({...bin,label:t(bin.label)}))} margin={{left:-20,right:8,top:15,bottom:10}}><CartesianGrid vertical={false} stroke="var(--line)"/><XAxis dataKey="label" tick={{fill:'var(--muted)',fontSize:10}} axisLine={false} tickLine={false}/><YAxis tick={{fill:'var(--muted)',fontSize:10}} axisLine={false} tickLine={false} allowDecimals={false}/><Tooltip cursor={{fill:'var(--line)',fillOpacity:.35}} contentStyle={{background:'var(--panel)',border:'1px solid var(--line)',color:'inherit',borderRadius:8}}/><Bar isAnimationActive={false} dataKey="count" name={t("拍摄数量")} fill="#c6b08a" radius={[4,4,0,0]} onClick={(_data,index)=>{if(items[index])onSelect(items[index])}} style={{cursor:'pointer'}}/></BarChart></ResponsiveContainer></div><div className="chart-legend">{items.filter(i=>i.count>0).slice(0,20).map(item=><button key={item.label} onClick={()=>onSelect(item)}>{t(item.label)}<b>{item.count}</b>{item.percent!==undefined&&<small>{item.percent}%</small>}</button>)}</div></section>
+}

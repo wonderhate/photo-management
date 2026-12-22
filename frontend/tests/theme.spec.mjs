@@ -141,7 +141,7 @@ test('confirmed person can create and open a named album',async({page})=>{
   page.once('dialog',dialog=>dialog.accept(' 家人影集 '));
   await create.click();await expect(page).toHaveURL(/page=photos/);
   expect(submitted).toEqual([{name:'家人影集',person_id:'test-person'},{name:'家人影集',person_id:'test-person'}]);
-  await expect(page.getByRole('status')).toContainText('家人影集');
+  await expect(page.locator('.toast')).toContainText('家人影集');
   await navigateWorkspace(page,'影集');
   await expect(page.locator('.album-card h3')).toHaveText('家人影集');
   await expect(page.locator('.album-card p')).toContainText('81 次拍摄');
