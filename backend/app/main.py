@@ -814,6 +814,7 @@ def backup():
 
 dist = PROJECT / 'frontend' / 'dist'
 if dist.exists():
+    @app.get('/photos')
     @app.get('/watermark')
     @app.get('/watermark/workshop')
     @app.get('/watermark/gallery')

@@ -225,9 +225,11 @@ def main() -> None:
                     # A WebView load event can also mean a blank React shell or
                     # failed module import. Wait for the actual app and report
                     # supported browser primitives without opening any photos.
-                    deadline=time.monotonic()+40
+                    deadline=time.monotonic()+float(os.environ.get('PHOTO_WINDOW_CHECK_TIMEOUT','40'))
+                    start_dismissed=False
                     while time.monotonic()<deadline:
                         state=window.evaluate_js("""JSON.stringify({
+                            start_ready:!!document.querySelector('.desktop-start-card'),
                             app_ready:!!document.querySelector('.app-shell .topbar'),
                             home_ready:!!document.querySelector('.home-page'),
                             watercolor_ready:!!document.querySelector('.art-page'),
@@ -237,6 +239,11 @@ def main() -> None:
                             path:location.pathname
                         })""")
                         state=json.loads(state) if isinstance(state,str) else state
+                        if state and state.get('start_ready') and not state.get('app_ready') and not start_dismissed:
+                            window_check_result['start_screen_seen']=True
+                            start_dismissed=True
+                            window.evaluate_js("document.querySelector('.desktop-start-choices button:last-child')?.click()")
+                            time.sleep(.1);continue
                         if state and state.get('app_ready'):
                             if args.window_check_path=='/' and not state.get('home_ready'):time.sleep(.1);continue
                             if args.window_check_path=='/watercolor' and not state.get('watercolor_ready'):time.sleep(.1);continue
@@ -245,6 +252,7 @@ def main() -> None:
                         time.sleep(.1)
                     window_check_result['window_loaded']=bool(window_check_result.get('app_ready'))
                     if args.status_file: args.status_file.write_text(json.dumps({'url':url, **health, **window_check_result}), 'utf-8')
+                    first_paint.set()
                     window.destroy()
             window.events.loaded += loaded
             webview.start(gui=gui_backend(), private_mode=False, storage_path=str(log_dir.parent / 'webview'), icon=str(application_icon(log_dir.parent)))
@@ -273,6 +281,6 @@ if __name__ == '__main__':
         main()
     except Exception as error:
         logging.exception('Desktop application failed')
-        if '--serve' not in sys.argv and '--dialog' not in sys.argv:
+        if '--serve' not in sys.argv and '--dialog' not in sys.argv and '--window-check' not in sys.argv:
             report_fatal(error)
         raise

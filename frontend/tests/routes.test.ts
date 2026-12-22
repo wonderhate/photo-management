@@ -6,6 +6,7 @@ test('navigation survives refresh and rejects unknown pages',()=>{
   assert.equal(pageFromURL('/',''),'home');
   assert.equal(pageFromURL('/','?lang=en'),'home');
   for(const page of ['home','photos','albums','smart','stats','reports','settings','ai-studio','watercolor'] as const)assert.equal(pageFromURL('/',`?page=${page}`),page);
+  assert.equal(pageFromURL('/photos',''),'photos');
   assert.equal(pageFromURL('/ai-studio',''),'ai-studio');
   assert.equal(pageFromURL('/watercolor',''),'watercolor');
   assert.equal(pageFromURL('/compare','?ids=a,b'),'compare');
