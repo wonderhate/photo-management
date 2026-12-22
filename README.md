@@ -2,80 +2,98 @@
 
 <img src="frontend/public/icon-192.png" width="72" alt="光影集图标">
 
-**2.7.4** 新增图库直接选片、独立拼图库、暗房固定画面、随机封面和区域离线地图包；共用功能同步 Windows。中国区域 1167 个可用源格网和 70 个分区已通过全量审计，见 [地图下载与覆盖说明](docs/offline-map-downloads.md)及 [版本验证记录](docs/windows-2.7.4-verification.md)。
-
-本地优先的摄影照片管理软件。当前版本 **2.7.4**（公开试用），提供 Windows 桌面应用和本机网页版；默认进入摄影空间。内置六套拼图预设与约 15 MB 的全球离线卫星底图，离线概览无需 Key；安装地区 PMTiles 包后，放大自动读取本机高清影像，未覆盖地区显示全球概览。
+**本地优先的 Windows 照片管理与创作软件——原片只读，支持智能整理、暗房编辑、水印工坊与备份恢复。**
 
 [![Checks](https://github.com/wonderhate/photo-management/actions/workflows/checks.yml/badge.svg)](https://github.com/wonderhate/photo-management/actions/workflows/checks.yml)
-[Windows 2.7.4 与地区地图包](https://github.com/wonderhate/photo-management/releases/tag/v2.7.4) · [开发交接](docs/development-handoff-2026-10-13.md) · [文档索引](docs/README.md) · [版本记录](CHANGELOG.md)
+[下载公开试用版 v2.7.4-trial.1](https://github.com/wonderhate/photo-management/releases/tag/v2.7.4-trial.1) · [正式网站](https://photomanagement.online/) · [文档索引](docs/README.md) · [版本记录](CHANGELOG.md)
+
+> **公开试用版提示（未签名）**：当前最新公开试用版为 **[v2.7.4-trial.1（Pre-release）](https://github.com/wonderhate/photo-management/releases/tag/v2.7.4-trial.1)**（构建号 `a13ad51948688216`）。安装包尚未经过受信任的代码签名证书签名，首次运行可能触发 Windows SmartScreen 提示；下载后请务必核对下方 **SHA-256 校验值**（SHA-256 仅校验文件完整性，不等同于发布者签名）。
+
+---
+
+## 下载公开试用版（Windows）
+
+| 文件 | 大小 | SHA-256 / 说明 |
+| --- | --- | --- |
+| [PhotoCollection-Setup-2.7.4-x64.exe](https://github.com/wonderhate/photo-management/releases/download/v2.7.4-trial.1/PhotoCollection-Setup-2.7.4-x64.exe) | `290,413,863` 字节（约 276.96 MB） | `3073963640c037dde9a3caf2507a3576ca1f64acf276f82481918fdc4c49c087`（Windows 10/11 x64 安装向导，未签名） |
+| [SHA256SUMS.txt](https://github.com/wonderhate/photo-management/releases/download/v2.7.4-trial.1/SHA256SUMS.txt) | `776` 字节 | 校验清单文件（含安装包与本地便携包哈希） |
+
+PowerShell 校验示例：
+
+```powershell
+Get-FileHash .\PhotoCollection-Setup-2.7.4-x64.exe -Algorithm SHA256
+```
+
+历史正式/维护发布可在 [GitHub Releases](https://github.com/wonderhate/photo-management/releases) 查看（如 [v2.7.5](https://github.com/wonderhate/photo-management/releases/tag/v2.7.5)、[v2.7.4](https://github.com/wonderhate/photo-management/releases/tag/v2.7.4) 与地区离线地图包）。
+
+---
+
+## 功能概览
+
+- **照片库与摄影空间**：目录与文件导入、内容去重、RAW + JPG 拍摄分组、EXIF 筛选、评分/留用排除、颜色圆环、条件集合、影集总览、时间线、器材统计、多图对比与分层高清查看器。
+- **创作与暗房工坊**：交互裁框与校正、本地 LUT 样式库、连续切图、自由文字图层、六套拼图预设，以及支持摄影相框、沉浸光感与中英文艺术字署名的水印工坊。
+- **恢复中心与数据安全**：本机备份导出（不含 DPAPI 凭据）、原片目录迁移后的路径映射预览与恢复、恢复前回滚快照，以及源健康状态检查。
+- **本地智能整理**：Chinese-CLIP 语义搜索、全文/OCR 搜索、OpenCV 本地人物检测与分组确认、离线地图包（内置约 15 MB 全球离线卫星底图，支持地区 PMTiles 高清包；详见 [地图下载与覆盖说明](docs/offline-map-downloads.md)）。
+- **可选云端创作**：千问 `qwen-image-3.0` / `qwen-image-3.0-pro` 水彩转绘与 AI 标题建议（默认关闭，仅在用户主动配置 API Key 并点击触发后上传选定照片，附本地用量账本）。
+- **界面与无障碍**：液态玻璃视觉体系、明暗主题、中英文切换、桌面首开与隔离示例库、透明/动画减弱及高对比度降级。
+
+---
+
+## 界面预览（截图占位）
+
+> 暂无脱敏公开试用版实机截图，后续补充真实界面截图（首开页 / 照片库 / 暗房与水印工坊 / 恢复中心）；此处暂留占位，不使用合成示意假图。
+
+---
+
+## 系统要求
+
+- **操作系统**：Windows 10 / Windows 11 64 位（x64）。
+- **运行环境**：无需预装 Python 或 Node.js；桌面界面依赖 Microsoft Edge **WebView2 Runtime**（Windows 11 及多数 Windows 10 设备已自带；缺少时安装器会调用经过 Microsoft 签名验证的官方引导程序）。
+- 当前不提供 Android / iOS 客户端、手机配对或桌面远程访问。
+
+---
+
+## 安装、SmartScreen 与卸载说明
+
+1. 下载 `PhotoCollection-Setup-2.7.4-x64.exe` 并使用上方 PowerShell 命令核对 SHA-256。
+2. 双击运行安装程序。因本试用版尚未进行代码签名，若弹出 **Windows 已保护你的电脑（Microsoft Defender SmartScreen）**：
+   - 点击 **“更多信息”**；
+   - 确认文件名无误后点击 **“仍要运行”**。
+3. 按安装向导完成安装（默认安装到当前用户目录，无需管理员权限）。首次打开可选择“先看看”体验隔离示例库，或直接导入自己的照片文件夹。
+4. **卸载**：通过 Windows“设置 → 应用”或开始菜单卸载入口即可卸载。卸载会移除程序文件、快捷方式与注册表卸载项，**保留**原片、图库数据库（`%LOCALAPPDATA%\PhotoCollection\data`）与备份目录；重新安装后可自动恢复既有图库。
+
+---
+
+## 数据与隐私
+
+- **本地优先，零默认上传**：检索、人物分析、统计、暗房、水印与备份恢复均在本机完成。
+- **原片只读**：导入仅登记文件路径与 SHA-256；删除图库记录、人物、影集、水印草稿或水彩作品均不会删除硬盘原片。浏览器上传时会把用户明确选择的文件复制到导入目录；路径导入不会复制原片。
+- **数据目录与备份**：Windows 默认照片库位于 `%LOCALAPPDATA%\PhotoCollection\data`，模型位于同级 `models`，导出默认至 Downloads；源码运行默认使用项目 `data/`。`library-config.example.json` 为配置示例，私人 `library-config.json` 不提交 Git。恢复中心备份包不包含 DPAPI 凭据文件；千问 DPAPI 凭证与 Windows 用户绑定，换用户或电脑后需重新填写。详见 [存储与迁移说明](docs/storage-paths.md)。
+- **可选云端边界**：**水彩生成和标题建议会在用户点击后上传选定照片**（移除 EXIF / GPS 后），可能产生 API 费用，无自动计费重试。千问使用设置窗口显示的接口地址与对应 Key，详见 [水彩使用说明](docs/watercolor-usage.md)。
+
+---
+
+## 已知限制与未验项
+
+- **未代码签名**：当前公开试用版无 Authenticode 代码签名，会触发 SmartScreen 拦截提示。
+- **无 WebView2 机器引导未实测**：本轮干净 Windows 11 虚拟机（`10.0.26300`）已预装 WebView2 `152.0.4191.66`，缺少 WebView2 时的在线/离线引导链路本轮未独立验证。
+- **`v2.7.3 → 本版` 跨版本升级未实测**：本轮已在干净 Windows 11 VM 上完成全新安装、`v2.7.4 → 本版` 升级覆盖、本版重复安装及卸载重装验证，但缺少归档 `v2.7.3` 安装包，升级前建议先备份图库。
+- **低端核显 60Hz/8GB 基准机与触控屏实机未验**：本轮在本机 RTX 5070 Ti 与 AMD 610M 核显代理下完成滚动性能验证，尚未在独立低端 60Hz/8GB 参考机与真实触控屏（`pointer: coarse`）设备上实测。
+- **外部多人可用性测试待开展**：5 人外部实机试用反馈收集尚未完成。
+
+---
 
 ## 正式网站与浏览器本地图库
 
 纯浏览器构建：用户选择本地图库和原片目录，日常照片处理无需后端。运行 `npm run dev:web` 或 `npm run build:web`；部署及首版功能边界见 [浏览器版实施与部署](docs/browser-local-first.md)。正式网站：[photomanagement.online](https://photomanagement.online/)，网页本地图库与展示页共用入口。
 
-公开作品展示模式已实现：在本地图库首页选择“导出公开作品”，再运行 `npm run build:showcase -- --content "导出文件夹完整路径"`，生成无需访客授权目录的作品网站。见 [选片、公开展示与发布说明](docs/public-showcase.md)。
+公开作品展示模式由作者工具准备，普通用户界面不会自动发布网站。作者构建与上传步骤见 [作者工具说明](docs/author-showcase-tools.md)。
 
-融合开发分支保留原照片浏览界面，新增精确缩放、拖动、白底校样和自动收合工具，独立多图对比支持可开关的同步缩放与位置对齐。图库、查看器和编辑工坊共用可重绑快捷键与操作菜单，高清显示支持有界持久缓存及桌面 TIFF / HEIF 回退。见 [照片查看](docs/photo-viewer.md)、[多图对比](docs/photo-comparison.md)、[快捷键与菜单](docs/keyboard-commands.md)、[分层高清预览](docs/display-previews.md)；完整融合进度见 [实施记录](docs/afterframe-upgrade.md)。
+---
 
-工具偏好按图库恢复，查看器清晰度 / 固定、对比同步和暗房输出设置分别保存。独立浏览器可[批量导入 RAW](docs/raw-import.md)，浏览优先嵌入预览，编辑仍使用完整 16 位线性源；原片保持只读。
+## 开发运行方式
 
-图库增加[稳定评分排序](docs/photo-order.md)，影集页可创建[条件集合](docs/rule-collections.md)：通过 AND / OR / NOT 和未评分等条件自动更新成员，保留原普通、人物及语义影集。新集合适用于桌面与本地网页版；旧库升级先备份。
-
-照片支持[留用 / 排除 / 清除标记与 Shift 前进](docs/photo-flags.md)，可批量整理、筛选和加入条件集合，排除仅记录决定并保留原片。
-
-照片信息增加[人工描述、标签来源与拒绝保护](docs/photo-annotations.md)，支持人工留空、恢复 AI 描述、确认 AI 标签和重新允许已拒绝标签，保留原有标签编辑。
-
-照片筛选支持[多选、排除、关联计数和自定义筛选栏](docs/photo-facets.md)，未评分与零分分别处理，常用项目随图库保存。
-
-从影集、人物或图表进入后的[检索范围](docs/query-scope.md)在清除临时条件、刷新与前后退时保留，按文件的图表入口继续展示实际匹配的文件。
-
-[标签搜索](docs/tag-search.md)按需返回建议并分页浏览；独立网页使用可重建的后台标签索引，人工维护标签优先。
-
-[本地人物模型保护](docs/face-model-spaces.md)按模型来源分别比较身份向量，更新模型保留原人物、确认和影集。[人物整理](docs/person-management.md)支持封面、合并、拆分、错分移出及有冲突保护的撤销；旧人物影集继续作为快照。[批量忽略与恢复](docs/ignored-people.md)保留人工决定，重扫同来源观察不回到错误候选。[实时人物照片](docs/live-person-photos.md)随当前关联更新，原人物影集保持快照，大图翻页限定当前人物。当前为 SQLite schema 21 / browser manifest 17，[连续切图](docs/seamless-split.md)已接入暗房交互、整组保存 / 重开及单片下载；另支持整组选择目录 / 子目录输出，支持分片独立继续编辑及父子工程往返。[自由文字图层](docs/shared-darkroom.md)已接入暗房：样式预设、触控编辑、图层操作与撤销、保存重开、统一预览 / 导出 / 分图；仍使用原有配色与本地授权字体。现已接入纯色 / 多色渐变蒙层、四边覆盖和文字混合排序，保存后可继续撤销与重做。 本地 LUT 样式库提供导入、收藏、Log 提示与人工标识、按图库记忆的显示和强度设置、键盘浏览及按住对比；预览、导出和分图共用调色结果。
-
-照片页新增[全文搜索与描述 / OCR 条件](docs/text-search.md)，本机文字索引可重建，原有本地画面语义搜索继续保留。
-
-照片信息支持[XMP 评分来源与主动刷新](docs/xmp-rating.md)，首次导入可读取外部星级，重扫和刷新保留后续人工评分与清空决定。
-
-影集总览新增[四图封面、日期跨度、最近照片、表格与批量整理](docs/album-overview.md)，优先保留手动封面，删除影集保留原片。
-
-影集列表支持[名称搜索、四种排序、拖拽编排和重命名](docs/album-list.md)。列表设置随图库保存，新建置顶，搜索后调整仍保留隐藏影集，原片与照片成员顺序不变。
-
-融合开发分支新增[导入后本地人物分析](docs/import-face-analysis.md)：默认关闭，可主动开启，仅为以后导入的新增照片排队。使用已准备的本地模型，关闭停止自动任务，模型未就绪时正常导入。
-
-融合开发分支的暗房支持[交互裁框、三分线、比例、自由校正与取景缩放](docs/composition.md)，共用预览 / 输出坐标并继续回放旧配方，原片保持只读。
-
-## 下载与安装
-
-| 文件 | 用途 |
-| --- | --- |
-| [Windows 安装包](https://github.com/wonderhate/photo-management/releases/download/v2.7.3/PhotoCollection-Setup-2.7.3-x64.exe) | Windows 10 / 11 x64，安装向导、快捷方式和卸载入口 |
-| [Windows 便携包](https://github.com/wonderhate/photo-management/releases/download/v2.7.3/PhotoCollection-Windows-2.7.3.zip) | 解压后运行 `PhotoCollection.exe`，保留同目录 `_internal` |
-| [SHA-256 校验](https://github.com/wonderhate/photo-management/releases/download/v2.7.3/SHA256SUMS-2.7.3.txt) | 核对下载完整性 |
-
-Windows 包无需 Python 或 Node.js。安装器使用当前用户目录，包含升级和保留数据的卸载逻辑；2.7.3 的覆盖安装、跨版本升级与卸载仍待验收。缺少 WebView2 时会运行经过 Microsoft 签名验证的引导程序。应用本身尚无受信任的代码签名，SHA-256 校验不等同于发布者签名。
-
-当前不提供 Android / iOS 客户端、手机配对或桌面远程访问。历史版本说明仅用于追溯，请使用最新版本。
-
-## 能做什么
-
-- **照片库**：目录与文件导入、内容去重、RAW + JPG 拍摄分组、EXIF、筛选、收藏、评分、颜色圆环、标签与批量整理。
-- **摄影空间**：等高照片布局、时间线、器材统计、月报 / 年报 / 镜头报告、照片对比和普通影集。
-- **本地智能整理**：Chinese-CLIP 语义搜索和智能影集；OpenCV 人物检测、分组建议、人工确认、创建与打开人物影集。
-- **水印工坊**：摄影相框、沉浸光感、EXIF 信息、中文及英文艺术字署名；草稿保存、恢复、复制、状态筛选、逐作品参数批量导出。
-- **水彩转绘**：千问 `qwen-image-3.0` / `qwen-image-3.0-pro` 可选；支持单图及最多 100 张批量转绘，可选在全部图片生成后逐张生成 AI 标题；本地纸纹、55% / 85% 留白排版、原图对比、PNG / JPG 导出和水印联动。
-- **浏览体验**：明暗主题、中英文、摄影空间启动页、极光背景与全屏胶片列车。窄屏网页使用普通浏览模式。
-- **存储设置**：自定义数据库 / 缓存、模型、导出与自动扫描目录，重启后安全迁移照片库。
-
-## 原图与云端边界
-
-原始照片只读。导入登记路径和 SHA-256；删除图库记录、人物、影集、水印草稿或水彩作品均不会删除原图。浏览器上传时会把用户明确选择的文件复制到导入目录；路径导入不会复制原片。
-
-检索、人物分析、统计、水印与排版在本机完成。**水彩生成和标题建议会在用户点击后上传选定照片**，移除 EXIF / GPS，可能产生 API 费用。没有自动计费重试。真实水彩画质仍需配置有效账户后人工验收，模拟测试不能证明主体和构图完全一致。
-
-千问使用设置窗口显示的接口地址和该接口对应的 Key，旧 OpenAI Key 不会复用。详见 [水彩使用说明](docs/watercolor-usage.md)。
-
-## 源码启动
+### 源码启动
 
 需要 Python 3.12+、Node.js 22.12+；CI 使用 Python 3.12 和 Node.js 24。
 
@@ -87,14 +105,12 @@ cd photo-management
 
 打开 <http://127.0.0.1:8000>。后续可双击 `start.cmd` 或运行 `.\start.ps1`。更新代码后运行 `.\start.ps1 -Rebuild -Restart`；`.\stop.ps1` 只停止当前目录管理的服务。
 
-可选本地智能依赖：
+可选本地智能依赖（首次需下载公开模型权重，照片不会因加载本地模型而上传）：
 
 ```powershell
 .\start.ps1 -AI -Restart
 .\start.ps1 -Faces -Restart
 ```
-
-首次需要下载公开模型权重；照片不会因加载这些本地模型而上传。模型下载失败不阻塞普通照片浏览和水印。
 
 Windows PowerShell 阻止脚本时，可对本次启动使用：
 
@@ -102,28 +118,18 @@ Windows PowerShell 阻止脚本时，可对本次启动使用：
 powershell -NoProfile -ExecutionPolicy Bypass -File .\start.ps1 -Install
 ```
 
-## 数据与备份
+### 本机容器版
 
-Windows 默认照片库位于 `%LOCALAPPDATA%\PhotoCollection\data`，模型位于同级 `models`，导出到 Downloads。源码默认使用项目 `data/`。在“设置 → 照片库与存储”修改目录后，关闭其它实例并重启生效。
-
-`library-config.example.json` 是配置示例，私人 `library-config.json` 不提交 Git。数据库备份只包含元数据；完整备份还应包含导入副本、水印预览、水彩作品等派生文件，并单独保存外部原片。千问 DPAPI 凭证与 Windows 用户绑定，换用户或电脑后可能需要重新填写。
-
-[存储与迁移说明](docs/storage-paths.md)包含迁移条件和恢复方法。
-
-## 本机容器版
-
-[GitHub Packages](https://github.com/users/wonderhate/packages/container/package/photo-management)提供网页容器。镜像不包含本地智能模型依赖、Windows 原生选择器或私人数据；水彩凭证通过启动环境变量 `DASHSCOPE_API_KEY` 提供。
-
-从源码构建当前版本：
+[GitHub Packages](https://github.com/users/wonderhate/packages/container/package/photo-management) 提供网页容器。镜像不包含本地智能模型依赖、Windows 原生选择器或私人数据；水彩凭证通过环境变量 `DASHSCOPE_API_KEY` 提供。
 
 ```powershell
-docker build -t photo-management:2.7.3 .
-docker run -d --name photo-management -p 127.0.0.1:8000:8000 --mount type=volume,source=photo-management-data,target=/data --mount "type=bind,source=D:\Photos,target=/photos,readonly" photo-management:2.7.3
+docker build -t photo-management:2.7.4 .
+docker run -d --name photo-management -p 127.0.0.1:8000:8000 --mount type=volume,source=photo-management-data,target=/data --mount "type=bind,source=D:\Photos,target=/photos,readonly" photo-management:2.7.4
 ```
 
-将示例原片目录换成自己的目录；网页导入路径填写容器中的 `/photos`。原片只读挂载，数据卷与原片分离。不要公开服务端口。容器镜像的发布独立于 Windows Release；精确发布状态见 Packages 页面和工作流。
+将示例原片目录换成自己的目录；网页导入路径填写容器中的 `/photos`。原片只读挂载，数据卷与原片分离，不要公开服务端口。
 
-## 开发与验证
+### 测试与打包验证
 
 ```powershell
 npm test
@@ -133,7 +139,7 @@ npm run test:browser
 .venv/Scripts/python.exe -m unittest desktop.test_icon
 ```
 
-Windows 2.7.3 公开试用验收见 [交付验证](docs/windows-2.7.3-verification.md)，正式浏览器网站源码在 `web/`。测试使用合成照片库；付费生图、其它电脑的网络与硬件需要单独验收。
+Windows 2.7.3 的历史公开试用验收见 [交付验证](docs/windows-2.7.3-verification.md)；2.7.4 基准验收见 [2.7.4 版本验证记录](docs/windows-2.7.4-verification.md)，正式浏览器网站源码在 `web/`。
 
 发布构建：
 
@@ -142,12 +148,14 @@ Windows 2.7.3 公开试用验收见 [交付验证](docs/windows-2.7.3-verificati
 .\build-windows.ps1 -SkipDependencies
 .\build-installer.ps1
 .venv/Scripts/python.exe desktop/verify_package.py
-.venv/Scripts/python.exe desktop/verify_installer.py releases/PhotoCollection-Setup-2.7.3-x64.exe
+.venv/Scripts/python.exe desktop/verify_installer.py releases/PhotoCollection-Setup-2.7.4-x64.exe
 ```
 
 安装验证会拒绝覆盖已有的注册安装副本。签名证书配置和全新 Windows runner 的真实跨版本安装验收见 [Windows 签名与安装验收](docs/windows-release-signing.md)。分发包不得包含个人库配置、数据库、原片、模型权重或密钥。
 
-## 仓库导航
+---
+
+## 仓库导航与文档
 
 | 目录 | 内容 |
 | --- | --- |
@@ -156,9 +164,13 @@ Windows 2.7.3 公开试用验收见 [交付验证](docs/windows-2.7.3-verificati
 | `desktop/` | Windows 启动器、安装脚本、打包与实际应用验证 |
 | `backend/tests/`、`frontend/tests/` | 隔离照片库及界面回归 |
 | `plugins/` | 用户显式运行的本地插件示例 |
-| `docs/` | 当前使用说明、开发交接与历史记录 |
+| `docs/` | 使用说明、开发交接与历史验证记录（含 [开发交接](docs/development-handoff-2026-10-13.md)、[实施记录](docs/afterframe-upgrade.md)） |
 
-贡献流程见 [CONTRIBUTING](CONTRIBUTING.md)，后续自动化开发约束见 [AGENTS](AGENTS.md)。旧 Express 原型已移除，可通过 Git 历史查看。
+独立网站工程位于 `web/`，独立安装依赖与构建：`npm ci --prefix web/frontend`、`npm --prefix web test`、`npm --prefix web run build`。维护记录见 [网站整合](web/docs/website-lumina-integration.md)。
+
+贡献流程见 [CONTRIBUTING](CONTRIBUTING.md)，后续自动化开发约束见 [AGENTS](AGENTS.md)。
+
+---
 
 ## 许可证 / License
 
@@ -168,8 +180,4 @@ Project code is licensed under the [MIT License](LICENSE). Bundled third-party c
 
 第三方组件、字体及品牌资源沿用各自授权：字体 OFL 文本随资源保留；品牌图案来源见 `backend/app/assets/brand_logos/sources.json`。
 
-## 独立网站工程与发布
-
-`web/` 保存正式展示页、下载页与完整浏览器本地图库工程，独立安装依赖和构建：`npm ci --prefix web/frontend`、`npm --prefix web test`、`npm --prefix web run build`。作品清单、作者凭证和部署产物留在本机，不进入仓库。现有 EdgeOne 项目通过本机作者发布器更新，维护记录见 [网站整合](web/docs/website-lumina-integration.md)。
-
-Windows 2.7.3 为公开试用；Linux 继续提供 [2.6.1 预览包](https://github.com/wonderhate/photo-management/releases/tag/v2.6.1)，保留其构建脚本和 [平台限制](docs/linux-desktop.md)。新版本的安装覆盖、跨版本升级和卸载尚待验收，操作前备份图库。
+Linux 继续提供历史 [2.6.1 预览包](https://github.com/wonderhate/photo-management/releases/tag/v2.6.1)，保留其构建脚本和 [平台限制](docs/linux-desktop.md)。
