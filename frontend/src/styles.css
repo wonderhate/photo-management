@@ -319,3 +319,8 @@ mark{background:#6b5a2e;color:#f0e3bb;border-radius:2px;padding:0 1px}
 :root[data-theme=light] :is(.params,.range-label small,.download-result,.raw-exif dd,.batch-edit-section>span,.loading,.eyebrow){color:#596650}
 .draft-toolbar .button-row{min-width:0;max-width:100%}
 
+/* Touch targets: 44px on coarse pointers; desktop keeps the dense toolbar sizes. */
+@media(pointer:coarse){
+  :root:root[data-theme] .filter-chips button,
+  :root:root[data-theme] .pager button{min-height:44px;min-width:44px}
+}

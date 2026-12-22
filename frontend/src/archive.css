@@ -598,3 +598,19 @@ h1,h2{font-family:var(--font-display);font-weight:500;letter-spacing:.015em;line
 .recovery-ledger-table tr:last-child td{border-bottom:0}
 @media(max-width:640px){.recovery-map-row{grid-template-columns:minmax(0,1fr) auto}.recovery-arrow{display:none}.recovery-kv{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.recovery-settings *,.recovery-flow *{transition:none!important;animation:none!important}}
+
+/* Touch targets: 44px on coarse pointers; desktop keeps 36px and the dense desktop sizes. */
+@media(pointer:coarse){
+  :root:root[data-theme] :is(.select-box,.favorite){width:44px;height:44px;min-height:44px}
+  :root:root[data-theme] .viewer-toolbar button{min-width:44px;min-height:44px}
+  :root:root[data-theme] :is(.sidebar nav button,.favorite-nav,.sidebar-bottom>button){min-height:44px}
+  :root:root[data-theme] .album-actions button{min-height:44px}
+  :root:root[data-theme] .color-dots button{width:44px;height:44px;min-height:44px}
+  :root:root[data-theme] .glass-select-trigger{min-height:44px;height:44px}
+  :root:root[data-theme] .glass-select-option{min-height:44px}
+  :root:root[data-theme] :is(input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]),select,textarea){min-height:44px}
+}
+@media(pointer:coarse) and (max-width:760px){
+  :root:root[data-theme] .topbar-actions>.primary,
+  :root:root[data-theme] .topbar-actions>.icon{width:44px;height:44px}
+}

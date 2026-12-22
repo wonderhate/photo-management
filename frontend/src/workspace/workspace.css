@@ -171,6 +171,15 @@
 .job-summary-bar>i{display:block;height:100%;background:var(--accent);transition:width 240ms ease}
 .job-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .toast-action{padding:4px 10px;border-radius:999px;border:1px solid var(--accent-border,var(--accent));background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:500;white-space:nowrap}
+:root:root[data-theme] .toast .toast-action{color:var(--accent)}
 .gallery-window-error{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
 @media(max-width:600px){.import-steps{grid-template-columns:1fr;gap:6px}}
 
+/* Touch targets: 44px on coarse pointers. Desktop keeps 36px and the capsule's established sizes.
+   The compact capsule is scaled to .92, so 48px layout height/width is a 44.2px effective target. */
+@media(pointer:coarse){
+  :root:root:root[data-theme] .workspace-capsule .workspace-nav-icon{min-height:44px}
+  :root:root:root[data-theme] .workspace-capsule.is-compact .workspace-nav-icon{min-height:48px;min-width:48px}
+  :root:root[data-theme] .toast .toast-action{min-height:44px}
+  :root:root[data-theme] .toast .icon{min-width:44px;min-height:44px}
+}

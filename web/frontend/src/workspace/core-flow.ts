@@ -2,8 +2,8 @@ import type {Job} from '../types';
 
 export type ImportStep = 1 | 2 | 3;
 
-export function importStep(input:{hasSelection:boolean;busy:boolean}):ImportStep{
-  if(input.busy)return 3;
+export function importStep(input:{hasSelection:boolean;submitting:boolean}):ImportStep{
+  if(input.submitting)return 3;
   return input.hasSelection?2:1;
 }
 
@@ -14,6 +14,12 @@ export function galleryEmptyState(input:{hasTemporary:boolean;hasBase:boolean;is
   if(input.isFavorite)return 'favorite-empty';
   if(input.hasBase)return 'filter-empty';
   return 'library-empty';
+}
+
+export type JobTerminalOutcome = 'completed'|'failed'|'cancelled'|'interrupted';
+
+export function jobTerminalOutcome(status:string):JobTerminalOutcome|null{
+  return status==='completed'||status==='failed'||status==='cancelled'||status==='interrupted'?status:null;
 }
 
 export interface JobProgressMeta{

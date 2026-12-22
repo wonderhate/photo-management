@@ -14,3 +14,10 @@
 .photo-detail.proofing .detail-image>img{box-shadow:none;animation:none!important}
 @media(max-width:760px){.viewer-tools{gap:2px;padding:5px 6px}.viewer-tools .viewer-tool-label{display:none}:root:root[data-theme] .viewer-tools button{min-width:32px;padding:5px 6px}.viewer-tools .viewer-percent input{width:54px}}
 @media(prefers-reduced-motion:reduce){.viewer-tools{transition:none}}
+
+/* Touch targets: 44px on coarse pointers; desktop keeps 32px. */
+@media(pointer:coarse){
+  .viewer-tools{flex-wrap:wrap;width:max-content}
+  :root:root[data-theme] .viewer-tools button{min-width:44px;min-height:44px}
+  :root:root[data-theme] .viewer-percent input{min-height:44px}
+}

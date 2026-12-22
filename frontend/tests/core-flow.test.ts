@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {galleryEmptyState,importStep,jobProgressMeta} from '../src/workspace/core-flow.ts';
+import {galleryEmptyState,importStep,jobProgressMeta,jobTerminalOutcome} from '../src/workspace/core-flow.ts';
 
 test('importStep advances cleanly from source selection to submission',()=>{
-  assert.equal(importStep({hasSelection:false,busy:false}),1);
-  assert.equal(importStep({hasSelection:true,busy:false}),2);
-  assert.equal(importStep({hasSelection:true,busy:true}),3);
-  assert.equal(importStep({hasSelection:false,busy:true}),3);
+  assert.equal(importStep({hasSelection:false,submitting:false}),1);
+  assert.equal(importStep({hasSelection:true,submitting:false}),2);
+  assert.equal(importStep({hasSelection:true,submitting:true}),3);
+  assert.equal(importStep({hasSelection:false,submitting:true}),3);
 });
 
 test('galleryEmptyState classifies library, favorite, and filtered empty states',()=>{
@@ -15,6 +15,15 @@ test('galleryEmptyState classifies library, favorite, and filtered empty states'
   assert.equal(galleryEmptyState({hasTemporary:true,hasBase:true,isFavorite:true}),'filter-empty');
   assert.equal(galleryEmptyState({hasTemporary:true,hasBase:false,isFavorite:false}),'filter-empty');
   assert.equal(galleryEmptyState({hasTemporary:false,hasBase:true,isFavorite:false}),'filter-empty');
+});
+
+test('jobTerminalOutcome marks interrupted as terminal and keeps in-flight statuses open',()=>{
+  assert.equal(jobTerminalOutcome('completed'),'completed');
+  assert.equal(jobTerminalOutcome('failed'),'failed');
+  assert.equal(jobTerminalOutcome('cancelled'),'cancelled');
+  assert.equal(jobTerminalOutcome('interrupted'),'interrupted');
+  assert.equal(jobTerminalOutcome('running'),null);
+  assert.equal(jobTerminalOutcome('queued'),null);
 });
 
 test('jobProgressMeta computes percent, retryability, and completion',()=>{
@@ -37,6 +46,22 @@ test('jobProgressMeta computes percent, retryability, and completion',()=>{
   assert.equal(partial.percent,100);
   assert.equal(partial.canRetryImport,true);
   assert.equal(partial.completedImport,true);
+
+  const previews=jobProgressMeta({kind:'import',status:'running',phase:'previews',processed:10,total:10,failed:0,preview_processed:4,preview_total:8});
+  assert.equal(previews.percent,50);
+  assert.equal(previews.active,true);
+  assert.equal(previews.canRetryImport,false);
+
+  const interrupted=jobProgressMeta({kind:'import',status:'interrupted',phase:'indexing',processed:3,total:10,failed:0});
+  assert.equal(interrupted.active,false);
+  assert.equal(interrupted.canRetryImport,true);
+  assert.equal(interrupted.completedImport,false);
+  assert.equal(interrupted.percent,30);
+
+  const interruptedScanning=jobProgressMeta({kind:'import',status:'interrupted',phase:'scanning',processed:0,total:0,failed:0});
+  assert.equal(interruptedScanning.indeterminate,true);
+  assert.equal(interruptedScanning.percent,null);
+  assert.equal(interruptedScanning.canRetryImport,true);
 
   const exportFailed=jobProgressMeta({kind:'export',status:'failed',processed:1,total:2,failed:1});
   assert.equal(exportFailed.canRetryImport,false);

@@ -2,3 +2,6 @@
 .facet-options label,.facet-missing,.facet-chooser-list label,.facet-file-type{flex-direction:row;justify-content:flex-start;text-align:left}.facet-popover label{color:var(--text)}.facet-options label{min-height:32px}.facet-bound{display:flex;flex-direction:row;align-items:center;gap:7px;font-size:11px}.facet-file-type select{max-width:280px}:root:root[data-theme] .facet-mode button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:var(--panel)}
 
 .filter-chips [data-combined-facets]{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:left}
+
+/* Touch targets: 44px on coarse pointers; desktop keeps 32px. */
+@media(pointer:coarse){.facet-options label,.facet-missing{min-height:44px}}
