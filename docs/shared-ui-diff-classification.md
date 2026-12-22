@@ -2,9 +2,9 @@
 
 本清单由当前工作树生成，比较 `frontend/src` 与 `web/frontend/src` 同名文件的 SHA-256（忽略 CRLF / LF 换行差异）。两端能力文案已同步后，当前基线以实际结果为准。
 
-- `frontend/src` 文件数：376
-- `web/frontend/src` 文件数：381
-- 同名文件：369
+- `frontend/src` 文件数：377
+- `web/frontend/src` 文件数：382
+- 同名文件：370
 - root-only 文件：0
 - web-only 文件：12
 - 内容差异：30
@@ -31,11 +31,11 @@
 | --- | --- | --- | --- | --- |
 | `AlbumsPage.tsx` | `6304703ec3685a935755d4e6a6e24bf244ef2e5e126599566cf9fc275368dbbe` | `f02b8d2b55f962dcec1f9716d52cb6a93275d3a99ee76f733130e58303e0b570` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
 | `AnalysisPages.tsx` | `151892401e5d477b0855c96a588975654f7b2cb4896b3cd67b8d46c331ffe50a` | `1a8c473c72c89cf108bb27a271b9a3e3ebc18e51941a1e96a3f814b2b11f249d` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
-| `App.tsx` | `518485814683d4503e8d8dcd10a11c57f35578caa8ee39d0522c1613abdddaff` | `0b4fd52594cf8e2e85635ddfb505e39d2717437111a4f9cc46aa4e2c908faed7` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
+| `App.tsx` | `255280f69b85b547d0c4b198630a87c78fce2cc396faf467bc69030644b0ccc6` | `fd99850468df2be14bae1be99d1b1b517df5fae3da1a8a4e252a88f1a6efde9c` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
 | `SettingsPage.tsx` | `1378562b0b0c5096f14a4f7a0b60e4e2d2421c7236d7b1a5a18faacafce2e8a4` | `6c759d56920761530a0637d13283f9edea23c8f85d0d5d7e34a230ec89c74d8c` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
 | `WatermarkPage.tsx` | `025fce11264fa9b55c30f6a0e8669817142bf6cb0e7d88961670af34a45b8b18` | `06a047dd34e73a2e185ee04bad80bb333c2836492750ca22b23e16d20ca7fc81` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
 | `api.ts` | `31c5868aee6a1588074da85176f0ef1c23732b112f5d98751b94ccb13057ee7d` | `a7b50597610e223f187e9fd1958ab3446c0456c112f9c1c2d13a136b78aa7285` | 适配 | 共享接口和交互契约，运行时差异通过 adapter 保持 |
-| `archive.css` | `d5143134ff8eea3a9d35936087cde054196c26e52a8bb94876d1983fe5bcdd10` | `31d707b014f2f3782c962629df4c6de7147cb183139dc2474015709e3308c4bf` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
+| `archive.css` | `600e41a23a47c7f219a6b576d470811d696483ddbe30bd49b5cd3dd115f2614a` | `5a408d48106b04efdf3fef76700e6b3871caca6bc9ccc32b3a8294bd816cb5a3` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
 | `browser/DemoExperience.tsx` | `6dd2bdb1d95c287c254724a847eba2ef92982f566a4c42608e4db006fe5a2b04` | `9779685be47e250ebbf3811194978c6b297c904f29c241abfd50d3d10b8a4cb8` | 适配 | 共享接口和交互契约，运行时差异通过 adapter 保持 |
 | `browser/PublicSite.tsx` | `523d5e466c8071e30d27ea6c3903d499e757106e9e8cdd4ee78e30e8741d204b` | `068f354aba77c9d5f92b13cccc55239c5ff70d4b10866a4e8895591c41559cfb` | 适配 | 共享接口和交互契约，运行时差异通过 adapter 保持 |
 | `browser/Showcase.tsx` | `ecd55215cd057b47b51ac7cb8cf331e1b94e8322496f9e64906e0b6a29293800` | `641eaec044b8c8a2cda1cd7657a940a1cdefc9a0fbc1ad1781f5ca16de593d8a` | 适配 | 共享接口和交互契约，运行时差异通过 adapter 保持 |

@@ -35,7 +35,7 @@ python scripts/check_shared_ui_baseline.py
 
 | # | 桌面路径 | 浏览器路径 | desktop SHA-256 | browser SHA-256 | owner | 允许差异 | CI 规则 | 目标阶段 |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `frontend/src/App.tsx` | `web/frontend/src/App.tsx` | `518485814683d4503e8d8dcd10a11c57f35578caa8ee39d0522c1613abdddaff` | `0b4fd52594cf8e2e85635ddfb505e39d2717437111a4f9cc46aa4e2c908faed7` | Antigravity | BrowserLibraryContext and browser runtime routing only | `hash-and-adapter-contract` | M1-B |
+| 1 | `frontend/src/App.tsx` | `web/frontend/src/App.tsx` | `255280f69b85b547d0c4b198630a87c78fce2cc396faf467bc69030644b0ccc6` | `fd99850468df2be14bae1be99d1b1b517df5fae3da1a8a4e252a88f1a6efde9c` | Antigravity | BrowserLibraryContext and browser runtime routing only | `hash-and-adapter-contract` | M1-B |
 | 2 | `frontend/src/browser/Start.tsx` | `web/frontend/src/browser/Start.tsx` | `c1fb0631502828a2f008296cf3a4cae7f641a39b7dc4b96599d31a1457f720eb` | `7800bd9fc2b3564f27d7ee5b161cae7f84f5e55463c48b470e23ec2db3bedc67` | Antigravity | runtime adapter or platform capability only | `hash-and-adapter-contract` | M1-B |
 | 3 | `frontend/src/browser/DemoExperience.tsx` | `web/frontend/src/browser/DemoExperience.tsx` | `6dd2bdb1d95c287c254724a847eba2ef92982f566a4c42608e4db006fe5a2b04` | `9779685be47e250ebbf3811194978c6b297c904f29c241abfd50d3d10b8a4cb8` | Antigravity | runtime adapter or platform capability only | `hash-and-adapter-contract` | M1-B |
 | 4 | `frontend/src/browser/Showcase.tsx` | `web/frontend/src/browser/Showcase.tsx` | `ecd55215cd057b47b51ac7cb8cf331e1b94e8322496f9e64906e0b6a29293800` | `641eaec044b8c8a2cda1cd7657a940a1cdefc9a0fbc1ad1781f5ca16de593d8a` | Codex | runtime adapter or platform capability only | `hash-and-adapter-contract` | M1-B |
