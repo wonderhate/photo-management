@@ -80,6 +80,14 @@ def page_prefers_light_theme(window, fallback: bool) -> bool:
 def window_background(light: bool) -> str:
     return LIGHT_BACKGROUND if light else DARK_BACKGROUND
 
+
+def desktop_url(origin: str, path: str, build_id: str) -> str:
+    # Keep the origin (and its local storage) while making the first document
+    # request after an upgrade miss the previous build's navigation cache.
+    from urllib.parse import urlencode
+    return origin + path + '?' + urlencode({'pc_build': build_id})
+
+
 def state_dir() -> Path:
     """Mirrors backend.app.config.state_root() so logging works before the app imports."""
     if os.name == 'nt':
@@ -149,7 +157,9 @@ def main() -> None:
         sock.bind(('127.0.0.1', 0))
     sock.listen(128)
     url = f'http://127.0.0.1:{sock.getsockname()[1]}'
-    server = uvicorn.Server(uvicorn.Config(app, host='127.0.0.1', log_level='info', proxy_headers=False))
+    # The desktop API serves HTTP only. Auto-detection can import remnants of
+    # an older frozen WebSocket dependency after an in-place upgrade.
+    server = uvicorn.Server(uvicorn.Config(app, host='127.0.0.1', log_level='info', proxy_headers=False, ws='none'))
     worker = threading.Thread(target=server.run, kwargs={'sockets': [sock]}, daemon=True)
     from backend.app import runtime_control
     restart_requested=threading.Event();window=None;run_id=str(uuid4())
@@ -179,7 +189,7 @@ def main() -> None:
             from desktop.icon import application_icon
             webview.settings['ALLOW_DOWNLOADS'] = True
             initial_light = prefers_light_theme()
-            window=webview.create_window('光影集 · 摄影管理', url+(args.window_check_path if args.window_check else ''), width=1440, height=960, min_size=(900, 650), background_color=window_background(initial_light))
+            window=webview.create_window('光影集 · 摄影管理', desktop_url(url, args.window_check_path if args.window_check else '/', health['build_id']), width=1440, height=960, min_size=(900, 650), background_color=window_background(initial_light))
             first_paint = threading.Event()
             if os.name == 'nt':
                 # Keep WebView2 painting while the page resolves its stored theme.

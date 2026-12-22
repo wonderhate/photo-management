@@ -68,7 +68,7 @@ test('anonymous visitors browse, search, open collections and deep-linked photog
   await page.addInitScript(()=>{window.__directoryPrompts=0;window.showDirectoryPicker=()=>{window.__directoryPrompts++;throw Error('Public visitors must not need directory access');};});
   await page.setViewportSize({width:1440,height:1000});await page.goto('/');await expect(page.locator('.hero')).toBeVisible();await expect(page.locator('.piece')).toHaveCount(2);
   await expect(page.locator('.tile-more')).toHaveAttribute('href',/#\/photos$/);
-  await expect(page.locator('header.hdr nav').getByRole('link',{name:'Windows 下载',exact:true})).toHaveAttribute('href','/windows.html');
+  await expect(page.locator('header.hdr nav').getByRole('link',{name:'Windows 2.7.5 下载',exact:true})).toHaveAttribute('href','/windows.html');
   await expect(page.getByRole('link',{name:'进入光影集',exact:true})).toHaveCount(0);
   await expect(page.locator('.public-site')).not.toContainText('\\n');
   await page.evaluate(()=>scrollTo(0,0));

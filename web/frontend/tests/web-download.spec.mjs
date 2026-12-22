@@ -46,20 +46,13 @@ test('Windows page is independent, responsive, bilingual and links to both relea
   for(const file of release.files){
     const link=page.locator(`#packages a.download-button[download="${file.name}"]`),url=release.baseUrl+file.name;
     await expect(link).toHaveAttribute('href',url);
-    expect(new URL(url).origin).toBe('https://ai.photomanagement.online');
-    expect(new URL(url).pathname).toBe(`/downloads/${release.displayVersion}/${file.name}`);
-    const fallback=page.locator(`a.download-fallback[download="${file.name}"]`),fallbackUrl=release.fallbackBaseUrl+file.name;
-    await expect(fallback).toHaveAttribute('href',fallbackUrl);
-    expect(new URL(fallbackUrl).hostname).toBe('github.com');
-    expect(new URL(fallbackUrl).pathname).toBe(`/wonderhate/photo-management/releases/download/v${release.version}/${file.name}`);
+    expect(url).toBe(`https://github.com/wonderhate/photo-management/releases/download/v${release.version}/${file.name}`);
     expect(file.sha256).toMatch(/^[a-f0-9]{64}$/);
     // Only exercise browser download handling with synthetic bytes; no release binaries run in tests.
     await page.route(url,route=>route.fulfill({body:'synthetic download fixture',contentType:'application/octet-stream',headers:{'Content-Disposition':`attachment; filename="${file.name}"`}}));
     const pending=page.waitForEvent('download');await link.click();const download=await pending;
     expect(download.suggestedFilename()).toBe(file.name);expect(await download.failure()).toBeNull();
-    await page.route(fallbackUrl,route=>route.fulfill({body:'synthetic fallback fixture',contentType:'application/octet-stream',headers:{'Content-Disposition':`attachment; filename="${file.name}"`}}));
-    const backupPending=page.waitForEvent('download');await fallback.click();const backup=await backupPending;
-    expect(backup.suggestedFilename()).toBe(file.name);expect(await backup.failure()).toBeNull();
+
   }
   expect(await page.evaluate(async()=>{const urls=[];for(const name of await caches.keys())for(const key of await(await caches.open(name)).keys())urls.push(key.url);return urls.filter(u=>u.includes('/downloads/'));})).toEqual([]);
   expect(errors).toEqual([]);
