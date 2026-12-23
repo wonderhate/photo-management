@@ -50,6 +50,9 @@ def prefers_light_theme() -> bool:
         return True
 
 
+SWP_FRAMECHANGED_FLAGS = 0x0027  # SWP_NOSIZE | SWP_NOMOVE | SWP_NOZORDER | SWP_FRAMECHANGED
+
+
 def apply_window_theme(window, light: bool) -> None:
     if os.name != 'nt': return
     try:
@@ -60,21 +63,111 @@ def apply_window_theme(window, light: bool) -> None:
         if not hwnd: return
         value = ctypes.c_int(0 if light else 1)
         ctypes.windll.dwmapi.DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, ctypes.byref(value), ctypes.sizeof(value))
+        ctypes.windll.user32.SetWindowPos(hwnd, 0, 0, 0, 0, 0, SWP_FRAMECHANGED_FLAGS)
     except (AttributeError, OSError):
         pass  # WebView2 backend versions expose HWND differently; page theme remains authoritative.
 
 
-def page_prefers_light_theme(window, fallback: bool) -> bool:
-    """Read the same remembered/system theme that the page applies before React mounts."""
+def apply_webview_color_scheme(window, light: bool) -> None:
+    """Align WebView2 prefers-color-scheme with Windows AppsUseLightTheme on fresh/isolated profiles."""
+    if os.name != 'nt': return
     try:
-        value = window.evaluate_js("""(() => {
+        from System import Action
+        from Microsoft.Web.WebView2.Core import CoreWebView2PreferredColorScheme
+        def set_scheme() -> None:
+            try:
+                core = window.native.webview.CoreWebView2
+                profile = getattr(core, 'Profile', None)
+                if profile is None:
+                    logging.warning('WebView2 CoreWebView2.Profile is None')
+                    return
+                profile.PreferredColorScheme = (
+                    CoreWebView2PreferredColorScheme.Light if light else CoreWebView2PreferredColorScheme.Dark
+                )
+            except Exception:
+                logging.exception('Failed to set WebView2 PreferredColorScheme')
+        window.native.Invoke(Action(set_scheme))
+    except Exception:
+        logging.exception('Failed to invoke WebView2 PreferredColorScheme update')
+
+
+def bind_restore_repaint(window) -> None:
+    """Force WebView2 WinForms control to re-composite after Windows minimize/restore."""
+    if os.name != 'nt': return
+    try:
+        from System import Action
+        import System.Windows.Forms as WinForms
+        native = window.native
+        def bind() -> None:
+            if getattr(native, '_photo_restore_bound', False): return
+            was_minimized = [native.WindowState == WinForms.FormWindowState.Minimized]
+            def on_resize(sender, event) -> None:
+                minimized = native.WindowState == WinForms.FormWindowState.Minimized
+                if was_minimized[0] and not minimized:
+                    try:
+                        wv = native.webview
+                        wv.Visible = False
+                        wv.Visible = True
+                        wv.PerformLayout()
+                        wv.Invalidate()
+                        wv.Update()
+                    except Exception:
+                        pass
+                was_minimized[0] = minimized
+            native.Resize += on_resize
+            native._photo_restore_bound = True
+            native._photo_restore_handler = on_resize
+        native.Invoke(Action(bind))
+    except Exception:
+        pass
+
+
+def apply_window_background(window, light: bool) -> None:
+    window.background_color = window_background(light)
+    if os.name != 'nt': return
+    try:
+        from System import Action
+        from System.Drawing import ColorTranslator
+        def paint() -> None:
+            try:
+                color = ColorTranslator.FromHtml(window.background_color)
+                window.native.BackColor = color
+                window.native.webview.DefaultBackgroundColor = color
+            except Exception:
+                pass
+        window.native.Invoke(Action(paint))
+    except Exception:
+        pass
+
+
+def page_prefers_light_theme(window, fallback: bool) -> bool:
+    """Read the page's stored theme, falling back to Windows AppsUseLightTheme when unset."""
+    try:
+        fallback_theme = 'light' if fallback else 'dark'
+        value = window.evaluate_js(f"""(() => {{
             const stored = localStorage.getItem('theme');
-            return stored === 'light' || (stored !== 'dark' && matchMedia('(prefers-color-scheme: light)').matches);
-        })()""")
+            if (stored === 'light' || stored === 'dark') return stored === 'light';
+            document.documentElement.dataset.theme = '{fallback_theme}';
+            return {str(bool(fallback)).lower()};
+        }})()""")
         if isinstance(value, bool): return value
     except Exception:
         pass
     return fallback
+
+
+THEME_OBSERVER_JS = """(() => {
+    if (window.__pcThemeObserverInstalled) return;
+    window.__pcThemeObserverInstalled = true;
+    const sync = () => {
+        const theme = document.documentElement.dataset.theme;
+        if (theme === 'light' || theme === 'dark') {
+            window.pywebview?.api?.sync_window_theme?.(theme === 'light');
+        }
+    };
+    new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    sync();
+})()"""
 
 
 def window_background(light: bool) -> str:
@@ -190,6 +283,11 @@ def main() -> None:
             webview.settings['ALLOW_DOWNLOADS'] = True
             initial_light = prefers_light_theme()
             window=webview.create_window('光影集 · 摄影管理', desktop_url(url, args.window_check_path if args.window_check else '/', health['build_id']), width=1440, height=960, min_size=(900, 650), background_color=window_background(initial_light))
+            def sync_window_theme(light: bool) -> None:
+                is_light = bool(light)
+                apply_window_theme(window, is_light)
+                apply_window_background(window, is_light)
+            window.expose(sync_window_theme)
             first_paint = threading.Event()
             if os.name == 'nt':
                 # Keep WebView2 painting while the page resolves its stored theme.
@@ -217,10 +315,15 @@ def main() -> None:
                     install_native_drag(NativeFileDrag(window.native))
             window.events.shown += shown
             def loaded() -> None:
+                apply_webview_color_scheme(window, initial_light)
                 light = page_prefers_light_theme(window, initial_light)
                 apply_window_theme(window, light)
+                apply_window_background(window, light)
+                try:
+                    window.evaluate_js(THEME_OBSERVER_JS)
+                except Exception:
+                    pass
                 if os.name == 'nt' and not first_paint.is_set():
-                    window.background_color = window_background(light)
                     window.evaluate_js("""new Promise(resolve => {
                         const observer = new PerformanceObserver(entries => {
                             if (entries.getEntriesByName('first-contentful-paint').length) {
@@ -231,6 +334,7 @@ def main() -> None:
                         observer.observe({type:'paint', buffered:true});
                     })""", lambda _: first_paint.set())
                 follow_browser_fullscreen(window)
+                bind_restore_repaint(window)
                 if args.window_check:
                     # A WebView load event can also mean a blank React shell or
                     # failed module import. Wait for the actual app and report
