@@ -1,24 +1,5 @@
 from urllib.parse import urlsplit
-from desktop.launcher import THEME_OBSERVER_JS, desktop_url, page_prefers_light_theme
-
-
-def test_page_prefers_light_theme_falls_back_to_system_theme():
-    class FakeWindow:
-        def __init__(self, result):
-            self.result = result
-            self.scripts = []
-        def evaluate_js(self, script):
-            self.scripts.append(script)
-            return self.result
-
-    dark_win = FakeWindow(False)
-    assert page_prefers_light_theme(dark_win, False) is False
-    assert "dataset.theme = 'dark'" in dark_win.scripts[0]
-
-    light_win = FakeWindow(True)
-    assert page_prefers_light_theme(light_win, True) is True
-    assert "dataset.theme = 'light'" in light_win.scripts[0]
-    assert 'sync_window_theme' in THEME_OBSERVER_JS
+from desktop.launcher import desktop_url
 
 
 def test_upgrade_preserves_origin_and_route_but_requests_new_document():

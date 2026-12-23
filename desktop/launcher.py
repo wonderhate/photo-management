@@ -68,8 +68,8 @@ def apply_window_theme(window, light: bool) -> None:
         pass  # WebView2 backend versions expose HWND differently; page theme remains authoritative.
 
 
-def apply_webview_color_scheme(window, light: bool) -> None:
-    """Align WebView2 prefers-color-scheme with Windows AppsUseLightTheme on fresh/isolated profiles."""
+def apply_webview_color_scheme(window, theme: str | None) -> None:
+    """Pin prefers-color-scheme only for an explicit app theme; Auto keeps following Windows."""
     if os.name != 'nt': return
     try:
         from System import Action
@@ -81,14 +81,36 @@ def apply_webview_color_scheme(window, light: bool) -> None:
                 if profile is None:
                     logging.warning('WebView2 CoreWebView2.Profile is None')
                     return
-                profile.PreferredColorScheme = (
-                    CoreWebView2PreferredColorScheme.Light if light else CoreWebView2PreferredColorScheme.Dark
-                )
+                profile.PreferredColorScheme = getattr(CoreWebView2PreferredColorScheme, (theme or 'auto').title())
             except Exception:
                 logging.exception('Failed to set WebView2 PreferredColorScheme')
         window.native.Invoke(Action(set_scheme))
     except Exception:
         logging.exception('Failed to invoke WebView2 PreferredColorScheme update')
+
+
+def bind_system_theme_reapply(window, state: dict) -> None:
+    """pywebview repaints the title bar with the Windows theme; restore the page theme afterwards."""
+    if os.name != 'nt': return
+    try:
+        from System import Action
+        from Microsoft.Win32 import SystemEvents
+        native = window.native
+        def bind() -> None:
+            if getattr(native, '_photo_theme_bound', False): return
+            def reapply() -> None:
+                apply_window_theme(window, state['light'])
+            def changed(sender, event) -> None:
+                try:
+                    native.BeginInvoke(Action(reapply))  # Queued behind pywebview's own handler.
+                except Exception:
+                    pass  # The form is closing.
+            SystemEvents.UserPreferenceChanged += changed
+            native._photo_theme_bound = True
+            native._photo_theme_handler = changed
+        native.Invoke(Action(bind))
+    except Exception:
+        logging.exception('Failed to watch Windows theme changes')
 
 
 def bind_restore_repaint(window) -> None:
@@ -140,20 +162,33 @@ def apply_window_background(window, light: bool) -> None:
         pass
 
 
-def page_prefers_light_theme(window, fallback: bool) -> bool:
-    """Read the page's stored theme, falling back to Windows AppsUseLightTheme when unset."""
+def page_stored_theme(window) -> str | None:
+    """The theme the user picked in the app, or None while it follows the system."""
     try:
-        fallback_theme = 'light' if fallback else 'dark'
-        value = window.evaluate_js(f"""(() => {{
+        value = window.evaluate_js("localStorage.getItem('theme')")
+    except Exception:
+        return None
+    return value if value in ('light', 'dark') else None
+
+
+def page_prefers_light_theme(window, fallback: bool) -> bool:
+    """Read the same remembered/system theme that the page applies before React mounts."""
+    try:
+        value = window.evaluate_js("""(() => {
             const stored = localStorage.getItem('theme');
-            if (stored === 'light' || stored === 'dark') return stored === 'light';
-            document.documentElement.dataset.theme = '{fallback_theme}';
-            return {str(bool(fallback)).lower()};
-        }})()""")
+            return stored === 'light' || (stored !== 'dark' && matchMedia('(prefers-color-scheme: light)').matches);
+        })()""")
         if isinstance(value, bool): return value
     except Exception:
         pass
     return fallback
+
+
+def apply_page_theme(window, state: dict, light: bool, explicit: bool) -> None:
+    state['light'] = light
+    apply_webview_color_scheme(window, ('light' if light else 'dark') if explicit else None)
+    apply_window_theme(window, light)
+    apply_window_background(window, light)
 
 
 THEME_OBSERVER_JS = """(() => {
@@ -162,7 +197,8 @@ THEME_OBSERVER_JS = """(() => {
     const sync = () => {
         const theme = document.documentElement.dataset.theme;
         if (theme === 'light' || theme === 'dark') {
-            window.pywebview?.api?.sync_window_theme?.(theme === 'light');
+            const stored = localStorage.getItem('theme');
+            window.pywebview?.api?.sync_window_theme?.(theme === 'light', stored === 'light' || stored === 'dark');
         }
     };
     new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
@@ -283,10 +319,9 @@ def main() -> None:
             webview.settings['ALLOW_DOWNLOADS'] = True
             initial_light = prefers_light_theme()
             window=webview.create_window('光影集 · 摄影管理', desktop_url(url, args.window_check_path if args.window_check else '/', health['build_id']), width=1440, height=960, min_size=(900, 650), background_color=window_background(initial_light))
-            def sync_window_theme(light: bool) -> None:
-                is_light = bool(light)
-                apply_window_theme(window, is_light)
-                apply_window_background(window, is_light)
+            theme_state = {'light': initial_light}
+            def sync_window_theme(light: bool, explicit: bool = False) -> None:
+                apply_page_theme(window, theme_state, bool(light), bool(explicit))
             window.expose(sync_window_theme)
             first_paint = threading.Event()
             if os.name == 'nt':
@@ -315,10 +350,10 @@ def main() -> None:
                     install_native_drag(NativeFileDrag(window.native))
             window.events.shown += shown
             def loaded() -> None:
-                apply_webview_color_scheme(window, initial_light)
+                stored = page_stored_theme(window)
                 light = page_prefers_light_theme(window, initial_light)
-                apply_window_theme(window, light)
-                apply_window_background(window, light)
+                apply_page_theme(window, theme_state, light, stored is not None)
+                bind_system_theme_reapply(window, theme_state)
                 try:
                     window.evaluate_js(THEME_OBSERVER_JS)
                 except Exception:
