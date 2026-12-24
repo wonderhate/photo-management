@@ -42,6 +42,13 @@ const assets=fileURLToPath(new URL('../dist-web/assets/',import.meta.url));
 const apiModule=browserApiModule(assets);
 const workerModule='/assets/'+readdirSync(assets).find(f=>/^edit-worker-.*\.js$/.test(f));
 const editorAdapterModule=browserEditorModule(assets);
+function productionModule(prefix,name){
+ const file=readdirSync(assets).find(file=>file.startsWith(prefix+'-')&&file.endsWith('.js')&&new RegExp('export\\s*\\{[^}]*\\b'+name+'\\b[^}]*\\}').test(readFileSync(assets+'/'+file,'utf8').slice(-20000)));
+ if(!file)throw new Error(`Missing ${name} production export.`);
+ return '/assets/'+file;
+}
+const editStorageModule=productionModule('edit-storage','saveEdit');
+const storageModule=productionModule('index','commit');
 
 for(const [width,lang] of [[1440,'zh'],[390,'en']])test(`browser LUT folded groups persist and arrows skip hidden cells ${width} ${lang}`,async({page},info)=>{
  test.setTimeout(90000);await page.addInitScript(lang=>{localStorage.setItem('lang',lang);localStorage.setItem('theme',lang==='en'?'light':'dark');},lang);await page.setViewportSize({width,height:1100});await page.emulateMedia({reducedMotion:'reduce'});const photos=await setup(page,lang),before=await sourceHash(page);await openEditor(page,photos[0].id);await exerciseLutFolds(page,info,lang);expect(await sourceHash(page)).toBe(before);
@@ -740,6 +747,42 @@ for(const extension of ['DNG','CR2','NEF','ARW'])test(`real ${extension} decodes
 });
 
 test('light theme, English and narrow tools remain accessible',async({page},info)=>{await setup(page);await page.evaluate(()=>{localStorage.setItem('theme','light')});await page.goto('/?lang=en#/tools');await expect(page.getByRole('heading',{name:'From light to a finished frame.'})).toBeVisible();await page.setViewportSize({width:390,height:844});await page.screenshot({path:info.outputPath('tools-light-english-mobile.png'),fullPage:true});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);});
+
+test('edit save preflight waits for an active library transaction to finish closing',async({page})=>{
+ const photos=await setup(page),originalHash=await sourceHash(page);await openEditor(page,photos[0].id);
+ await page.getByRole('slider',{name:'曝光 EV',exact:true}).fill('1');await page.getByRole('button',{name:'保存编辑 •',exact:true}).click();await expect(page.getByText('编辑参数已保存，原图保持不变。',{exact:true})).toBeVisible();
+ await expect.poll(async()=>page.evaluate(async()=>{const locks=await navigator.locks.query();return [...locks.held,...locks.pending].some(lock=>lock.name.startsWith('photocollection:'));})).toBe(false);
+ const previous=(await manifest(page)).edits[0];expect(previous.recipe.exposure).toBe(1);
+ const result=await page.evaluate(async({editModule,storageModule,editId})=>{
+   const edits=await import(editModule),storage=await import(storageModule),record=storage.current().edits.find(edit=>edit.id===editId);
+   if(!record)throw new Error('The initial edit record is missing.');
+   const file=await edits.editSource(record),recipe={...structuredClone(record.recipe),exposure:1.5},libraryLock='photocollection:'+storage.current().id,beforeRevision=storage.current().revision;
+   const serialize=error=>({name:error?.name||typeof error,message:error?.message||String(error),stack:error?.stack||''});
+   const settle=promise=>promise.then(value=>({status:'fulfilled',value}),error=>({status:'rejected',reason:serialize(error)}));
+   let releaseClose,signalClose,signalPreflight,saveStarted=false;
+   const closeGate=new Promise(resolve=>{releaseClose=resolve;}),closeReady=new Promise(resolve=>{signalClose=resolve;}),preflightWaiting=new Promise(resolve=>{signalPreflight=resolve;});
+   const originalCreate=FileSystemFileHandle.prototype.createWritable,originalRequest=LockManager.prototype.request;let armed=true;
+   FileSystemFileHandle.prototype.createWritable=async function(...args){
+     const stream=await originalCreate.apply(this,args);if(!armed||this.name!=='library.json')return stream;armed=false;
+     const originalClose=stream.close;stream.close=async function(...args){const value=await originalClose.apply(this,args);signalClose();await closeGate;return value;};return stream;
+   };
+   LockManager.prototype.request=function(name,...args){if(saveStarted&&name===libraryLock)signalPreflight();return originalRequest.call(this,name,...args);};
+   let writer,save,signal,diskRevisionAtSave,memoryRevisionAtSave;
+   try{
+     const writerPending=settle(storage.commit(()=>{})).then(result=>{writer=result;});await closeReady;
+     diskRevisionAtSave=JSON.parse(await(await(await window.__synthetic.data.getFileHandle('library.json')).getFile()).text()).revision;memoryRevisionAtSave=storage.current().revision;
+     if(diskRevisionAtSave!==beforeRevision+1||memoryRevisionAtSave!==beforeRevision)throw new Error(`The controlled close boundary was not reached: disk ${diskRevisionAtSave}, memory ${memoryRevisionAtSave}, before ${beforeRevision}.`);
+     saveStarted=true;const savePending=settle(edits.saveEdit(file,recipe,record.photo_id,record.id,record.decode_profile,record.revision)).then(result=>{save=result;});
+     signal=await Promise.race([savePending.then(()=>'save-settled'),preflightWaiting.then(()=>'preflight-lock-requested')]);releaseClose();await Promise.all([writerPending,savePending]);
+   }finally{releaseClose();FileSystemFileHandle.prototype.createWritable=originalCreate;LockManager.prototype.request=originalRequest;}
+   return {beforeRevision,diskRevisionAtSave,memoryRevisionAtSave,signal,writer,save};
+ },{editModule:editStorageModule,storageModule,editId:previous.id});
+ expect(result.diskRevisionAtSave).toBe(result.beforeRevision+1);expect(result.memoryRevisionAtSave).toBe(result.beforeRevision);expect(result.writer.status).toBe('fulfilled');
+ expect(result.save.status,result.save.reason?.stack||result.save.reason?.message).toBe('fulfilled');expect(result.signal).toBe('preflight-lock-requested');
+ expect(result.save.value).toMatchObject({id:previous.id,revision:previous.revision+1,recipe:{exposure:1.5}});expect(result.writer.value.revision).toBe(result.beforeRevision+1);
+ const saved=await manifest(page);expect(saved.revision).toBe(result.beforeRevision+2);expect(saved.edits).toHaveLength(1);expect(saved.edits[0]).toMatchObject({id:previous.id,revision:previous.revision+1,recipe:{exposure:1.5}});
+ expect(await page.evaluate(async module=>(await import(module)).current().revision,storageModule)).toBe(saved.revision);expect(await sourceHash(page)).toBe(originalHash);
+});
 
 test('reference colors and external-file edits survive backup; stale windows cannot overwrite them',async({page,context})=>{
   await setup(page);const originalHash=await sourceHash(page);const bytes=await page.evaluate(async()=>[...new Uint8Array(await(await(await window.__synthetic.originals.getFileHandle('Landscape-1.png')).getFile()).arrayBuffer())]);
