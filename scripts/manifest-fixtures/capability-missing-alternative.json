@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "version": 1,
+  "runtime": "browser",
+  "storage_mode": "directory-handle-json",
+  "backend_mode": "in-browser",
+  "import_formats": [
+    "jpeg",
+    "png",
+    "webp"
+  ],
+  "export_formats": [
+    "png",
+    "jpg"
+  ],
+  "features": {
+    "semantic": {
+      "status": "unavailable",
+      "reason_code": "runtime_unsupported",
+      "message": {
+        "zh": "需要 Windows 桌面版或本机服务。",
+        "en": "Use the Windows desktop app or local backend."
+      },
+      "desktop_alternative": "semantic-settings",
+      "in_browser_alternative": {
+        "zh": "使用文件名、标签和相机筛选。",
+        "en": "Use filename, tag and camera filters."
+      }
+    },
+    "faces": {
+      "status": "unavailable",
+      "reason_code": "runtime_unsupported",
+      "message": {
+        "zh": "需要 Windows 桌面版的人物模型。",
+        "en": "Requires the Windows desktop face model."
+      },
+      "desktop_alternative": "faces"
+    },
+    "watercolor": {
+      "status": "degraded",
+      "reason_code": "cloud_not_checked",
+      "message": {
+        "zh": "实验能力，费用与画质以实际请求为准。",
+        "en": "Experimental. Charges and quality depend on the actual request."
+      },
+      "desktop_alternative": "watercolor",
+      "in_browser_alternative": {
+        "zh": "保留本地导出或稍后在桌面版请求。",
+        "en": "Keep local export or request it later in desktop."
+      }
+    },
+    "smartAlbums": {
+      "status": "unavailable",
+      "reason_code": "runtime_unsupported",
+      "message": {
+        "zh": "智能影集需要 Windows 桌面版。",
+        "en": "Smart albums require the Windows desktop app."
+      },
+      "desktop_alternative": "semantic-settings",
+      "in_browser_alternative": {
+        "zh": "使用筛选和规则影集。",
+        "en": "Use filters and rule albums."
+      }
+    },
+    "offlineMaps": {
+      "status": "unavailable",
+      "reason_code": "runtime_unsupported",
+      "message": {
+        "zh": "离线地图需要 Windows 桌面版。",
+        "en": "Offline maps require the Windows desktop app."
+      },
+      "desktop_alternative": "semantic-settings",
+      "in_browser_alternative": {
+        "zh": "使用本地筛选。",
+        "en": "Use local filters."
+      }
+    }
+  },
+  "items": {
+    "semantic": {
+      "status": "unavailable",
+      "reason_code": "runtime_unsupported"
+    },
+    "faces": {
+      "status": "unavailable",
+      "reason_code": "runtime_unsupported"
+    },
+    "watercolor": {
+      "status": "degraded",
+      "reason_code": "cloud_not_checked"
+    },
+    "smartAlbums": {
+      "status": "unavailable",
+      "reason_code": "runtime_unsupported"
+    },
+    "offlineMaps": {
+      "status": "unavailable",
+      "reason_code": "runtime_unsupported"
+    }
+  }
+}

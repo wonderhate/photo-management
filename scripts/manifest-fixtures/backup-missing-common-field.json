@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "app_version": "2.7.4",
+  "included_categories": [
+    "library-records",
+    "ratings",
+    "tags",
+    "albums"
+  ],
+  "excluded_categories": [
+    "originals",
+    "artworks",
+    "previews",
+    "dpapi"
+  ],
+  "external_originals_policy": "reference-only-not-copied",
+  "runtime": "browser",
+  "db_engine": "library-json",
+  "directory_handles_excluded": true,
+  "storage_permissions": [
+    "originals"
+  ]
+}
