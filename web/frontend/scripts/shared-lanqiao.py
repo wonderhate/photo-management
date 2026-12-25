@@ -3,6 +3,10 @@ import json
 import re
 from pathlib import Path
 
+PUBLIC_CONFIG = "lanqiao-public.json"
+MANIFEST_KEY = "lanqiao"
+INCLUDE_ORDER = 30
+
 MOUNT = "/lanqiao/"
 RUNTIME = "cloud-functions/lanqiao/api/"
 FUNCTIONS = {RUNTIME + name for name in (

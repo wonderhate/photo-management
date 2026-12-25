@@ -3,6 +3,10 @@ import json
 import re
 from pathlib import Path, PurePosixPath
 
+PUBLIC_CONFIG = 'midnight-store-public.json'
+MANIFEST_KEY = 'midnight_store'
+INCLUDE_ORDER = 20
+
 STATIC = {
     'index.html', 'app.js', 'questions.js', 'style.css', 'favicon.svg',
     'assets/store.png', 'assets/store-playful.ttf', 'assets/store-serif.ttf',

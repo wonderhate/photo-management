@@ -1,5 +1,6 @@
 """Package the public allowlist, never local author code or credentials."""
 import hashlib
+import importlib.util
 import json
 import re
 import subprocess
@@ -156,35 +157,34 @@ def validate_public(source):
     return files, catalog
 
 
+def entry_bytes(value):
+    return value.read_bytes() if isinstance(value, Path) else value
+
+
+def include_shared(entries, scripts, configs):
+    modules = []
+    for path in sorted(scripts.glob('shared-*.py'), key=lambda path: path.name):
+        spec = importlib.util.spec_from_file_location(path.stem.replace('-', '_'), path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        modules.append(module)
+
+    # Middleware and service worker edits build on earlier registrations.
+    # Equal priorities retain filename order.
+    metadata = {}
+    for module in sorted(modules, key=lambda m: getattr(m, 'INCLUDE_ORDER', 100)):
+        entries, info = module.include(entries, configs / module.PUBLIC_CONFIG)
+        if info:
+            metadata[module.MANIFEST_KEY] = info
+    return entries, metadata
+
+
 def package():
     source = ROOT / 'frontend' / 'dist-showcase'
     files, catalog = validate_public(source)
-    # Keep registered shared apps during later author-page photo publications.
-    import importlib.util
-    spec = importlib.util.spec_from_file_location('shared_cosmic_atlas', Path(__file__).with_name('shared-cosmic-atlas.py'))
-    shared = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(shared)
-    entries, cosmic = shared.include(
+    entries, shared_info = include_shared(
         {p.relative_to(source).as_posix(): p for p in files},
-        ROOT / '.local-notes/cosmic-atlas-public.json')
-    midnight_spec = importlib.util.spec_from_file_location(
-        'shared_midnight_store', Path(__file__).with_name('shared-midnight-store.py'))
-    midnight_shared = importlib.util.module_from_spec(midnight_spec)
-    midnight_spec.loader.exec_module(midnight_shared)
-    entries, midnight = midnight_shared.include(
-        entries, ROOT / '.local-notes/midnight-store-public.json')
-    lanqiao_spec = importlib.util.spec_from_file_location(
-        'shared_lanqiao', Path(__file__).with_name('shared-lanqiao.py'))
-    lanqiao_shared = importlib.util.module_from_spec(lanqiao_spec)
-    lanqiao_spec.loader.exec_module(lanqiao_shared)
-    entries, lanqiao = lanqiao_shared.include(
-        entries, ROOT / '.local-notes/lanqiao-public.json')
-    birthday_spec = importlib.util.spec_from_file_location(
-        'shared_birthday', Path(__file__).with_name('shared-birthday.py'))
-    birthday_shared = importlib.util.module_from_spec(birthday_spec)
-    birthday_spec.loader.exec_module(birthday_shared)
-    entries, birthday = birthday_shared.include(
-        entries, ROOT / '.local-notes/birthday-surprise-public.json')
+        Path(__file__).resolve().parent, ROOT / '.local-notes')
     release = ROOT / 'releases' / ('Lumina-Web-' + datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ'))
     release.mkdir(parents=True)
     archive = release / 'browser-static.zip'
@@ -201,16 +201,9 @@ def package():
                 'version': json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))['version'],
                 'commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
                 'working_tree_dirty': bool(subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT, text=True).strip()),
-                'photos': len(catalog['photos']), 'files': {name: hashlib.sha256(shared.data(value)).hexdigest() for name, value in sorted(entries.items())},
+                'photos': len(catalog['photos']), 'files': {name: hashlib.sha256(entry_bytes(value)).hexdigest() for name, value in sorted(entries.items())},
                 'zip_sha256': hashlib.sha256(archive.read_bytes()).hexdigest()}
-    if cosmic:
-        manifest['cosmic_atlas'] = cosmic
-    if midnight:
-        manifest['midnight_store'] = midnight
-    if lanqiao:
-        manifest['lanqiao'] = lanqiao
-    if birthday:
-        manifest['birthday'] = birthday
+    manifest.update(shared_info)
     (release / 'release-manifest.json').write_text(json.dumps(manifest, indent=2), encoding='utf-8')
     return archive
 

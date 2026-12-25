@@ -3,6 +3,10 @@ import json
 import re
 from pathlib import Path
 
+PUBLIC_CONFIG = 'birthday-surprise-public.json'
+MANIFEST_KEY = 'birthday'
+INCLUDE_ORDER = 40
+
 MOUNT = '/birthday-surprise/'
 STATIC_PREFIX = MOUNT.lstrip('/')
 RUNTIME = 'cloud-functions/birthday-surprise/'

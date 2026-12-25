@@ -4,6 +4,10 @@ import json
 import re
 from pathlib import Path, PurePosixPath
 
+PUBLIC_CONFIG = 'cosmic-atlas-public.json'
+MANIFEST_KEY = 'cosmic_atlas'
+INCLUDE_ORDER = 10
+
 PREFIX = 'cosmic-atlas/'
 CSP = ("default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; "
        "worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; "
