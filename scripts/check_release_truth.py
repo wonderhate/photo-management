@@ -77,8 +77,10 @@ def validate_repository(root: Path):
             elif actual!=canonical: issues.append(f"source={source} expected={canonical} actual={actual!r}")
     issues.extend(validate_release_metadata(release,canonical or ""))
     readme=read_text(root/"README.md")
-    for marker in ("PhotoCollection-Setup-", "PhotoCollection-Windows-", "SHA256SUMS-"):
-        if not re.search(re.escape(marker)+re.escape(canonical or "")+r"(?:-x64\.exe|\.zip|\.txt)",readme): issues.append(f"README.md missing canonical download asset marker {marker}{canonical}")
+    # Public downloads are the installer plus the unversioned checksum list; the
+    # release tag may be v<version> or a v<version>-trial.N pre-release.
+    for pattern,label in ((rf"PhotoCollection-Setup-{re.escape(canonical or '')}-x64\.exe","PhotoCollection-Setup-<version>-x64.exe"),(r"SHA256SUMS\.txt","SHA256SUMS.txt")):
+        if not re.search(pattern,readme): issues.append(f"README.md missing canonical download asset marker {label}")
     for pattern in (r"docker build -t photo-management:(\d+\.\d+\.\d+)",r"verify_installer\.py releases/PhotoCollection-Setup-(\d+\.\d+\.\d+)-x64\.exe",r"Windows (\d+\.\d+\.\d+) 为公开试用"):
         for m in re.finditer(pattern,readme):
             if m.group(1)!=canonical: issues.append(f"README.md stale current declaration {m.group(0)}")

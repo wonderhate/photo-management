@@ -13,6 +13,8 @@
 
 ## 下载公开试用版（Windows）
 
+当前版本 **2.7.4**，公开试用版标签为 `v2.7.4-trial.1`。
+
 | 文件 | 大小 | SHA-256 / 说明 |
 | --- | --- | --- |
 | [PhotoCollection-Setup-2.7.4-x64.exe](https://github.com/wonderhate/photo-management/releases/download/v2.7.4-trial.1/PhotoCollection-Setup-2.7.4-x64.exe) | `290,413,863` 字节（约 276.96 MB） | `3073963640c037dde9a3caf2507a3576ca1f64acf276f82481918fdc4c49c087`（Windows 10/11 x64 安装向导，未签名） |
