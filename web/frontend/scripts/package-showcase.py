@@ -114,7 +114,7 @@ def validate_public(source):
     files = sorted(p for p in source.rglob('*') if p.is_file())
     if not (source / 'index.html').is_file():
         raise ValueError('Build the public showcase first.')
-    allowed_root = {'index.html', 'windows.html', 'sw.js', 'site-notes.js', 'site-glass.css', 'site-glass.js', 'local-file-worker.js', 'pageview.js', 'robots.txt', 'sitemap.xml', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'edgeone.json'}
+    allowed_root = {'index.html', 'theme-init.js', 'windows.html', 'sw.js', 'site-notes.js', 'site-glass.css', 'site-glass.js', 'local-file-worker.js', 'pageview.js', 'robots.txt', 'sitemap.xml', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'edgeone.json'}
     map_paths = bundled_map_paths()
     demo_paths = bundled_demo_paths()
     selected_demo_paths = owner_demo_paths(source)
@@ -159,12 +159,41 @@ def validate_public(source):
 def package():
     source = ROOT / 'frontend' / 'dist-showcase'
     files, catalog = validate_public(source)
+    # Keep registered shared apps during later author-page photo publications.
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('shared_cosmic_atlas', Path(__file__).with_name('shared-cosmic-atlas.py'))
+    shared = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(shared)
+    entries, cosmic = shared.include(
+        {p.relative_to(source).as_posix(): p for p in files},
+        ROOT / '.local-notes/cosmic-atlas-public.json')
+    midnight_spec = importlib.util.spec_from_file_location(
+        'shared_midnight_store', Path(__file__).with_name('shared-midnight-store.py'))
+    midnight_shared = importlib.util.module_from_spec(midnight_spec)
+    midnight_spec.loader.exec_module(midnight_shared)
+    entries, midnight = midnight_shared.include(
+        entries, ROOT / '.local-notes/midnight-store-public.json')
+    lanqiao_spec = importlib.util.spec_from_file_location(
+        'shared_lanqiao', Path(__file__).with_name('shared-lanqiao.py'))
+    lanqiao_shared = importlib.util.module_from_spec(lanqiao_spec)
+    lanqiao_spec.loader.exec_module(lanqiao_shared)
+    entries, lanqiao = lanqiao_shared.include(
+        entries, ROOT / '.local-notes/lanqiao-public.json')
+    birthday_spec = importlib.util.spec_from_file_location(
+        'shared_birthday', Path(__file__).with_name('shared-birthday.py'))
+    birthday_shared = importlib.util.module_from_spec(birthday_spec)
+    birthday_spec.loader.exec_module(birthday_shared)
+    entries, birthday = birthday_shared.include(
+        entries, ROOT / '.local-notes/birthday-surprise-public.json')
     release = ROOT / 'releases' / ('Lumina-Web-' + datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ'))
     release.mkdir(parents=True)
     archive = release / 'browser-static.zip'
     with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as z:
-        for p in files:
-            z.write(p, p.relative_to(source).as_posix())
+        for name, value in sorted(entries.items()):
+            if isinstance(value, Path):
+                z.write(value, name)
+            else:
+                z.writestr(name, value)
     with zipfile.ZipFile(archive) as z:
         if z.testzip() is not None:
             raise ValueError('ZIP integrity check failed.')
@@ -172,8 +201,16 @@ def package():
                 'version': json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))['version'],
                 'commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
                 'working_tree_dirty': bool(subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT, text=True).strip()),
-                'photos': len(catalog['photos']), 'files': {p.relative_to(source).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in files},
+                'photos': len(catalog['photos']), 'files': {name: hashlib.sha256(shared.data(value)).hexdigest() for name, value in sorted(entries.items())},
                 'zip_sha256': hashlib.sha256(archive.read_bytes()).hexdigest()}
+    if cosmic:
+        manifest['cosmic_atlas'] = cosmic
+    if midnight:
+        manifest['midnight_store'] = midnight
+    if lanqiao:
+        manifest['lanqiao'] = lanqiao
+    if birthday:
+        manifest['birthday'] = birthday
     (release / 'release-manifest.json').write_text(json.dumps(manifest, indent=2), encoding='utf-8')
     return archive
 
