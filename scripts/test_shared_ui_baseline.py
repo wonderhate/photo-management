@@ -36,11 +36,11 @@ class SharedUIBaselineTests(unittest.TestCase):
             relative = f'file{number}.tsx'
             desktop_file = desktop / relative
             browser_file = browser / relative
-            desktop_file.write_text(f'export const value{number} = {number};\n', encoding='utf-8')
+            desktop_file.write_text(f'export const value{number} = {number};\n', encoding='utf-8', newline='\n')
             browser_file.write_text(
                 desktop_file.read_text(encoding='utf-8')
                 + ('// BrowserLibraryContext\n' if number == 1 else ''),
-                encoding='utf-8',
+                encoding='utf-8', newline='\n',
             )
             conclusion = '独占' if number in (6, 7) else '适配' if number == 1 else '收敛'
             allowed = ADAPTER_RULE if number in (6, 7) else APP_RULE if number == 1 else 'runtime adapter or platform capability only' if conclusion == '适配' else 'none without ADR update'
@@ -100,6 +100,20 @@ class SharedUIBaselineTests(unittest.TestCase):
     def test_current_repository_baseline_passes(self) -> None:
         result = self.run_gate(ROOT)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_frozen_file_with_only_line_ending_differences_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.make_repo(Path(folder))
+            path = root / 'frontend/src/file2.tsx'
+            path.write_bytes(path.read_bytes().replace(b'\n', b'\r\n'))
+            result = self.run_gate(root)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_frozen_file_with_content_and_line_ending_differences_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.make_repo(Path(folder))
+            (root / 'frontend/src/file2.tsx').write_bytes(b'export const value2 = 3;\r\n')
+            self.assert_rejected(root, 'classification mismatch')
 
     def test_unregistered_difference_is_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
