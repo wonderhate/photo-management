@@ -10,7 +10,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[2]
 RELAY_URL = 'wss://ai.photomanagement.online/cloud-art'
-PUBLIC_FILES = {'index.html', 'sw.js', 'edgeone.json', 'manifest.webmanifest',
+PUBLIC_FILES = {'index.html', 'theme-init.js', 'sw.js', 'edgeone.json', 'manifest.webmanifest',
                 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'}
 PUBLIC_DIRS = {'assets', 'licenses', 'local-assets', 'raw-1.6.0'}
 RELAY_FILES = ['LICENSE', 'cloud_relay/__init__.py', 'cloud_relay/app.py',
