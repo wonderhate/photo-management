@@ -1,6 +1,6 @@
 # 照片库与存储目录
 
-当前版本 2.6.1。目录设置通过既有文件夹选择器或绝对路径输入完成。融合开发分支另提供 [多图库选择与最近图库](catalogs.md)，用于直接打开已有库或新建独立空库；下述入口继续负责复制迁库。
+当前版本 2.7.4。目录设置通过既有文件夹选择器或绝对路径输入完成。融合开发分支另提供 [多图库选择与最近图库](catalogs.md)，用于直接打开已有库或新建独立空库；下述入口继续负责复制迁库。
 
 ## 使用
 
@@ -12,7 +12,7 @@ Windows 打包版将个人配置保存在 `%LOCALAPPDATA%\PhotoCollection\librar
 
 ## 备份与恢复
 
-数据库备份接口仅保存元数据。完整备份应在关闭所有应用实例后保存整个库目录，包含 `imports/`、`watermark_previews/`、`artworks/`、`export-records/` 及其它派生数据；融合开发分支还包括 `documents/edits/` 工程源快照和 `assets/variants/` 编辑副本，见 [共享暗房说明](shared-darkroom.md)。外部原始照片和历史自定义导出目录另行保存。只复制 `library.db` 不会包含水彩成品、暗房源快照或浏览器导入副本。
+数据库一致性备份接口仅保存整理信息，不含原片与作品。完整备份应在关闭所有应用实例后保存整个库目录，包含 `imports/`、`watermark_previews/`、`artworks/`、`export-records/` 及其它派生数据；融合开发分支还包括 `documents/edits/` 工程源快照和 `assets/variants/` 编辑副本，见 [共享暗房说明](shared-darkroom.md)。外部原始照片和历史自定义导出目录另行保存。只复制 `library.db` 不会包含水彩成品、暗房源快照或浏览器导入副本。
 
 迁移包含水彩的场景、全部已保存海报版本和 `qwen-art-key.dpapi`。海报旧版本可能仍被水印草稿引用，不能按文件时间直接删除。DPAPI 密钥与 Windows 用户绑定，跨电脑或用户恢复时可能需重新配置。
 

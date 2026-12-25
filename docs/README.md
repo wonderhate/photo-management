@@ -1,10 +1,12 @@
 # 文档索引
 
 - [2.7.4 版本验证记录](windows-2.7.4-verification.md)
+- [发布资产核对清单](release-asset-checklist.md)
+- [共享 UI 源边界 ADR](shared-ui-source-boundary-adr.md)
+- [共享 UI 差异分类清单](shared-ui-diff-classification.md)
+- [Capability manifest v1 与路径基线](capability-manifest-v1.md)
 - [Windows 签名与安装验收](windows-release-signing.md)
 - [中国地区地图包下载与覆盖说明](offline-map-downloads.md)
-
-- [Windows 2.7.3 与首次使用优化](windows-2.7.3-verification.md)
 
 - [离线地球与照片地图](offline-photo-map.md)
 - [Windows 2.7.2 更新验证](windows-2.7.2-verification.md)
@@ -58,7 +60,7 @@
 - [AfterFrame 融合升级实施进度](afterframe-upgrade.md)
 - [固定网址浏览器版：实施、部署与验收](browser-local-first.md)
 
-以当前 2.6.1 代码和以下文档为准；融合开发分支的新增能力在对应说明中单独标明。
+以当前 2.7.4 代码和以下文档为准；融合开发分支的新增能力在对应说明中单独标明。
 
 | 文档 | 内容 |
 | --- | --- |
