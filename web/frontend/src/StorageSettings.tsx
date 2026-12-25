@@ -25,6 +25,8 @@ export default function StorageSettings({notify,onScan}:{notify:(text:string)=>v
     catch(e){notify(message(e))}finally{setBusy(false)}
   }
   async function cancel(){setBusy(true);try{load(await api<PathStatus>('/library/paths','DELETE'));notify(t("已取消待生效的目录修改"))}catch(e){notify(message(e))}finally{setBusy(false)}}
+  const backupLabel=t("仅备份整理信息（不含原片与作品）");
+  const backupDescription=t("包含图库记录、评分、标签和影集等整理信息；不含原片、水印/水彩/拼图等作品和预览缓存；这不是完整迁移备份。完整备份请按《照片库与存储目录》手动保存路径，完整向导另阶段提供。");
   return <section className="settings-card"><header><Database size={20}/><div><h3 style={{color:'inherit'}}>{t("照片库与存储")}</h3><p style={{color:'inherit'}}>{t("自定义照片目录、照片库和导出位置，原始照片保留在原位置。")}</p></div></header>
     {!status||!paths?<p>{t("正在读取目录设置…")}</p>:<>
       {status.error&&<p className="error-box">{message(status.error)}</p>}
@@ -37,6 +39,6 @@ export default function StorageSettings({notify,onScan}:{notify:(text:string)=>v
       <div className="button-row"><button className="primary" onClick={()=>void save()}>{busy?t("正在保存…"):t("保存目录设置")}</button>{status.pending&&<button onClick={()=>void cancel()}>{t("取消待生效修改")}</button>}</div></fieldset>
       {!!status.current.scan_paths.length&&<button onClick={onScan}><FolderOpen size={16}/>{t("立即同步当前目录")}</button>}
     </>}
-    <button onClick={async()=>{try{setBackup(await api<ExportResult>('/backup','POST'));notify(t("数据库一致性备份已生成"))}catch(e){notify(message(e))}}}><Download size={16}/>{t("备份数据库")}</button>{backup&&<a className="download-result" href={backup.url} download>{backup.file_name}</a>}
+    <button aria-label={backupLabel} aria-describedby="backup-description" onClick={async()=>{try{setBackup(await api<ExportResult>('/backup','POST'));notify(t("整理信息备份已生成（不含原片与作品）"))}catch(e){notify(message(e))}}}><Download size={16}/>{backupLabel}</button><p id="backup-description" className="muted">{backupDescription}</p>{backup&&<a className="download-result" href={backup.url} download>{backup.file_name}</a>}
   </section>;
 }

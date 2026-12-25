@@ -41,7 +41,7 @@ export async function exportPortfolio(options:{title:string;intro:string;photos:
     Object.assign(catalog.photos[i],{src:`/portfolio/images/${imageName}.jpg`,thumbnail:`/portfolio/images/${thumbName}.jpg`,width:result.width,height:result.height});onProgress(i+1,selected.length);
   }
   check();await assertCurrentRevision();check();
-  await writeFile('README.txt','Lumina public portfolio\nOnly this explicitly selected collection is public.\nBuild from the project root:\nnpm run build:showcase -- --content "PATH_TO_THIS_FOLDER"\nUpload frontend/dist-showcase, with index.html at the root.\nThe first 12 photos are featured in selection order.\nTo update or unpublish, replace the whole deployment with a new export; do not merge old image folders.\n',folder);
+  await writeFile('README.txt','Lumina public portfolio\nOnly this explicitly selected collection is public.\nBuild and upload instructions are maintainer-only. See docs/author-showcase-tools.md.\nThe first 12 photos are featured in selection order.\nTo update or unpublish, replace the whole deployment with a new export; do not merge old image folders.\n',folder);
   // Manifest is the completion marker. A failed/cancelled export is never buildable.
   check();
   await writeFile('portfolio/manifest.json',JSON.stringify(validatePortfolio(catalog),null,2),folder);
