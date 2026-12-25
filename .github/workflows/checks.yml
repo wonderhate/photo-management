@@ -25,7 +25,7 @@ jobs:
       - run: python -m pip install -r backend/requirements.txt
       - name: Check shared UI freeze and manifest contracts
         run: |
-          python -m unittest scripts.test_shared_ui_baseline scripts.test_validate_manifests -v
+          python -m unittest scripts.test_shared_ui_baseline scripts.test_validate_manifests scripts.test_check_release_truth -v
           python scripts/check_shared_ui_baseline.py
           python scripts/validate_manifests.py examples/capability-desktop.json --kind capability
           python scripts/validate_manifests.py examples/capability-browser.json --kind capability
@@ -73,12 +73,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: npm
           cache-dependency-path: web/frontend/package-lock.json
       - run: npm ci --prefix web/frontend
+      - name: Check shared site packaging modules
+        run: python -m unittest discover -s web/frontend/tests -p "test_shared*.py"
       - run: npx playwright install --with-deps chromium
         working-directory: web/frontend
       - run: npm --prefix web test

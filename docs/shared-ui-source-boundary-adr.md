@@ -17,7 +17,7 @@
 python scripts/check_shared_ui_baseline.py
 ```
 
-该脚本检查当前两侧 SHA-256、差异分类集合、12 个 web-only 独占清单、20 个冻结文件的存在性和哈希，并逐行交叉核对本 ADR 的人读冻结表与 JSON。未登记差异、哈希漂移、ADR 漂移或独占层规则回退直接失败。
+该脚本检查当前两侧 SHA-256、差异分类集合、12 个 web-only 独占清单、20 个冻结文件的存在性和哈希，并逐行交叉核对本 ADR 的人读冻结表与 JSON。哈希一律按 LF 归一化后的字节计算（CRLF 与 LF 视为同一内容），所以 Windows 工作树与 Linux 检出得到相同哈希；直接在 Windows 用 `Get-FileHash` 算 CRLF 文件得不到表中数值。未登记差异、哈希漂移、ADR 漂移或独占层规则回退直接失败。
 
 `#1 App.tsx` 登记 `BrowserLibraryContext` 与浏览器运行时路由为唯一合法差异；替换浏览器 `faces/smart` 静默跳转时必须保留该上下文和轻量路由边界。`#6 browser/api.ts` 与 `#7 browser/storage.ts` 是永久独占运行时层，允许 File System Access、`library.json` 等内部实现差异，但共享导出函数签名与错误类型必须保持契约兼容。CI 规则名分别为 `hash-and-adapter-contract` 与 `runtime-adapter-contract`。
 
