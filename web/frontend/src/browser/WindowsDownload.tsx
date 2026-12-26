@@ -29,7 +29,7 @@ function WindowsDownload(){
     [Aperture,t('创作，触手可及','Room to create'),t('从水印排版到水彩转绘，继续探索照片的表达。','Explore watermark layouts and watercolor interpretations.')],
     [PackageCheck,t('无需开发环境','No developer setup'),t('无需安装 Python 或 Node.js。','No Python or Node.js installation required.')]
   ] as const;
-  return <div className="windows-download">
+  return <div className="windows-download windows-showcase">
     <a className="download-skip" href="#download-main">{t('跳到下载内容','Skip to downloads')}</a>
     <header className="download-header"><a className="download-brand" href={home} {...portfolioTarget}><span className="download-brand-dot" aria-hidden="true"/><Aperture size={22}/><span>{t('光影集','Lumina')}<small>LUMINA / DESKTOP</small></span></a><div className="download-header-actions"><a className="download-back" href={home} {...portfolioTarget}><ArrowLeft size={16}/>{t('返回摄影主页','Back to the portfolio')}{!isShowcase&&t('（新窗口）',' (new tab)')}</a><button onClick={()=>setLang(lang==='zh'?'en':'zh')} aria-label={t('切换到英文','Switch to Chinese')}>{lang==='zh'?'EN':'中文'}</button><button onClick={()=>setTheme(theme==='dark'?'light':'dark')} aria-label={t(theme==='dark'?'切换到浅色主题':'切换到深色主题',theme==='dark'?'Switch to light theme':'Switch to dark theme')}>{theme==='dark'?<Sun size={18}/>:<Moon size={18}/>}</button></div></header>
     <main id="download-main" tabIndex={-1}>
