@@ -46,7 +46,7 @@ test('Windows page is independent, responsive, bilingual and links to both relea
   for(const file of release.files){
     const link=page.locator(`#packages a.download-button[download="${file.name}"]`),url=release.baseUrl+file.name;
     await expect(link).toHaveAttribute('href',url);
-    expect(url).toBe(`https://github.com/wonderhate/photo-management/releases/download/v${release.version}/${file.name}`);
+    expect(url).toBe(`https://ai.photomanagement.online/downloads/${release.version}/${file.name}`);
     expect(file.sha256).toMatch(/^[a-f0-9]{64}$/);
     // Only exercise browser download handling with synthetic bytes; no release binaries run in tests.
     await page.route(url,route=>route.fulfill({body:'synthetic download fixture',contentType:'application/octet-stream',headers:{'Content-Disposition':`attachment; filename="${file.name}"`}}));

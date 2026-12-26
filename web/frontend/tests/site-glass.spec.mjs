@@ -41,7 +41,7 @@ for(const [name,path,surface] of [
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     await page.evaluate(()=>scrollTo(0,0));
     await page.screenshot({path:info.outputPath(`${name}-${theme}-mobile.png`),fullPage:true,animations:'disabled'});
-    expect(await desktop.evaluate(node=>getComputedStyle(node).color)).toBe(theme==='light'?'rgb(36, 53, 64)':'rgb(237, 243, 244)');
+    expect(await desktop.evaluate(node=>getComputedStyle(node).color)).toBe(theme==='light'?'rgb(29, 23, 18)':'rgb(248, 242, 232)');
   }
 });
 

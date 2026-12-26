@@ -361,7 +361,7 @@ export default function PublicSite(){
                     <span className="dl-badge num">v{version}</span>
                   </div>
                   <h3>{copy('downloadDirectTitle','官网下载页与直连安装包','Official site & direct packages')}</h3>
-                  <p className="dl-desc">{copy('downloadDirectDesc','前往完整下载页查看安装向导、SHA-256 校验值、浏览器版与桌面版功能对比以及历史 Linux 2.6.1 预览包；也可直接下载安装版或 ZIP 便携包。','Visit the full download page for setup guides, SHA-256 checksums, edition comparison and the historical Linux 2.6.1 preview — or grab the installer / ZIP directly.')}</p>
+                  <p className="dl-desc">{copy('downloadDirectDesc','前往完整下载页查看安装向导、SHA-256 校验值、浏览器版与桌面版功能对比以及历史 Linux 2.6.1 预览包；也可通过官网 HTTPS 镜像直接下载安装版或 ZIP 便携包。','Visit the full download page for setup guides, SHA-256 checksums, edition comparison and the historical Linux 2.6.1 preview — or grab the installer / ZIP directly from our HTTPS mirror.')}</p>
                   <ul className="dl-specs num">
                     <li>Windows 10 / 11 · x64</li>
                     <li>{t(`安装版 ${(installer.bytes/1024/1024).toFixed(1)} MiB`,`Installer ${(installer.bytes/1024/1024).toFixed(1)} MiB`)}</li>
@@ -372,7 +372,7 @@ export default function PublicSite(){
                     <a className="btn btn-ghost" href={downloadBase+installer.name} download={installer.name}><Download size={15}/>{t('下载安装版 (.exe)','Installer (.exe)')}</a>
                     <a className="btn btn-ghost" href={downloadBase+zip.name} download={zip.name}>{t('ZIP 便携版','ZIP package')}</a>
                   </div>
-                  <p className="dl-note">{t('安装包未签名，下载后请在官网下载页核对 SHA-256；浏览器版与桌面版图库不直接互换。','The installer is unsigned — verify SHA-256 on the download page. Browser and desktop libraries are separate.')}</p>
+                  <p className="dl-note">{t('直连走官网 HTTPS 镜像（ai.photomanagement.online，支持断点续传），GitHub 作为备用；安装包未签名，下载后请核对 SHA-256。','Direct links use the official HTTPS mirror (ai.photomanagement.online, resumable) with GitHub as backup. The installer is unsigned — verify SHA-256 after download.')}</p>
                 </article>
 
                 <article className="dl-card dl-github rv">

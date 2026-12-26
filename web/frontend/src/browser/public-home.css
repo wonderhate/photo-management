@@ -236,6 +236,12 @@
 .public-site.public-site.public-showcase[data-theme="light"] :is(.filmstrip-sec,.stack-sec,.download-sec,.page-bar,.page-foot-nav,.bento-sec,.wall-sec) .btn-beam{
   background:rgba(29,23,18,.14);
 }
+.public-site.public-site.public-showcase[data-theme="light"] :is(.filmstrip-sec,.stack-sec,.download-sec,.page-bar,.page-foot-nav,.bento-sec,.wall-sec) .btn-beam-in{
+  background:var(--sc-surface);color:var(--sc-ink);
+}
+.public-site.public-site.public-showcase[data-theme="light"] :is(.filmstrip-sec,.stack-sec,.download-sec,.page-bar,.page-foot-nav,.bento-sec,.wall-sec) .btn-beam:hover .btn-beam-in{
+  background:var(--sc-raised);color:var(--sc-accent);
+}
 .public-site.public-site.public-showcase .btn-beam::before{
   content:"";position:absolute;width:220px;height:220px;left:50%;top:50%;
   margin:-110px 0 0 -110px;z-index:-1;
@@ -448,7 +454,7 @@
 /* BIG DUAL-CHANNEL DOWNLOAD SECTION (#download) */
 .public-site.public-site.public-showcase .download-sec{
   padding:84px 0;
-  background:radial-gradient(ellipse 68% 50% at 50% 0%,var(--sc-aura),transparent 65%),var(--sc-sunken);
+  background:radial-gradient(ellipse 68% 45% at 50% 0%,var(--sc-aura),transparent 65%),var(--sc-bg);
   border-top:1px solid var(--sc-line-soft);
 }
 .public-site.public-site.public-showcase .dl-grid{
@@ -458,17 +464,15 @@
 .public-site.public-site.public-showcase .dl-card{
   position:relative;overflow:hidden;
   padding:36px;border-radius:18px;
-  background:var(--sc-surface);
-  border:1px solid var(--sc-line);
+  background:radial-gradient(ellipse 72% 56% at 96% 8%,var(--sc-aura),transparent 60%),var(--sc-surface);
+  border:1px solid var(--sc-line-soft);
   box-shadow:var(--sc-shadow);
   display:flex;flex-direction:column;gap:18px;
   min-height:360px;
 }
-.public-site.public-site.public-showcase .dl-card.dl-direct{
-  background:radial-gradient(ellipse 75% 60% at 96% 8%,var(--sc-aura),transparent 60%),var(--sc-surface);
-}
+.public-site.public-site.public-showcase .dl-card.dl-direct,
 .public-site.public-site.public-showcase .dl-card.dl-github{
-  background:radial-gradient(ellipse 75% 60% at 96% 8%,var(--sc-about-glow),transparent 60%),var(--sc-surface);
+  background:radial-gradient(ellipse 72% 56% at 96% 8%,var(--sc-aura),transparent 60%),var(--sc-surface);
 }
 .public-site.public-site.public-showcase .dl-top{
   display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
@@ -669,11 +673,25 @@
 .public-site.public-site.public-showcase .ftr nav{display:flex;gap:18px;flex-wrap:wrap}
 .public-site.public-site.public-showcase .ftr a:hover{color:var(--sc-accent)}
 
-/* Keep inner-page Lumina banner neat */
+/* Keep inner-page Lumina banner aligned with warm showcase palette */
 .public-site.public-site.public-showcase .public-lumina{
-  margin:24px auto;width:min(1296px,calc(100% - 32px));border-radius:18px;
-  background:var(--sc-surface);border:1px solid var(--sc-line-soft);backdrop-filter:none;color:var(--sc-ink);
+  margin:32px auto;width:min(1296px,calc(100% - 32px));padding:40px;border-radius:18px;
+  background:radial-gradient(ellipse 72% 56% at 96% 8%,var(--sc-aura),transparent 60%),var(--sc-surface);
+  border:1px solid var(--sc-line-soft);box-shadow:var(--sc-shadow);
+  -webkit-backdrop-filter:none;backdrop-filter:none;color:var(--sc-ink);
 }
+.public-site.public-site.public-showcase .public-lumina .public-eyebrow{color:var(--sc-accent);font-family:var(--f-mono);font-size:12px;letter-spacing:.16em}
+.public-site.public-site.public-showcase .public-lumina h2{font-family:var(--f-display);color:var(--sc-ink)}
+.public-site.public-site.public-showcase .public-lumina p{color:var(--sc-muted)}
+.public-site.public-site.public-showcase .public-lumina .public-primary{
+  min-height:48px;min-width:220px;padding:0 24px;border-radius:999px;border:0;
+  background:linear-gradient(120deg,#f0b65c,#ffd280 55%,#ff8a3d);color:#1d1305;font-size:15px;font-weight:500;
+  box-shadow:0 8px 24px rgba(240,182,92,.22);
+}
+.public-site.public-site.public-showcase .public-lumina .public-primary:hover{opacity:.95;color:#1d1305;filter:none}
+.public-site.public-site.public-showcase .public-lumina .public-lumina-windows{color:var(--sc-muted);font-size:13px}
+.public-site.public-site.public-showcase .public-lumina .public-lumina-windows:hover{color:var(--sc-accent)}
+@media(max-width:760px){.public-site.public-site.public-showcase .public-lumina{padding:28px 22px;margin:24px auto}}
 
 /* States & empty */
 .public-site.public-site.public-showcase .public-state{
