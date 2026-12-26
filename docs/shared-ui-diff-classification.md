@@ -37,7 +37,7 @@
 | `api.ts` | `31c5868aee6a1588074da85176f0ef1c23732b112f5d98751b94ccb13057ee7d` | `a7b50597610e223f187e9fd1958ab3446c0456c112f9c1c2d13a136b78aa7285` | 适配 | 共享接口和交互契约，运行时差异通过 adapter 保持 |
 | `archive.css` | `600e41a23a47c7f219a6b576d470811d696483ddbe30bd49b5cd3dd115f2614a` | `5a408d48106b04efdf3fef76700e6b3871caca6bc9ccc32b3a8294bd816cb5a3` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
 | `browser/DemoExperience.tsx` | `6dd2bdb1d95c287c254724a847eba2ef92982f566a4c42608e4db006fe5a2b04` | `9779685be47e250ebbf3811194978c6b297c904f29c241abfd50d3d10b8a4cb8` | 适配 | 共享接口和交互契约，运行时差异通过 adapter 保持 |
-| `browser/PublicSite.tsx` | `523d5e466c8071e30d27ea6c3903d499e757106e9e8cdd4ee78e30e8741d204b` | `068f354aba77c9d5f92b13cccc55239c5ff70d4b10866a4e8895591c41559cfb` | 适配 | 共享接口和交互契约，运行时差异通过 adapter 保持 |
+| `browser/PublicSite.tsx` | `523d5e466c8071e30d27ea6c3903d499e757106e9e8cdd4ee78e30e8741d204b` | `22c02a3d3a79e8a59e75e41981da33af0aa56bb2e48ee8f8dbe255271ff0d26c` | 适配 | 共享接口和交互契约，运行时差异通过 adapter 保持 |
 | `browser/Showcase.tsx` | `a42d5ae63b5100b67f69e5218696e541f36d69d3bd9718792f56ed9709e97ca5` | `1d58b3729412c83ef35dfc02bccdb92e0a049c4d70dc5b137c36fd1740bf1208` | 适配 | 共享接口和交互契约，运行时差异通过 adapter 保持 |
 | `browser/Start.tsx` | `c1fb0631502828a2f008296cf3a4cae7f641a39b7dc4b96599d31a1457f720eb` | `7800bd9fc2b3564f27d7ee5b161cae7f84f5e55463c48b470e23ec2db3bedc67` | 适配 | 共享接口和交互契约，运行时差异通过 adapter 保持 |
 | `browser/ToolsPage.tsx` | `2674326edccc101ea5950d4b1758f807a6449cd8859e49b49e29d332a159119e` | `155074f3b359a5927f42d04ab5876bdccf8232a79917124f75c51b13d1dd3835` | 适配 | 共享接口和交互契约，运行时差异通过 adapter 保持 |
