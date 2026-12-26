@@ -21,3 +21,14 @@
   :root:root[data-theme] .viewer-tools button{min-width:44px;min-height:44px}
   :root:root[data-theme] .viewer-percent input{min-height:44px}
 }
+
+/* The viewer header carries its actions, leaving one strip above the photograph. */
+.photo-viewer .modal>header{gap:12px}
+.photo-viewer .modal>header h2{min-width:0;max-width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.photo-viewer .modal>header .viewer-toolbar{flex:1;min-width:0;padding:0;border:0}
+.photo-viewer:not(.film-viewer) .viewer-caption{display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:2px 14px;padding:8px 20px 4px}
+.photo-viewer:not(.film-viewer) .viewer-caption .params{margin-top:0}
+.photo-viewer:not(.film-viewer) .viewer-filmstrip{padding-block:8px}
+.photo-viewer:not(.film-viewer) .exhibit-controls{padding-block:6px}
+:root:root[data-theme] .exhibit-controls>label{flex-direction:row;align-items:center}
+@media(max-width:760px){.photo-viewer .modal>header{padding-inline:12px;gap:4px}.photo-viewer .modal>header h2{max-width:none;flex:1 1 0;font-size:14px}.photo-viewer .modal>header .viewer-toolbar{flex:0 0 auto}.photo-viewer .modal>header .viewer-counter{display:none}}

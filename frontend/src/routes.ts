@@ -3,13 +3,13 @@ export type NavViewport='wide'|'medium'|'narrow';
 export const NAV_GROUPS:{id:string;zh:string;en:string;ids:string[]}[]=[
   {id:'photos',zh:'照片',en:'Photos',ids:['photos','favorite','timeline','videos','locations']},
   {id:'organize',zh:'整理',en:'Organize',ids:['albums','smart','faces','stats','reports']},
-  {id:'create',zh:'创作',en:'Create',ids:['tools','watermark-gallery','watercolor','ai-studio','watermark','collage-gallery']},
+  {id:'create',zh:'创作',en:'Create',ids:['darkroom','tools','watermark-gallery','watercolor','ai-studio','watermark','collage-gallery']},
   {id:'preferences',zh:'偏好',en:'Preferences',ids:['settings']},
 ];
 export const PRIMARY_NAV_IDS:Record<NavViewport,readonly string[]>={
-  wide:['photos','favorite','timeline','albums','tools','watermark-gallery','watercolor','ai-studio'],
+  wide:['photos','favorite','timeline','albums','darkroom','tools','watercolor','ai-studio'],
   medium:['photos','favorite','timeline','albums','tools','ai-studio'],
-  narrow:['photos','favorite','albums','ai-studio'],
+  narrow:['photos','favorite','albums'],
 };
 export function primaryNavIds(viewport:NavViewport):readonly string[]{return PRIMARY_NAV_IDS[viewport];}
 const PAGE_TITLES:Record<Page,[string,string]>={

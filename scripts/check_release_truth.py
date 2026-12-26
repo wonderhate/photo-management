@@ -18,16 +18,27 @@ def validate_release_metadata(metadata: dict[str, Any], expected: str) -> list[s
     issues=[]
     for field in ("version","displayVersion"):
         if metadata.get(field)!=expected: issues.append(f"release.json field={field} expected={expected} actual={metadata.get(field)!r}")
-    urls={
-      "baseUrl":f"https://ai.photomanagement.online/downloads/{expected}/",
-      "fallbackBaseUrl":f"https://github.com/wonderhate/photo-management/releases/download/v{expected}/",
-      "releaseUrl":f"https://github.com/wonderhate/photo-management/releases/tag/v{expected}",
-    }
-    for field,want in urls.items():
-        if metadata.get(field)!=want: issues.append(f"release.json field={field} expected={want} actual={metadata.get(field)!r}")
+    github_base = f"https://github.com/wonderhate/photo-management/releases/download/v{expected}/"
+    mirror_base = f"https://ai.photomanagement.online/downloads/{expected}/"
+    release_url = f"https://github.com/wonderhate/photo-management/releases/tag/v{expected}"
+    if metadata.get("releaseUrl") != release_url:
+        issues.append(f"release.json field=releaseUrl expected={release_url} actual={metadata.get('releaseUrl')!r}")
+    base_url = metadata.get("baseUrl")
+    fallback_url = metadata.get("fallbackBaseUrl")
+    if base_url == mirror_base:
+        if fallback_url != github_base:
+            issues.append(f"release.json field=fallbackBaseUrl expected={github_base} actual={fallback_url!r}")
+    elif base_url == github_base:
+        if fallback_url not in (None, github_base):
+            issues.append(f"release.json field=fallbackBaseUrl expected={github_base} or omitted actual={fallback_url!r}")
+    else:
+        issues.append(f"release.json field=baseUrl expected={mirror_base} or {github_base} actual={base_url!r}")
     files=metadata.get("files")
     if not isinstance(files,list): return issues+["release.json field=files must be a list"]
-    expected_files={"installer":f"PhotoCollection-Setup-{expected}-x64.exe","zip":f"PhotoCollection-Windows-{expected}.zip"}
+    expected_files={
+        "installer":(f"PhotoCollection-Setup-{expected}-x64.exe",),
+        "zip":(f"PhotoCollection-Windows-{expected}.zip",f"PhotoCollection-Windows-{expected}-x64.zip"),
+    }
     seen=set()
     for i,item in enumerate(files):
         if not isinstance(item,dict): issues.append(f"release.json files[{i}] is not an object"); continue
@@ -35,7 +46,7 @@ def validate_release_metadata(metadata: dict[str, Any], expected: str) -> list[s
         if kind not in expected_files: issues.append(f"release.json files[{i}].kind is unknown: {kind!r}"); continue
         if kind in seen: issues.append(f"release.json duplicate kind={kind}")
         seen.add(kind)
-        if name!=expected_files[kind]: issues.append(f"release.json files[{i}].name expected={expected_files[kind]} actual={name!r}")
+        if name not in expected_files[kind]: issues.append(f"release.json files[{i}].name expected one of {expected_files[kind]} actual={name!r}")
         if not isinstance(item.get("bytes"),int) or item["bytes"]<=0: issues.append(f"release.json files[{i}].bytes must be positive integer")
         if not isinstance(item.get("sha256"),str) or not SHA256_RE.fullmatch(item["sha256"]): issues.append(f"release.json files[{i}].sha256 must be 64 lowercase hex characters")
     for kind in expected_files:
@@ -69,11 +80,19 @@ def validate_repository(root: Path):
     issues=[]
     if not canonical or not SEMVER_RE.fullmatch(canonical): issues.append("backend/version.py VERSION is missing or invalid")
     else:
+        canonical_tuple = tuple(int(part) for part in canonical.split("."))
+        linked_version = sources.get("docs/README.md latest verification link")
         for source,actual in sources.items():
-            if source.endswith("verification file"): 
+            if source == "docs/README.md latest verification link":
+                if not actual or not SEMVER_RE.fullmatch(actual):
+                    issues.append(f"source={source} expected semver <= {canonical} actual={actual!r}")
+                elif tuple(int(part) for part in actual.split(".")) > canonical_tuple:
+                    issues.append(f"source={source} expected <= {canonical} actual={actual!r}")
+            elif source.endswith("verification file"):
                 if actual!="True": issues.append(f"source={source} expected existing file")
             elif source.endswith("verification title"):
-                if actual!=f"# {canonical} 版本验证记录": issues.append(f"source={source} expected title for {canonical} actual={actual!r}")
+                expected_title = f"# {linked_version} 版本验证记录" if linked_version else f"# {canonical} 版本验证记录"
+                if actual != expected_title: issues.append(f"source={source} expected title {expected_title!r} actual={actual!r}")
             elif actual!=canonical: issues.append(f"source={source} expected={canonical} actual={actual!r}")
     issues.extend(validate_release_metadata(release,canonical or ""))
     readme=read_text(root/"README.md")

@@ -68,11 +68,10 @@
 
 /* A small number of large functional surfaces own the backdrop sampling. */
 :root:root[data-material="liquid-glass"][data-theme] :is(
-  .topbar, .workspace-subnav, .sidebar, .photo-inspector,
-  .photo-viewer .photo-detail > aside, .viewer-toolbar, .viewer-tools, .viewer-filmstrip,
-  .modal, .video-dialog, .command-menu, .settings-card, .display-panel, .filter-panel, .facet-popover,
-  .editor-panel, .edit-controls, .art-controls, .collage-controls, .split-options,
-  .browser-start-card, .public-header, .public-photo-info,
+  .topbar, .workspace-subnav, .photo-inspector, .selection-island,
+  .photo-viewer .photo-detail > aside, .viewer-tools,
+  .modal, .video-dialog, .command-menu, .display-panel, .facet-popover,
+  .public-header, .public-photo-info,
   .public-lightbox-bar, .public-lightbox-navigation, .public-thumbnails,
   [data-liquid-glass]
 ) {
@@ -87,15 +86,16 @@
   transition: background-color var(--glass-motion-fast) var(--glass-ease), border-color var(--glass-motion-fast) var(--glass-ease), box-shadow var(--glass-motion-panel) var(--glass-ease), opacity var(--glass-motion-fast) var(--glass-ease);
 }
 
-/* Content surfaces share the same optical rim without per-card GPU blur. */
+/* Content surfaces are opaque: no blur, sheen or pointer light competes with photographs. */
 :root:root[data-material="liquid-glass"][data-theme] :is(
+  .sidebar, .editor-panel, .edit-controls, .art-controls, .collage-controls, .split-options, .browser-start-card,
   .settings-card, .chart-panel, .face-card, .album-card, .draft-card, .video-card,
   .stat-card, .summary-card, .report-hero, .report-card, .report-section,
   .analysis-card, .insight-card, .habit-card, .narrative, .narratives,
   .timeline-sidebar, .timeline-sidebar-header, .timeline-tree,
   .album-list-toolbar, .album-overview-controls, .album-table-scroll,
-  .library-toolbar, .gallery-tools, .draft-toolbar, .draft-batch, .selection-toolbar, .filter-panel, .display-panel,
-  .query-scope-bar, .facet-bar, .facet-workbench, .facet-popover, .facets, .map-controls, .map-summary, .map-actions, .map-connection, .map-selected-card, .map-view-switch,
+  .library-toolbar, .draft-toolbar, .draft-batch, .selection-toolbar, .filter-panel,
+  .query-scope-bar, .facet-bar, .facet-workbench, .facets, .map-controls, .map-summary, .map-actions, .map-connection, .map-selected-card, .map-view-switch,
   .editor-toolbar, .edit-stage-top, .edit-stage-controls, .editor-exif, .draft-editor-bar, .stage-toolbar,
   .editor-welcome, .studio-tool, .edit-variants article,
   .collage-toolbar, .split-toolbar, .split-presets, .split-saved,
@@ -114,11 +114,10 @@
   .toast, .job-panel, .job-toast, .task-toast, .import-progress
 ) {
   --glass-light-color: transparent;
-  background: radial-gradient(ellipse 73.3333px 50px at var(--glass-pointer-x, 50%) var(--glass-pointer-y, -180px), var(--glass-light-color), transparent 74%),
-    linear-gradient(155deg, var(--glass-sheen) 0%, var(--glass-sheen-mid) 48%, transparent 100%), var(--glass-card);
+  background: var(--surface-1, var(--glass-solid));
   border-color: var(--glass-rim);
   border-radius: var(--glass-radius);
-  box-shadow: inset 0 1px 0 var(--glass-inset), 0 8px 24px var(--glass-shadow-soft);
+  box-shadow: none;
   transition: background-color var(--glass-motion-fast) var(--glass-ease), border-color var(--glass-motion-fast) var(--glass-ease), box-shadow var(--glass-motion-panel) var(--glass-ease), transform var(--glass-motion-panel) var(--glass-ease);
 }
 
@@ -172,7 +171,7 @@
   color: var(--text);
 }
 
-/* Controls refract the light of their containing material; no nested blur. */
+/* Controls are flat; only navigation and overlay controls receive pointer light below. */
 :root:root[data-material="liquid-glass"][data-theme] button:not(:where(
   .photo-image, .select-box, .color-dots button, .rating-stars button,
   .glass-select-trigger, .glass-select-option,
@@ -182,13 +181,11 @@
   .film-frame button, .filmstrip button, .viewer-filmstrip button,
   .public-photo-button, .public-thumbnails button
 )) {
-  --glass-light-color: transparent;
-  background-image: radial-gradient(ellipse 36.6667px 23.3333px at var(--glass-pointer-x, 50%) var(--glass-pointer-y, -90px), var(--glass-light-color), transparent 76%),
-    linear-gradient(160deg, var(--glass-sheen), transparent 52%);
-  background-color: var(--glass-card);
+  background-image: none;
+  background-color: var(--surface-2, var(--glass-card));
   border-color: var(--glass-rim);
   border-radius: var(--glass-control-radius);
-  box-shadow: inset 0 1px 0 var(--glass-inset), 0 2px 6px var(--glass-shadow);
+  box-shadow: none;
   transition: background-color var(--glass-motion-fast), border-color var(--glass-motion-fast), box-shadow var(--glass-motion-fast), color var(--glass-motion-fast);
 }
 :root:root[data-material="liquid-glass"][data-theme] button:is(.primary, .active, [aria-pressed="true"], [aria-selected="true"]):not(:where(
@@ -221,10 +218,10 @@
   box-shadow: inset 0 1px 0 var(--glass-inset);
 }
 :root:root[data-material="liquid-glass"][data-theme] :is(input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="color"]), select, textarea) {
-  background: linear-gradient(155deg, var(--glass-sheen), transparent 70%), var(--glass-field);
+  background: var(--glass-field);
   border-color: var(--glass-rim);
   border-radius: 10px;
-  box-shadow: inset 0 1px 2px var(--glass-shadow), 0 1px 0 var(--glass-inset);
+  box-shadow: none;
   color: var(--text);
   transition: border-color var(--glass-motion-fast), box-shadow var(--glass-motion-fast);
 }
@@ -237,10 +234,11 @@
 :root:root[data-material="liquid-glass"][data-theme] [data-glass-lit] {
   --glass-light-color: var(--glass-light);
   border-color: var(--glass-rim-lit);
-  box-shadow: inset 0 1px 0 var(--glass-inset), inset 0 0 16px var(--glass-sheen), 0 5px 22px var(--glass-shadow);
+  box-shadow: inset 0 1px 0 var(--glass-inset), inset 0 0 16px var(--glass-sheen);
 }
 :root:root[data-material="liquid-glass"][data-theme] button[data-glass-lit] {
   --glass-light-color: var(--glass-control-light);
+  background-image: radial-gradient(ellipse 36.6667px 23.3333px at var(--glass-pointer-x, 50%) var(--glass-pointer-y, -90px), var(--glass-light-color), transparent 76%);
   background-color: var(--accent-soft);
 }
 :root:root[data-material="liquid-glass"][data-theme] button.primary[data-glass-lit] { background-color: var(--accent); }
@@ -394,3 +392,11 @@
     backdrop-filter: none;
   }
 }
+
+/* Floating feedback sits over photographs, so it keeps an opaque lifted surface. */
+:root:root[data-material="liquid-glass"][data-theme] :is(.toast, .job-panel) { box-shadow: 0 12px 36px var(--glass-shadow); }
+:root:root[data-material="liquid-glass"][data-theme] .selection-island { border-radius: 999px; }
+/* The viewer modal is the only blurred layer beneath its tools. */
+:root:root[data-material="liquid-glass"][data-theme] .scrim.photo-viewer { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(0 0 0 / .72); }
+/* The search capsule is the only frame around its field. */
+:root:root[data-material="liquid-glass"][data-theme] .search input:not(#_) { background: none; border: 0; box-shadow: none; }

@@ -68,7 +68,7 @@ test('anonymous visitors browse, search, open collections and deep-linked photog
   await page.addInitScript(()=>{window.__directoryPrompts=0;window.showDirectoryPicker=()=>{window.__directoryPrompts++;throw Error('Public visitors must not need directory access');};});
   await page.setViewportSize({width:1440,height:1000});await page.goto('/');await expect(page.locator('.hero')).toBeVisible();await expect(page.locator('.piece')).toHaveCount(2);
   await expect(page.locator('.tile-more')).toHaveAttribute('href',/#\/photos$/);
-  await expect(page.locator('header.hdr nav').getByRole('link',{name:'Windows 下载',exact:true})).toHaveAttribute('href','/windows.html');
+  await expect(page.locator('header.hdr nav').getByRole('link',{name:'Windows 2.7.5 下载',exact:true})).toHaveAttribute('href','/windows.html');
   await expect(page.getByRole('link',{name:'进入光影集',exact:true})).toHaveCount(0);
   await expect(page.locator('.public-site')).not.toContainText('\\n');
   await page.evaluate(()=>scrollTo(0,0));
@@ -101,7 +101,7 @@ test('the homepage hero uses the first cover and the selection shows six pieces 
 });
 
 test('mobile, English, light theme, reduced motion and keyboard focus work',async({page},info)=>{
-  await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');await expect(page.locator('.piece')).toHaveCount(2);await readyImages(page);await page.screenshot({path:info.outputPath('public-home-mobile.png'),fullPage:true,animations:'disabled'});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await expect(page.getByRole('button',{name:'播放封面轮播'})).toHaveCount(0);
+  await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'reduce',colorScheme:'dark'});await page.goto('/');await expect(page.locator('.piece')).toHaveCount(2);await readyImages(page);await page.screenshot({path:info.outputPath('public-home-mobile.png'),fullPage:true,animations:'disabled'});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await expect(page.getByRole('button',{name:'播放封面轮播'})).toHaveCount(0);
   await page.locator('.tile-more').click();await expect(page.locator('.public-photo')).toHaveCount(2);await page.screenshot({path:info.outputPath('public-gallery-mobile.png'),animations:'disabled'});await page.goto('/');
   await page.locator('.piece').first().click();const d=page.getByRole('dialog');await expect(d).toBeVisible();await page.screenshot({path:info.outputPath('public-lightbox-mobile.png')});await page.getByRole('button',{name:'关闭照片'}).focus();await page.keyboard.press('Tab');expect(await page.evaluate(()=>!!document.activeElement.closest('dialog'))).toBe(true);await page.keyboard.press('Escape');
   await page.getByRole('button',{name:'切换到英文'}).click();await page.getByRole('button',{name:'Switch to light theme'}).click();await page.goto('/en/#/albums');await page.reload();await expect(page.getByRole('heading',{name:'Collections',exact:true})).toBeVisible();await expect(page.locator('.public-site')).toHaveAttribute('data-theme','light');await page.screenshot({path:info.outputPath('public-collections-light-en-mobile.png'),fullPage:true});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

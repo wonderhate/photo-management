@@ -81,6 +81,25 @@ class ReleaseTruthTests(unittest.TestCase):
     def test_valid_release_metadata(self) -> None:
         self.assertEqual(validate_release_metadata(self.metadata, "2.7.4"), [])
 
+    def test_valid_github_direct_275_metadata(self) -> None:
+        direct = {
+            "version": "2.7.5",
+            "displayVersion": "2.7.5",
+            "baseUrl": "https://github.com/wonderhate/photo-management/releases/download/v2.7.5/",
+            "releaseUrl": "https://github.com/wonderhate/photo-management/releases/tag/v2.7.5",
+            "files": [
+                {"kind": "installer", "name": "PhotoCollection-Setup-2.7.5-x64.exe", "bytes": 10, "sha256": "a" * 64},
+                {"kind": "zip", "name": "PhotoCollection-Windows-2.7.5-x64.zip", "bytes": 20, "sha256": "b" * 64},
+            ],
+        }
+        self.assertEqual(validate_release_metadata(direct, "2.7.5"), [])
+
+    def test_invalid_base_url_is_rejected(self) -> None:
+        broken = json.loads(json.dumps(self.metadata))
+        broken["baseUrl"] = "https://example.com/downloads/2.7.4/"
+        issues = validate_release_metadata(broken, "2.7.4")
+        self.assertTrue(any("baseUrl" in issue for issue in issues), issues)
+
     def test_version_conflict_is_reported(self) -> None:
         broken = json.loads(json.dumps(self.metadata))
         broken["displayVersion"] = "2.7.3"

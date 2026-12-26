@@ -13,7 +13,7 @@ export async function hashFile(file:Blob){return Array.from(new Uint8Array(await
 export function editScope(){const base=directory(),id=current().id,generation=librarySession();return {base,id,check:()=>{if(librarySession()!==generation||directory()!==base||current().id!==id)throw new Error('Library changed. Reopen the current library.');}};}
 export async function saveEdit(file:File,recipe:EditRecipe,photoId:string|null,id?:string,profile?:SourceDecodeProfile,expectedRevision?:number):Promise<LocalEdit>{
   validateRecipe(recipe);recipe=structuredClone(recipe);const scope=editScope(),editId=id||uid();return navigator.locks.request('photocollection-edit:'+scope.id+':'+editId,async()=>{
-    scope.check();await assertCurrentRevision();scope.check();const previous=current().edits?.find(e=>e.id===editId),hash=await hashFile(file),decode_profile=sourceDecodeProfile(profile??previous?.decode_profile);scope.check();
+    scope.check();await navigator.locks.request('photocollection:'+scope.id,()=>assertCurrentRevision());scope.check();const previous=current().edits?.find(e=>e.id===editId),hash=await hashFile(file),decode_profile=sourceDecodeProfile(profile??previous?.decode_profile);scope.check();
     if(id&&!previous)throw new Error('Record not found.');
     if(previous&&previous.recipe.version>=3&&recipe.version<previous.recipe.version)throw new Error('Text edits require a compatible editor.');
     if(previous&&expectedRevision!==undefined&&(previous.revision??0)!==expectedRevision)throw new Error('This work changed in another window. Reopen it before editing.');

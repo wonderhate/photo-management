@@ -16,9 +16,8 @@ test('download server explicitly allows the candidate files and preserves publis
   assert.ok(matcher,'download matcher must exist');
   assert.deepEqual(matcher.match(/\bmethod[ \t]+([^\r\n]+)/)[1].trim().split(/\s+/),['GET','HEAD']);
   const paths=matcher.match(/\bpath\s+([^\n]+)/)[1].trim().split(/\s+/);
-  for(const file of release.files)assert.ok(paths.includes(new URL(file.name,release.baseUrl).pathname),file.name);
-  assert.ok(paths.includes(new URL(`SHA256SUMS-${release.version}.txt`,release.baseUrl).pathname));
-  for(const version of ['1.0','2.7.0','2.7.1','2.7.3']){
+  assert.equal(release.baseUrl,`https://github.com/wonderhate/photo-management/releases/download/v${release.version}/`);
+  for(const version of ['1.0','2.7.0','2.7.1','2.7.3','2.7.4']){
     for(const file of [`PhotoCollection-Setup-${version}-x64.exe`,`PhotoCollection-Windows-${version}.zip`,`SHA256SUMS-${version}.txt`]){
       assert.ok(paths.includes(`/downloads/${version}/${file}`),`keep published file ${file}`);
     }

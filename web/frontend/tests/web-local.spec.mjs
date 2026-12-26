@@ -252,7 +252,11 @@ test('browser format3 upgrade pins exact bytes, preserves semantic albums and re
 test('public portfolio exports live rule membership only among checked photos and keeps rules private',async({page})=>{
   const p=await imported(page);await call(page,'/photos/'+p.id,'PATCH',{rating:5});const query={version:1,root:{op:'eq',field:'rating',value:5}};await call(page,'/albums','POST',{type:'rule',name:'Public rules',query});
   const hash=await page.evaluate(async()=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',await(await(await window.__synthetic.originals.getFileHandle('synthetic.jpg')).getFile()).arrayBuffer()))].join(','));
+<<<<<<< HEAD
   await page.reload();await page.getByRole('button',{name:'打开作者工具',exact:true}).click();const dialog=page.getByRole('dialog',{name:'导出公开作品 · 作者工具',exact:true});await dialog.locator('.curation-choices button').first().click();await expect(dialog.locator('.publish-album')).toHaveText('Public rules · 1');await dialog.locator('.publish-album input').check();
+=======
+  await page.reload();await page.getByRole('button',{name:'导出公开作品',exact:true}).click();const dialog=page.getByRole('dialog',{name:'导出公开作品 · 作者工具',exact:true});await dialog.locator('.curation-choices button').first().click();await expect(dialog.locator('.publish-album')).toHaveText('Public rules · 1');await dialog.locator('.publish-album input').check();
+>>>>>>> origin/main
   await page.evaluate(async()=>{window.__rulePublic=await window.__synthetic.root.getDirectoryHandle('rule-public',{create:true});window.showDirectoryPicker=async()=>window.__rulePublic;});await dialog.getByRole('button',{name:'选择目录并导出公开内容',exact:true}).click();await expect(dialog.getByRole('status')).toContainText('公开内容已导出');
   const catalog=await page.evaluate(async()=>{for await(const folder of window.__rulePublic.values()){const portfolio=await folder.getDirectoryHandle('portfolio');return JSON.parse(await(await(await portfolio.getFileHandle('manifest.json')).getFile()).text());}});expect(catalog.albums).toHaveLength(1);expect(catalog.albums[0].photoIds).toEqual([catalog.photos[0].id]);expect(JSON.stringify(catalog)).not.toMatch(/query|rating|file_hash|source_id|synthetic\.jpg|raw_exif|gps_/);
   expect(await page.evaluate(async()=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',await(await(await window.__synthetic.originals.getFileHandle('synthetic.jpg')).getFile()).arrayBuffer()))].join(','))).toBe(hash);
@@ -848,7 +852,11 @@ test('lifecycle batch publishes only selected derived pixels without linked priv
   },p);
   await page.getByRole('button',{name:'打开本地图库或备份',exact:true}).click();await expect(page.locator('.app-shell')).toBeVisible();
   expect((await call(page,'/art/works')).total).toBe(1);
+<<<<<<< HEAD
   await page.getByRole('button',{name:'打开作者工具',exact:true}).click();const dialog=page.getByRole('dialog',{name:'导出公开作品 · 作者工具',exact:true});
+=======
+  await page.getByRole('button',{name:'导出公开作品',exact:true}).click();const dialog=page.getByRole('dialog',{name:'导出公开作品 · 作者工具',exact:true});
+>>>>>>> origin/main
   await dialog.getByLabel('作品来源',{exact:true}).selectOption('watercolor');await expect(dialog.locator('.curation-choices button')).toHaveCount(1);await expect(dialog.locator('.curation-choices button')).toHaveAttribute('aria-pressed','false');await dialog.locator('.curation-choices button').click();
   await page.evaluate(async()=>{window.__derivedPublic=await window.__synthetic.root.getDirectoryHandle('derived-public',{create:true});window.showDirectoryPicker=async()=>window.__derivedPublic;});
   await dialog.getByRole('button',{name:'选择目录并导出公开内容',exact:true}).click();await expect(dialog.getByRole('status')).toContainText('公开内容已导出');

@@ -50,6 +50,9 @@ def prefers_light_theme() -> bool:
         return True
 
 
+SWP_FRAMECHANGED_FLAGS = 0x0027  # SWP_NOSIZE | SWP_NOMOVE | SWP_NOZORDER | SWP_FRAMECHANGED
+
+
 def apply_window_theme(window, light: bool) -> None:
     if os.name != 'nt': return
     try:
@@ -60,8 +63,112 @@ def apply_window_theme(window, light: bool) -> None:
         if not hwnd: return
         value = ctypes.c_int(0 if light else 1)
         ctypes.windll.dwmapi.DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, ctypes.byref(value), ctypes.sizeof(value))
+        ctypes.windll.user32.SetWindowPos(hwnd, 0, 0, 0, 0, 0, SWP_FRAMECHANGED_FLAGS)
     except (AttributeError, OSError):
         pass  # WebView2 backend versions expose HWND differently; page theme remains authoritative.
+
+
+def apply_webview_color_scheme(window, theme: str | None) -> None:
+    """Pin prefers-color-scheme only for an explicit app theme; Auto keeps following Windows."""
+    if os.name != 'nt': return
+    try:
+        from System import Action
+        from Microsoft.Web.WebView2.Core import CoreWebView2PreferredColorScheme
+        def set_scheme() -> None:
+            try:
+                core = window.native.webview.CoreWebView2
+                profile = getattr(core, 'Profile', None)
+                if profile is None:
+                    logging.warning('WebView2 CoreWebView2.Profile is None')
+                    return
+                profile.PreferredColorScheme = getattr(CoreWebView2PreferredColorScheme, (theme or 'auto').title())
+            except Exception:
+                logging.exception('Failed to set WebView2 PreferredColorScheme')
+        window.native.Invoke(Action(set_scheme))
+    except Exception:
+        logging.exception('Failed to invoke WebView2 PreferredColorScheme update')
+
+
+def bind_system_theme_reapply(window, state: dict) -> None:
+    """pywebview repaints the title bar with the Windows theme; restore the page theme afterwards."""
+    if os.name != 'nt': return
+    try:
+        from System import Action
+        from Microsoft.Win32 import SystemEvents
+        native = window.native
+        def bind() -> None:
+            if getattr(native, '_photo_theme_bound', False): return
+            def reapply() -> None:
+                apply_window_theme(window, state['light'])
+            def changed(sender, event) -> None:
+                try:
+                    native.BeginInvoke(Action(reapply))  # Queued behind pywebview's own handler.
+                except Exception:
+                    pass  # The form is closing.
+            SystemEvents.UserPreferenceChanged += changed
+            native._photo_theme_bound = True
+            native._photo_theme_handler = changed
+        native.Invoke(Action(bind))
+    except Exception:
+        logging.exception('Failed to watch Windows theme changes')
+
+
+def bind_restore_repaint(window) -> None:
+    """Force WebView2 WinForms control to re-composite after Windows minimize/restore."""
+    if os.name != 'nt': return
+    try:
+        from System import Action
+        import System.Windows.Forms as WinForms
+        native = window.native
+        def bind() -> None:
+            if getattr(native, '_photo_restore_bound', False): return
+            was_minimized = [native.WindowState == WinForms.FormWindowState.Minimized]
+            def on_resize(sender, event) -> None:
+                minimized = native.WindowState == WinForms.FormWindowState.Minimized
+                if was_minimized[0] and not minimized:
+                    try:
+                        wv = native.webview
+                        wv.Visible = False
+                        wv.Visible = True
+                        wv.PerformLayout()
+                        wv.Invalidate()
+                        wv.Update()
+                    except Exception:
+                        pass
+                was_minimized[0] = minimized
+            native.Resize += on_resize
+            native._photo_restore_bound = True
+            native._photo_restore_handler = on_resize
+        native.Invoke(Action(bind))
+    except Exception:
+        pass
+
+
+def apply_window_background(window, light: bool) -> None:
+    window.background_color = window_background(light)
+    if os.name != 'nt': return
+    try:
+        from System import Action
+        from System.Drawing import ColorTranslator
+        def paint() -> None:
+            try:
+                color = ColorTranslator.FromHtml(window.background_color)
+                window.native.BackColor = color
+                window.native.webview.DefaultBackgroundColor = color
+            except Exception:
+                pass
+        window.native.Invoke(Action(paint))
+    except Exception:
+        pass
+
+
+def page_stored_theme(window) -> str | None:
+    """The theme the user picked in the app, or None while it follows the system."""
+    try:
+        value = window.evaluate_js("localStorage.getItem('theme')")
+    except Exception:
+        return None
+    return value if value in ('light', 'dark') else None
 
 
 def page_prefers_light_theme(window, fallback: bool) -> bool:
@@ -77,8 +184,38 @@ def page_prefers_light_theme(window, fallback: bool) -> bool:
     return fallback
 
 
+def apply_page_theme(window, state: dict, light: bool, explicit: bool) -> None:
+    state['light'] = light
+    apply_webview_color_scheme(window, ('light' if light else 'dark') if explicit else None)
+    apply_window_theme(window, light)
+    apply_window_background(window, light)
+
+
+THEME_OBSERVER_JS = """(() => {
+    if (window.__pcThemeObserverInstalled) return;
+    window.__pcThemeObserverInstalled = true;
+    const sync = () => {
+        const theme = document.documentElement.dataset.theme;
+        if (theme === 'light' || theme === 'dark') {
+            const stored = localStorage.getItem('theme');
+            window.pywebview?.api?.sync_window_theme?.(theme === 'light', stored === 'light' || stored === 'dark');
+        }
+    };
+    new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    sync();
+})()"""
+
+
 def window_background(light: bool) -> str:
     return LIGHT_BACKGROUND if light else DARK_BACKGROUND
+
+
+def desktop_url(origin: str, path: str, build_id: str) -> str:
+    # Keep the origin (and its local storage) while making the first document
+    # request after an upgrade miss the previous build's navigation cache.
+    from urllib.parse import urlencode
+    return origin + path + '?' + urlencode({'pc_build': build_id})
+
 
 def state_dir() -> Path:
     """Mirrors backend.app.config.state_root() so logging works before the app imports."""
@@ -149,7 +286,9 @@ def main() -> None:
         sock.bind(('127.0.0.1', 0))
     sock.listen(128)
     url = f'http://127.0.0.1:{sock.getsockname()[1]}'
-    server = uvicorn.Server(uvicorn.Config(app, host='127.0.0.1', log_level='info', proxy_headers=False))
+    # The desktop API serves HTTP only. Auto-detection can import remnants of
+    # an older frozen WebSocket dependency after an in-place upgrade.
+    server = uvicorn.Server(uvicorn.Config(app, host='127.0.0.1', log_level='info', proxy_headers=False, ws='none'))
     worker = threading.Thread(target=server.run, kwargs={'sockets': [sock]}, daemon=True)
     from backend.app import runtime_control
     restart_requested=threading.Event();window=None;run_id=str(uuid4())
@@ -179,7 +318,11 @@ def main() -> None:
             from desktop.icon import application_icon
             webview.settings['ALLOW_DOWNLOADS'] = True
             initial_light = prefers_light_theme()
-            window=webview.create_window('光影集 · 摄影管理', url+(args.window_check_path if args.window_check else ''), width=1440, height=960, min_size=(900, 650), background_color=window_background(initial_light))
+            window=webview.create_window('光影集 · 摄影管理', desktop_url(url, args.window_check_path if args.window_check else '/', health['build_id']), width=1440, height=960, min_size=(900, 650), background_color=window_background(initial_light))
+            theme_state = {'light': initial_light}
+            def sync_window_theme(light: bool, explicit: bool = False) -> None:
+                apply_page_theme(window, theme_state, bool(light), bool(explicit))
+            window.expose(sync_window_theme)
             first_paint = threading.Event()
             if os.name == 'nt':
                 # Keep WebView2 painting while the page resolves its stored theme.
@@ -207,10 +350,15 @@ def main() -> None:
                     install_native_drag(NativeFileDrag(window.native))
             window.events.shown += shown
             def loaded() -> None:
+                stored = page_stored_theme(window)
                 light = page_prefers_light_theme(window, initial_light)
-                apply_window_theme(window, light)
+                apply_page_theme(window, theme_state, light, stored is not None)
+                bind_system_theme_reapply(window, theme_state)
+                try:
+                    window.evaluate_js(THEME_OBSERVER_JS)
+                except Exception:
+                    pass
                 if os.name == 'nt' and not first_paint.is_set():
-                    window.background_color = window_background(light)
                     window.evaluate_js("""new Promise(resolve => {
                         const observer = new PerformanceObserver(entries => {
                             if (entries.getEntriesByName('first-contentful-paint').length) {
@@ -221,6 +369,7 @@ def main() -> None:
                         observer.observe({type:'paint', buffered:true});
                     })""", lambda _: first_paint.set())
                 follow_browser_fullscreen(window)
+                bind_restore_repaint(window)
                 if args.window_check:
                     # A WebView load event can also mean a blank React shell or
                     # failed module import. Wait for the actual app and report

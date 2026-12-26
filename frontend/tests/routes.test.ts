@@ -23,12 +23,12 @@ test('navigation survives refresh and rejects unknown pages',()=>{
 });
 test('S2 information architecture nav order, D7a/D7b placement and narrow overflow rules',()=>{
   const wide=primaryNavIds('wide'),medium=primaryNavIds('medium'),narrow=primaryNavIds('narrow');
-  assert.deepEqual(wide,['photos','favorite','timeline','albums','tools','watermark-gallery','watercolor','ai-studio']);
+  assert.deepEqual(wide,['photos','favorite','timeline','albums','darkroom','tools','watercolor','ai-studio']);
   assert.equal(wide.length,8);
   assert.ok(wide.includes('favorite')&&wide.includes('timeline'),'D7a=B retains favorite and timeline in primary nav');
   assert.ok(wide.includes('watercolor')&&wide.includes('ai-studio'),'D7b=B keeps watercolor and AI Studio as independent primary entries');
   assert.deepEqual(medium,['photos','favorite','timeline','albums','tools','ai-studio']);
-  assert.deepEqual(narrow,['photos','favorite','albums','ai-studio']);
+  assert.deepEqual(narrow,['photos','favorite','albums']);
   for(const list of [wide,medium,narrow]){
     assert.ok(!list.includes('settings'),'Settings must not occupy primary nav');
     assert.ok(!list.includes('recovery'),'Recovery must not occupy primary nav');

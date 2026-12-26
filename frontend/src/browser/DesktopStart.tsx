@@ -1,4 +1,4 @@
-import {lazy,Suspense,useState} from 'react';
+import {lazy,Suspense,useEffect,useState} from 'react';
 import type {ReactNode} from 'react';
 import {Aperture,ArchiveRestore,FolderOpen,Images} from 'lucide-react';
 import {Modal} from '../components';
@@ -14,6 +14,18 @@ export default function DesktopStart({children}:{children:ReactNode}){
   const [restoreOpen,setRestoreOpen]=useState(false);
   const [restoreNotice,setRestoreNotice]=useState('');
   const [entered,setEntered]=useState(()=>!!localStorage.getItem('onboarded')&&!requested);
+  // App owns system theme changes only after the welcome screen closes.
+  useEffect(()=>{
+    if(entered)return;
+    const media=matchMedia('(prefers-color-scheme: light)');
+    const sync=()=>{
+      const stored=localStorage.getItem('theme');
+      if(stored!=='dark'&&stored!=='light')document.documentElement.dataset.theme=media.matches?'light':'dark';
+    };
+    media.addEventListener('change',sync);
+    sync();
+    return()=>media.removeEventListener('change',sync);
+  },[entered]);
   function clearDemoQuery(){
     const url=new URL(location.href);url.searchParams.delete('demo');history.replaceState(null,'',url);
   }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {galleryEmptyState,importStep,jobProgressMeta,jobTerminalOutcome} from '../src/workspace/core-flow.ts';
+import {galleryEmptyState,importStep,jobAutoDismiss,jobProgressMeta,jobTerminalOutcome} from '../src/workspace/core-flow.ts';
 
 test('importStep advances cleanly from source selection to submission',()=>{
   assert.equal(importStep({hasSelection:false,submitting:false}),1);
@@ -66,4 +66,12 @@ test('jobProgressMeta computes percent, retryability, and completion',()=>{
   const exportFailed=jobProgressMeta({kind:'export',status:'failed',processed:1,total:2,failed:1});
   assert.equal(exportFailed.canRetryImport,false);
   assert.equal(exportFailed.completedImport,false);
+});
+
+test('only clean finished jobs close their own panel',()=>{
+  const job={status:'completed',failed:0,results:[]};
+  assert.equal(jobAutoDismiss(job),true);assert.equal(jobAutoDismiss({...job,status:'cancelled'}),true);
+  assert.equal(jobAutoDismiss({...job,failed:1}),false);assert.equal(jobAutoDismiss({...job,preview_failed:1}),false);
+  assert.equal(jobAutoDismiss({...job,results:[{file_name:'a.jpg',url:'/a.jpg'}] as never}),false);
+  for(const status of ['running','queued','failed','interrupted'])assert.equal(jobAutoDismiss({...job,status}),false);
 });

@@ -13,7 +13,7 @@ APP_RULE = 'BrowserLibraryContext and browser runtime routing only'
 
 
 def digest(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    return hashlib.sha256(path.read_bytes().replace(b'\r\n', b'\n')).hexdigest()
 
 
 class SharedUIBaselineTests(unittest.TestCase):

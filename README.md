@@ -5,30 +5,31 @@
 **本地优先的 Windows 照片管理与创作软件——原片只读，支持智能整理、暗房编辑、水印工坊与备份恢复。**
 
 [![Checks](https://github.com/wonderhate/photo-management/actions/workflows/checks.yml/badge.svg)](https://github.com/wonderhate/photo-management/actions/workflows/checks.yml)
-[下载公开试用版 v2.7.4-trial.1](https://github.com/wonderhate/photo-management/releases/tag/v2.7.4-trial.1) · [正式网站](https://photomanagement.online/) · [文档索引](docs/README.md) · [版本记录](CHANGELOG.md)
+[下载 Windows 2.7.5](https://github.com/wonderhate/photo-management/releases/tag/v2.7.5) · [正式网站](https://photomanagement.online/) · [文档索引](docs/README.md) · [版本记录](CHANGELOG.md)
 
-> **公开试用版提示（未签名）**：当前最新公开试用版为 **[v2.7.4-trial.1（Pre-release）](https://github.com/wonderhate/photo-management/releases/tag/v2.7.4-trial.1)**（构建号 `a13ad51948688216`）。安装包尚未经过受信任的代码签名证书签名，首次运行可能触发 Windows SmartScreen 提示；下载后请务必核对下方 **SHA-256 校验值**（SHA-256 仅校验文件完整性，不等同于发布者签名）。
+> **公开试用版提示（未签名）**：当前推荐下载为 **[v2.7.5（Windows 维护版）](https://github.com/wonderhate/photo-management/releases/tag/v2.7.5)**，修复旧版覆盖安装后的桌面启动与 WebView2 首屏问题。安装包尚未经过受信任的代码签名证书签名，首次运行可能触发 Windows SmartScreen 提示；下载后请务必核对下方 **SHA-256 校验值**（SHA-256 仅校验文件完整性，不等同于发布者签名）。
 
 ---
 
-## 下载公开试用版（Windows）
+## 下载（Windows）
 
-当前版本 **2.7.4**，公开试用版标签为 `v2.7.4-trial.1`。
+当前版本 **2.7.5**，发布标签为 `v2.7.5`。
 
 | 文件 | 大小 | SHA-256 / 说明 |
 | --- | --- | --- |
-| [PhotoCollection-Setup-2.7.4-x64.exe](https://github.com/wonderhate/photo-management/releases/download/v2.7.4-trial.1/PhotoCollection-Setup-2.7.4-x64.exe) | `290,413,863` 字节（约 276.96 MB） | `3073963640c037dde9a3caf2507a3576ca1f64acf276f82481918fdc4c49c087`（Windows 10/11 x64 安装向导，未签名） |
-| [SHA256SUMS.txt](https://github.com/wonderhate/photo-management/releases/download/v2.7.4-trial.1/SHA256SUMS.txt) | `776` 字节 | 校验清单文件（含安装包与本地便携包哈希） |
+| [PhotoCollection-Setup-2.7.5-x64.exe](https://github.com/wonderhate/photo-management/releases/download/v2.7.5/PhotoCollection-Setup-2.7.5-x64.exe) | `290,490,367` 字节（约 277.03 MB） | `72348e9759b7fb7057db4bb9cfa2ac45c7d2876d945dc6a9aaf790bf934c4671`（Windows 10/11 x64 安装向导，未签名） |
+| [PhotoCollection-Windows-2.7.5-x64.zip](https://github.com/wonderhate/photo-management/releases/download/v2.7.5/PhotoCollection-Windows-2.7.5-x64.zip) | `333,532,933` 字节（约 318.08 MB） | `c92a118dced60d2bd8fbae537f8f074be08be5de548f19e9217c8a15a89fdeeb`（解压后运行 `PhotoCollection.exe`，保留 `_internal`） |
+| [SHA256SUMS.txt](https://github.com/wonderhate/photo-management/releases/download/v2.7.5/SHA256SUMS.txt) | `208` 字节 | 校验清单文件 |
 
-> **与正式版 2.7.4 的区别**：上表是 `v2.7.4-trial.1` 试用包的数值，已与 GitHub 发行资产逐项核对。它与正式版 [`v2.7.4`](https://github.com/wonderhate/photo-management/releases/tag/v2.7.4) 的安装包是两次不同构建，文件名相同但字节数与 SHA-256 不同（正式版为 `290,468,270` 字节、`829b2d7a0ad2d1446df4814f7f135ac3eb3f40af7ea33cf47713aa3775dd09f5`，以 `web/frontend/src/browser/windows-release.json` 和官网下载页为准）。请按下载来源核对，不要混用两套校验值。
+> **历史预发布包校验说明**：此前 VM 验收使用的 [`v2.7.4-trial.1`](https://github.com/wonderhate/photo-management/releases/tag/v2.7.4-trial.1) 试用包（`PhotoCollection-Setup-2.7.4-x64.exe`，`290,413,863` 字节，`3073963640c037dde9a3caf2507a3576ca1f64acf276f82481918fdc4c49c087`）与正式版 [`v2.7.4`](https://github.com/wonderhate/photo-management/releases/tag/v2.7.4)（`290,468,270` 字节，`829b2d7a0ad2d1446df4814f7f135ac3eb3f40af7ea33cf47713aa3775dd09f5`）为不同构建，请按下载来源核对，不要混用。
 
 PowerShell 校验示例：
 
 ```powershell
-Get-FileHash .\PhotoCollection-Setup-2.7.4-x64.exe -Algorithm SHA256
+Get-FileHash .\PhotoCollection-Setup-2.7.5-x64.exe -Algorithm SHA256
 ```
 
-历史正式/维护发布可在 [GitHub Releases](https://github.com/wonderhate/photo-management/releases) 查看（如 [v2.7.5](https://github.com/wonderhate/photo-management/releases/tag/v2.7.5)、[v2.7.4](https://github.com/wonderhate/photo-management/releases/tag/v2.7.4) 与地区离线地图包）。
+历史正式/维护发布可在 [GitHub Releases](https://github.com/wonderhate/photo-management/releases) 查看（如 [v2.7.4-trial.1](https://github.com/wonderhate/photo-management/releases/tag/v2.7.4-trial.1)、[v2.7.4](https://github.com/wonderhate/photo-management/releases/tag/v2.7.4) 与地区离线地图包）。
 
 ---
 
@@ -127,8 +128,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\start.ps1 -Install
 [GitHub Packages](https://github.com/users/wonderhate/packages/container/package/photo-management) 提供网页容器。镜像不包含本地智能模型依赖、Windows 原生选择器或私人数据；水彩凭证通过环境变量 `DASHSCOPE_API_KEY` 提供。
 
 ```powershell
-docker build -t photo-management:2.7.4 .
-docker run -d --name photo-management -p 127.0.0.1:8000:8000 --mount type=volume,source=photo-management-data,target=/data --mount "type=bind,source=D:\Photos,target=/photos,readonly" photo-management:2.7.4
+docker build -t photo-management:2.7.5 .
+docker run -d --name photo-management -p 127.0.0.1:8000:8000 --mount type=volume,source=photo-management-data,target=/data --mount "type=bind,source=D:\Photos,target=/photos,readonly" photo-management:2.7.5
 ```
 
 将示例原片目录换成自己的目录；网页导入路径填写容器中的 `/photos`。原片只读挂载，数据卷与原片分离，不要公开服务端口。
@@ -152,7 +153,7 @@ Windows 2.7.3 的历史公开试用验收见 [交付验证](docs/windows-2.7.3-v
 .\build-windows.ps1 -SkipDependencies
 .\build-installer.ps1
 .venv/Scripts/python.exe desktop/verify_package.py
-.venv/Scripts/python.exe desktop/verify_installer.py releases/PhotoCollection-Setup-2.7.4-x64.exe
+.venv/Scripts/python.exe desktop/verify_installer.py releases/PhotoCollection-Setup-2.7.5-x64.exe
 ```
 
 安装验证会拒绝覆盖已有的注册安装副本。签名证书配置和全新 Windows runner 的真实跨版本安装验收见 [Windows 签名与安装验收](docs/windows-release-signing.md)。分发包不得包含个人库配置、数据库、原片、模型权重或密钥。

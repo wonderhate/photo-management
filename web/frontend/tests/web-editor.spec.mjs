@@ -589,7 +589,7 @@ test('multi-file import counts first, keeps local copies and reports duplicates 
   await expect(dialog).toContainText('已选择 5 张照片');await page.screenshot({path:info.outputPath('multi-file-import.png')});
   await page.evaluate(()=>{window.__holdImports=true;window.__importQueue=[];const send=Worker.prototype.postMessage;Worker.prototype.postMessage=function(...args){if(window.__holdImports&&args[0]?.action==='metadata')window.__importQueue.push(()=>send.apply(this,args));else send.apply(this,args);};});
   await dialog.getByRole('button',{name:'开始导入'}).click();await page.waitForFunction(()=>window.__importQueue.length===1);
-  const job=(await call(page,'/jobs'))[0];expect(job).toMatchObject({total:5,processed:0,phase:'processing'});await expect(page.locator('.job-summary b')).toHaveText('0 / 5');
+  const job=(await call(page,'/jobs'))[0];expect(job).toMatchObject({total:5,processed:0,phase:'processing'});await expect(page.locator('.job-summary b')).toHaveText(/0 \/ 5$/);
   await page.evaluate(()=>window.__importQueue.shift()());await page.waitForFunction(()=>window.__importQueue.length===1);
   expect(await call(page,'/jobs/'+job.id)).toMatchObject({total:5,processed:1});
   await page.evaluate(()=>{window.__holdImports=false;window.__importQueue.shift()();});
@@ -611,7 +611,7 @@ test('directory import counts only supported photos before processing and cancel
 });
 
 test('darkroom unifies tools and legacy routes; signature tiles render their fonts before selection',async({page},info)=>{
-  const photos=await setup(page);await page.goto('/#/tools');await expect(page.locator('.studio-tool')).toHaveCount(5);await page.getByRole('button',{name:/光影暗房/}).click();await expect(page).toHaveURL(/#\/tools\/darkroom$/);
+  const photos=await setup(page);await page.goto('/#/tools');await expect(page.locator('.studio-tool')).toHaveCount(5);await page.locator('.studio-tool').filter({hasText:'光影暗房'}).click();await expect(page).toHaveURL(/#\/tools\/darkroom$/);
   for(const route of ['darkroom','analyze','raw','edit']){await page.goto('/#/tools/'+route+'?photo='+photos[0].id);await expect(page.getByRole('heading',{name:'光影暗房',exact:true})).toBeVisible();await expect(page.locator('.image-analysis')).toBeVisible();await expect(page.getByRole('button',{name:'打开参考图'})).toBeVisible();await expect(page.getByRole('slider',{name:'曝光 EV',exact:true})).toBeVisible();}
   await page.goto('/#/watermark/workshop?photo='+photos[0].id);await expect(page.locator('.browser-signature')).toHaveCount(7);
   const fonts=await page.locator('.browser-signature').evaluateAll(async spans=>Promise.all(spans.map(async span=>{const family=getComputedStyle(span).fontFamily;const loaded=await document.fonts.load('32px '+family,span.textContent);return {family,loaded:loaded.length};})));

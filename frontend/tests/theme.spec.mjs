@@ -34,6 +34,25 @@ async function renderedCardContrast(card){
   })));
 }
 
+test('welcome follows system theme until the user picks a theme in the workspace',async({page})=>{
+  const root=page.locator('html');
+  await page.emulateMedia({colorScheme:'dark'});
+  await page.goto('/');
+  await expect(page.locator('.desktop-start-card')).toBeVisible();
+  await expect(root).toHaveAttribute('data-theme','dark');
+  await page.emulateMedia({colorScheme:'light'});
+  await expect(root).toHaveAttribute('data-theme','light');
+  await page.locator('.desktop-start-choices button').last().click();
+  await page.locator('.topbar-actions button[aria-label="切换主题"]').click();
+  await expect(root).toHaveAttribute('data-theme','dark');
+  await page.emulateMedia({colorScheme:'dark'});
+  await page.emulateMedia({colorScheme:'light'});
+  await expect(root).toHaveAttribute('data-theme','dark');
+  await page.reload();
+  await expect(page.locator('.app-shell .topbar')).toBeVisible();
+  await expect(root).toHaveAttribute('data-theme','dark');
+});
+
 // Render the production UI with synthetic API data; never connect to a photo library.
 for(const theme of ['light','dark'])for(const width of [1440,390]){
   test(`${theme} cards and controls at ${width}px`,async({page},testInfo)=>{
@@ -141,7 +160,7 @@ test('confirmed person can create and open a named album',async({page})=>{
   page.once('dialog',dialog=>dialog.accept(' 家人影集 '));
   await create.click();await expect(page).toHaveURL(/page=photos/);
   expect(submitted).toEqual([{name:'家人影集',person_id:'test-person'},{name:'家人影集',person_id:'test-person'}]);
-  await expect(page.getByRole('status')).toContainText('家人影集');
+  await expect(page.locator('.toast')).toContainText('家人影集');
   await navigateWorkspace(page,'影集');
   await expect(page.locator('.album-card h3')).toHaveText('家人影集');
   await expect(page.locator('.album-card p')).toContainText('81 次拍摄');
