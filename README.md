@@ -20,6 +20,8 @@
 | [PhotoCollection-Setup-2.7.4-x64.exe](https://github.com/wonderhate/photo-management/releases/download/v2.7.4-trial.1/PhotoCollection-Setup-2.7.4-x64.exe) | `290,413,863` 字节（约 276.96 MB） | `3073963640c037dde9a3caf2507a3576ca1f64acf276f82481918fdc4c49c087`（Windows 10/11 x64 安装向导，未签名） |
 | [SHA256SUMS.txt](https://github.com/wonderhate/photo-management/releases/download/v2.7.4-trial.1/SHA256SUMS.txt) | `776` 字节 | 校验清单文件（含安装包与本地便携包哈希） |
 
+> **与正式版 2.7.4 的区别**：上表是 `v2.7.4-trial.1` 试用包的数值，已与 GitHub 发行资产逐项核对。它与正式版 [`v2.7.4`](https://github.com/wonderhate/photo-management/releases/tag/v2.7.4) 的安装包是两次不同构建，文件名相同但字节数与 SHA-256 不同（正式版为 `290,468,270` 字节、`829b2d7a0ad2d1446df4814f7f135ac3eb3f40af7ea33cf47713aa3775dd09f5`，以 `web/frontend/src/browser/windows-release.json` 和官网下载页为准）。请按下载来源核对，不要混用两套校验值。
+
 PowerShell 校验示例：
 
 ```powershell
