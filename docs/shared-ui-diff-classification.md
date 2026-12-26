@@ -37,7 +37,7 @@
 | `api.ts` | `31c5868aee6a1588074da85176f0ef1c23732b112f5d98751b94ccb13057ee7d` | `a7b50597610e223f187e9fd1958ab3446c0456c112f9c1c2d13a136b78aa7285` | 适配 | 共享接口和交互契约，运行时差异通过 adapter 保持 |
 | `archive.css` | `600e41a23a47c7f219a6b576d470811d696483ddbe30bd49b5cd3dd115f2614a` | `5a408d48106b04efdf3fef76700e6b3871caca6bc9ccc32b3a8294bd816cb5a3` | 收敛 | 界面结构、文案或纯领域契约适合分批收敛 |
 | `browser/DemoExperience.tsx` | `6dd2bdb1d95c287c254724a847eba2ef92982f566a4c42608e4db006fe5a2b04` | `9779685be47e250ebbf3811194978c6b297c904f29c241abfd50d3d10b8a4cb8` | 适配 | 共享接口和交互契约，运行时差异通过 adapter 保持 |
-| `browser/PublicSite.tsx` | `523d5e466c8071e30d27ea6c3903d499e757106e9e8cdd4ee78e30e8741d204b` | `72a3e5b6c6282667cae126c431b3a72fc20fc376b347e4bdcb04b29c6332a75e` | 适配 | 共享接口和交互契约，运行时差异通过 adapter 保持 |
+| `browser/PublicSite.tsx` | `523d5e466c8071e30d27ea6c3903d499e757106e9e8cdd4ee78e30e8741d204b` | `99d8edc45d41d13e801594005d6b5bedfcea24edea4a452027bdc0ce014befe1` | 适配 | 共享接口和交互契约，运行时差异通过 adapter 保持 |
 | `browser/Showcase.tsx` | `a42d5ae63b5100b67f69e5218696e541f36d69d3bd9718792f56ed9709e97ca5` | `1d58b3729412c83ef35dfc02bccdb92e0a049c4d70dc5b137c36fd1740bf1208` | 适配 | 共享接口和交互契约，运行时差异通过 adapter 保持 |
 | `browser/Start.tsx` | `c1fb0631502828a2f008296cf3a4cae7f641a39b7dc4b96599d31a1457f720eb` | `7800bd9fc2b3564f27d7ee5b161cae7f84f5e55463c48b470e23ec2db3bedc67` | 适配 | 共享接口和交互契约，运行时差异通过 adapter 保持 |
 | `browser/ToolsPage.tsx` | `2674326edccc101ea5950d4b1758f807a6449cd8859e49b49e29d332a159119e` | `155074f3b359a5927f42d04ab5876bdccf8232a79917124f75c51b13d1dd3835` | 适配 | 共享接口和交互契约，运行时差异通过 adapter 保持 |
@@ -47,7 +47,7 @@
 | `browser/demo-experience.css` | `68ad206f065522633f693155a0c77f56912c5bbbf46feabc9f9fce741c1b0582` | `c55c4fbbbfd05cf9df9d317fd07a60d7989332f3e941359bf7a2c6e2a3736b79` | 独占 | 浏览器、桌面、文件系统、worker 或网络能力不同，保留边界 |
 | `browser/edit-storage.ts` | `2d5315468ea23d433479f6a2da32cef9e112989ff29c4346bddf97fb4e582dfc` | `7b96453fff422faca062ea6116f1cf2745cc53e4720080898b45d0bbc2819140` | 独占 | 浏览器、桌面、文件系统、worker 或网络能力不同，保留边界 |
 | `browser/lut-folders.ts` | `d247aea735cbebd172575439a4bb34b2e5771535c8d32bf2d183e414011e1bc6` | `906ad353a02c988e0acec6adca23431eb739ea8269f452d63db318fbb056e689` | 独占 | 浏览器、桌面、文件系统、worker 或网络能力不同，保留边界 |
-| `browser/portfolio.ts` | `910c4a6f36b47a8ffa91286b42d440967248ace5bfd72697753202f6320a8b8c` | `6f4cba9bdc60bab6ef44056ad9d0594efc1046f95a12030be587ac20ab5074e5` | 独占 | 浏览器、桌面、文件系统、worker 或网络能力不同，保留边界 |
+| `browser/portfolio.ts` | `910c4a6f36b47a8ffa91286b42d440967248ace5bfd72697753202f6320a8b8c` | `61b34cd61474ee842eeb0af4156b3a7c1141ef7d9be45e26ec3daf182647ac5d` | 独占 | 浏览器、桌面、文件系统、worker 或网络能力不同，保留边界 |
 | `browser/public-site.css` | `7d8fca66b69802012f6cda24d49420b5a818be079db315684ad270c71fc3e512` | `a7575593a0ef8bd909ff01fe28dfeaaea21e70b5eec8c109e8c3053e8b227848` | 独占 | 浏览器、桌面、文件系统、worker 或网络能力不同，保留边界 |
 | `browser/storage.ts` | `3f01dbafc12daafb7b97342a6239757ebeb45d20f04cf02a32415022e4bedc69` | `5b7258270be6b59f681bf7811b5480dcf62c2e73a27d35e4d94a6ec8b329463e` | 独占 | 浏览器、桌面、文件系统、worker 或网络能力不同，保留边界 |
 | `browser/vision-models.ts` | `e904abfe57e787d9380bdee0746d83f4ae9f1a9ccb84b391f7307204e01ae7e2` | `e25b03627e2d8c5f6e7d9c34e44a1961f1b9645ddd3f7ce69db28ed06da6da85` | 独占 | 浏览器、桌面、文件系统、worker 或网络能力不同，保留边界 |

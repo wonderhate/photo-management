@@ -1,7 +1,7 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {Aperture,ArrowLeft,ArrowRight,ArrowUpRight,Check,Copy,Download,Github,Info,Moon,Pause,Play,Search,Sun,X,ZoomIn,ZoomOut} from 'lucide-react';
 import {getLang,setStoredLang,type Lang} from '../i18n';
-import {loadPortfolio,type Portfolio,type PublicPhoto} from './portfolio';
+import {loadPortfolio,type Portfolio,type PortfolioSections,type PublicPhoto,type SectionKey} from './portfolio';
 import {publicProfile} from './public-profile';
 import release from './windows-release.json';
 import './public-site.css';
@@ -102,10 +102,14 @@ export default function PublicSite(){
   useEffect(()=>{const media=matchMedia('(prefers-reduced-motion: reduce)'),change=()=>{setReduced(media.matches);if(media.matches)setPlaying(false);};media.addEventListener('change',change);return()=>media.removeEventListener('change',change);},[]);
   useEffect(()=>{if(previousPath.current!==route.path){previousPath.current=route.path;setSearch('');setRatioFilter('all');openedHere.current=false;window.scrollTo({top:0,behavior:'instant'});main.current?.focus({preventScroll:true});}},[route.path]);
 
+  const sec:PortfolioSections|undefined=portfolio?.sections;
+  const copy=(key:SectionKey,zh:string,en:string)=>lang==='en'?en:(sec?.[key]?.trim()||zh);
+  const heroCustomTitle=lang==='en'?'':sec?.heroTitle?.trim()||'';
+  const heroIntroText=lang==='en'?profile.bio:(sec?.heroBio?.trim()||(portfolio?.intro?.trim()&&portfolio.intro.trim()!=='追光，也收藏时光。'?portfolio.intro.trim():profile.bio));
   const photos=portfolio?.photos||[];
   const byId=useMemo(()=>new Map(photos.map(p=>[p.id,p])),[portfolio]);
   const featured=useMemo(()=>{const selected=(portfolio?.featuredIds||[]).flatMap(id=>byId.get(id)?[byId.get(id)!]:[]);return selected.length||portfolio?.coverIds!==undefined?selected:photos.slice(0,12);},[portfolio,byId]);
-  const reelPhotos=useMemo(()=>featured.length?featured.slice(0,12):photos.slice(0,12),[featured,photos]);
+  const reelPhotos=useMemo(()=>featured.slice(0,12),[featured]);
   const allOrdered=useMemo(()=>{
     const seen=new Set<string>(),out:PublicPhoto[]=[];
     for(const id of [...(portfolio?.featuredIds||[]),...photos.map(p=>p.id)]){
@@ -114,13 +118,19 @@ export default function PublicSite(){
     return out;
   },[portfolio,photos,byId]);
   const bentoOrder=useMemo(()=>{
+    const explicit=(portfolio?.galleryIds||[]).flatMap(id=>byId.get(id)?[byId.get(id)!]:[]);
+    if(explicit.length)return explicit.slice(0,10);
     if(allOrdered.length<=3)return allOrdered;
     const land=allOrdered.filter(p=>p.width>=p.height),port=allOrdered.filter(p=>p.height>p.width);
     const chosen=[land[0],port[0],land[1],land[2],land[3],land[4],land[5],port[1],land[6],port[2]].filter((p):p is PublicPhoto=>!!p);
     const used=new Set(chosen.map(p=>p.id));
     for(const p of allOrdered){if(chosen.length>=10)break;if(!used.has(p.id)){chosen.push(p);used.add(p.id);}}
     return chosen.slice(0,10);
-  },[allOrdered]);
+  },[portfolio,allOrdered,byId]);
+  const marqueePhotos=useMemo(()=>{
+    const explicit=(portfolio?.marqueeIds||[]).flatMap(id=>byId.get(id)?[byId.get(id)!]:[]);
+    return explicit.length?explicit:photos;
+  },[portfolio,photos,byId]);
   const covers=portfolio?.coverIds?.flatMap(id=>byId.get(id)?[byId.get(id)!]:[])??featured.slice(0,6);
   const hero=covers[active%Math.max(covers.length,1)];
 
@@ -219,8 +229,8 @@ export default function PublicSite(){
     return albums.length?<div className="public-collections">{albums.map((a,i)=>{const cover=a.photoIds.map(id=>byId.get(id)).find(Boolean);return <a className="public-collection" key={a.id} href={pageHref('/albums/'+encodeURIComponent(a.id))}>{cover?<Picture photo={cover} t={t}/>:<div className="public-collection-placeholder"><Aperture size={64}/></div>}<span className="public-collection-index num">{pad(i+1)}</span><div className="public-collection-copy"><h3>{a.title||t('未命名影集','Untitled collection')}</h3>{a.description&&<p>{a.description}</p>}<small className="num">{a.photoIds.filter(id=>byId.has(id)).length} {t('张照片','photographs')}</small></div><ArrowUpRight className="public-collection-arrow"/></a>;})}</div>:<div className="public-empty"><p>{t('影集正在酝酿中，先去看看作品吧。','Collections are on their way. Explore the photographs meanwhile.')}</p><a href={pageHref('/photos')}>{t('浏览作品','Explore photographs')} <ArrowUpRight size={16}/></a></div>;
   }
 
-  const mqHalf=Math.max(1,Math.ceil(photos.length/2));
-  const mqTop=photos.slice(0,mqHalf),mqBottom=photos.slice(mqHalf).length?photos.slice(mqHalf):photos;
+  const mqHalf=Math.max(1,Math.ceil(marqueePhotos.length/2));
+  const mqTop=marqueePhotos.slice(0,mqHalf),mqBottom=marqueePhotos.slice(mqHalf).length?marqueePhotos.slice(mqHalf):marqueePhotos;
   const ratioButtons=([
     ['all',t(`全部 ${ratioCounts.all}`,`All ${ratioCounts.all}`)],
     ['land',t(`横幅 ${ratioCounts.land}`,`Landscape ${ratioCounts.land}`)],
@@ -255,8 +265,8 @@ export default function PublicSite(){
             <div className="hero-grain" aria-hidden="true"/>
             <div className="hero-in">
               <p className="hero-eyebrow">{t('WONDER · 摄影与光影集','WONDER · PHOTOGRAPHY & LUMINA')}{covers.length>0&&<span className="num"> · {pad(active%covers.length+1)} / {pad(covers.length)}</span>}</p>
-              <h1 id="hero-title">{t('追光，也收藏','Chasing light, ')}<em>{t('时光','keeping time')}</em>{t('。','.')}</h1>
-              <p className="lede">{profile.bio}</p>
+              <h1 id="hero-title">{heroCustomTitle?heroCustomTitle:<>{t('追光，也收藏','Chasing light, ')}<em>{t('时光','keeping time')}</em>{t('。','.')}</>}</h1>
+              <p className="lede">{heroIntroText}</p>
               <div className="cta-row">
                 <a className="btn btn-primary btn-shine" href={pageHref('/gallery')}>{t('进入精选画廊','Explore gallery')}<ArrowRight size={16}/></a>
                 <a className="btn btn-beam" href={pageHref('/photos')}><span className="btn-beam-in">{t(`浏览全部作品 (${photos.length})`,`All ${photos.length} photographs`)}<ArrowRight size={15}/></span></a>
@@ -283,8 +293,8 @@ export default function PublicSite(){
             <div className="wrap filmstrip-head">
               <div className="sec-head rv" style={{marginBottom:0}}>
                 <p className="eyebrow">01 / {t('精选胶片带','SELECTED REEL')}</p>
-                <h2 className="sec-h2" id="works-title">{t('精选摄影作品','Selected photographs')}</h2>
-                <p className="sec-sub">{t('金色玻璃、砖石立面、晚霞中的船，与水边的人影和灯火。点开任意画幅查看大图。','Golden glass, stone façades, a boat against the evening sky, and people and lights beside the water. Open any frame to take a closer look.')}</p>
+                <h2 className="sec-h2" id="works-title">{copy('worksTitle','精选摄影作品','Selected photographs')}</h2>
+                <p className="sec-sub">{copy('worksSubtitle','金色玻璃、砖石立面、晚霞中的船，与水边的人影和灯火。点开任意画幅查看大图。','Golden glass, stone façades, a boat against the evening sky, and people and lights beside the water. Open any frame to take a closer look.')}</p>
               </div>
               <span className="stat-line num">{t(`${reelPhotos.length} 张精选 · ${photos.length} 张馆藏`,`${reelPhotos.length} curated · ${photos.length} total`)}</span>
             </div>
@@ -314,14 +324,14 @@ export default function PublicSite(){
             <div className="wrap">
               <div className="sec-head rv" style={{marginInline:'auto',textAlign:'center'}}>
                 <p className="eyebrow" style={{justifyContent:'center'}}>02 / {t('个人项目','PERSONAL PROJECT')}</p>
-                <h2 className="sec-h2" id="lumina-title">{t('从一组照片，到一张可以分享的作品。','From a folder of photos to an image ready to share.')}</h2>
-                <p className="sec-sub">{t('光影集 / Lumina 是管理自己照片的本地工具。整理影集、调整画面、添加署名，再导出新文件；原片留在原处。','Lumina is a local tool for your own photographs. Organize albums, adjust an image, add a signature and export a new file, keeping the original in place.')}</p>
+                <h2 className="sec-h2" id="lumina-title">{copy('luminaTitle','从一组照片，到一张可以分享的作品。','From a folder of photos to an image ready to share.')}</h2>
+                <p className="sec-sub">{copy('luminaSubtitle','光影集 / Lumina 是管理自己照片的本地工具。整理影集、调整画面、添加署名，再导出新文件；原片留在原处。','Lumina is a local tool for your own photographs. Organize albums, adjust an image, add a signature and export a new file, keeping the original in place.')}</p>
               </div>
               <div className="stack-wrap">
                 {[
-                  ['LIBRARY',t('整理自己的照片','Organize your photographs'),t('导入照片，整理影集，按拍摄信息浏览和筛选。图库记录与作品保存在你授权的本地数据目录。','Import photographs, organize collections and browse or filter by shooting details. Records and creations live in the local folder you authorize.')],
-                  ['DARKROOM',t('在光影暗房里继续创作','Keep creating in the darkroom'),t('查看照片分析，调整画面，尝试参考图仿色或受支持的 RAW 文件。兼容性受格式、设备和浏览器资源影响。','Analyze a photograph, adjust it, try color matching or work with supported RAW files. Compatibility depends on format, device and browser resources.')],
-                  ['WATERMARK',t('为作品制作参数水印','Camera-settings watermarks'),t('选图、调整版式和署名，再导出一份新文件。拍摄参数取自照片可用的 EXIF，缺失的字段不会凭空补齐。','Pick a photograph, adjust the layout and signature, then export a new file. Shooting settings come from available EXIF; missing fields are not invented.')],
+                  ['LIBRARY',copy('luminaCard1Title','整理自己的照片','Organize your photographs'),copy('luminaCard1Body','导入照片，整理影集，按拍摄信息浏览和筛选。图库记录与作品保存在你授权的本地数据目录。','Import photographs, organize collections and browse or filter by shooting details. Records and creations live in the local folder you authorize.')],
+                  ['DARKROOM',copy('luminaCard2Title','在光影暗房里继续创作','Keep creating in the darkroom'),copy('luminaCard2Body','查看照片分析，调整画面，尝试参考图仿色或受支持的 RAW 文件。兼容性受格式、设备和浏览器资源影响。','Analyze a photograph, adjust it, try color matching or work with supported RAW files. Compatibility depends on format, device and browser resources.')],
+                  ['WATERMARK',copy('luminaCard3Title','为作品制作参数水印','Camera-settings watermarks'),copy('luminaCard3Body','选图、调整版式和署名，再导出一份新文件。拍摄参数取自照片可用的 EXIF，缺失的字段不会凭空补齐。','Pick a photograph, adjust the layout and signature, then export a new file. Shooting settings come from available EXIF; missing fields are not invented.')],
                 ].map(([no,title,body],index)=><article className="stack-card" key={no} style={{'--si':index} as React.CSSProperties}>
                   <div className="stack-no num">{pad(index+1)}</div>
                   <div><span className="stack-k">{no}</span><h3>{title}</h3><p>{body}</p></div>
@@ -341,8 +351,8 @@ export default function PublicSite(){
             <div className="wrap">
               <div className="sec-head rv" style={{maxWidth:880}}>
                 <p className="eyebrow">03 / {t('桌面端下载','DESKTOP DOWNLOAD')}</p>
-                <h2 className="sec-h2" id="home-download-title">{t(`下载光影集 Windows ${version}`,`Download Lumina for Windows ${version}`)}</h2>
-                <p className="sec-sub">{t('官网直接下载与 GitHub 开源发行分为两条清晰通道，按你的网络习惯任选其一；两个途径提供的是同一套已核对版本。','Choose either the official website download center or GitHub Releases — both deliver the exact same verified version.')}</p>
+                <h2 className="sec-h2" id="home-download-title">{copy('downloadTitle',`下载光影集 Windows ${version}`,`Download Lumina for Windows ${version}`)}</h2>
+                <p className="sec-sub">{copy('downloadSubtitle','官网直接下载与 GitHub 开源发行分为两条清晰通道，按你的网络习惯任选其一；两个途径提供的是同一套已核对版本。','Choose either the official website download center or GitHub Releases — both deliver the exact same verified version.')}</p>
               </div>
               <div className="dl-grid">
                 <article className="dl-card dl-direct rv">
@@ -350,8 +360,8 @@ export default function PublicSite(){
                     <span className="dl-kicker"><Download size={15}/>{t('OFFICIAL WEBSITE · 官网直接下载','OFFICIAL WEBSITE · DIRECT')}</span>
                     <span className="dl-badge num">v{version}</span>
                   </div>
-                  <h3>{t('官网下载页与直连安装包','Official site & direct packages')}</h3>
-                  <p className="dl-desc">{t('前往完整下载页查看安装向导、SHA-256 校验值、浏览器版与桌面版功能对比以及历史 Linux 2.6.1 预览包；也可直接下载安装版或 ZIP 便携包。','Visit the full download page for setup guides, SHA-256 checksums, edition comparison and the historical Linux 2.6.1 preview — or grab the installer / ZIP directly.')}</p>
+                  <h3>{copy('downloadDirectTitle','官网下载页与直连安装包','Official site & direct packages')}</h3>
+                  <p className="dl-desc">{copy('downloadDirectDesc','前往完整下载页查看安装向导、SHA-256 校验值、浏览器版与桌面版功能对比以及历史 Linux 2.6.1 预览包；也可直接下载安装版或 ZIP 便携包。','Visit the full download page for setup guides, SHA-256 checksums, edition comparison and the historical Linux 2.6.1 preview — or grab the installer / ZIP directly.')}</p>
                   <ul className="dl-specs num">
                     <li>Windows 10 / 11 · x64</li>
                     <li>{t(`安装版 ${(installer.bytes/1024/1024).toFixed(1)} MiB`,`Installer ${(installer.bytes/1024/1024).toFixed(1)} MiB`)}</li>
@@ -370,8 +380,8 @@ export default function PublicSite(){
                     <span className="dl-kicker"><Github size={15}/>{t('GITHUB · 开源发行页','GITHUB · RELEASES')}</span>
                     <span className="dl-badge num">Tag v{version}</span>
                   </div>
-                  <h3>{t('GitHub Releases 与源码仓库','GitHub Releases & repository')}</h3>
-                  <p className="dl-desc">{t(`在 GitHub 查看 v${version} 完整更新日志、下载安装包与 SHA256SUMS.txt 校验表、查阅历史发行版本，或通过 Issues 反馈建议与问题。`,`Read the v${version} changelog on GitHub, download packages and SHA256SUMS.txt, browse previous releases, or report issues.`)}</p>
+                  <h3>{copy('downloadGithubTitle','GitHub Releases 与源码仓库','GitHub Releases & repository')}</h3>
+                  <p className="dl-desc">{copy('downloadGithubDesc',`在 GitHub 查看 v${version} 完整更新日志、下载安装包与 SHA256SUMS.txt 校验表、查阅历史发行版本，或通过 Issues 反馈建议与问题。`,`Read the v${version} changelog on GitHub, download packages and SHA256SUMS.txt, browse previous releases, or report issues.`)}</p>
                   <ul className="dl-specs num">
                     <li>wonderhate/photo-management</li>
                     <li>SHA256SUMS.txt</li>
@@ -391,13 +401,13 @@ export default function PublicSite(){
               <div className="about-card rv">
                 <div>
                   <p className="eyebrow">04 / {t('关于','ABOUT')}</p>
-                  <h2 className="sec-h2" id="about-title">{t('先用作品认识我，也可以从一款小工具开始交流。','Meet me through the photographs, or start with a small tool.')}</h2>
-                  <p className="about-copy">{t('这个网站是我的个人空间：分享喜欢的画面，也记录把想法做成实际项目的过程。开发过程中结合 AI 辅助完成实现，重点记录需求判断、功能整合、测试与上线维护的实际过程。','This is a personal space: photographs I like, and the process of turning ideas into working projects. AI assistance is used during implementation, while decisions, integration, testing and maintenance are documented here.')}</p>
-                  <p className="quote">{t('一个清楚的反馈，往往比一个很大的数字更有用。','A clear piece of feedback is often more useful than a large number.')}</p>
+                  <h2 className="sec-h2" id="about-title">{copy('aboutTitle','先用作品认识我，也可以从一款小工具开始交流。','Meet me through the photographs, or start with a small tool.')}</h2>
+                  <p className="about-copy">{copy('aboutCopy','这个网站是我的个人空间：分享喜欢的画面，也记录把想法做成实际项目的过程。开发过程中结合 AI 辅助完成实现，重点记录需求判断、功能整合、测试与上线维护的实际过程。','This is a personal space: photographs I like, and the process of turning ideas into working projects. AI assistance is used during implementation, while decisions, integration, testing and maintenance are documented here.')}</p>
+                  <p className="quote">{copy('aboutQuote','一个清楚的反馈，往往比一个很大的数字更有用。','A clear piece of feedback is often more useful than a large number.')}</p>
                 </div>
                 <div className="contact">
-                  <h3>{t('认识一下，从一句你好开始。','Say hello.')}</h3>
-                  <p>{t('摄影、工具体验、个人项目，或一个具体的改进建议，都欢迎聊聊。添加时可以备注「来自光影集」。','Photographs, tool feedback, personal projects or a concrete improvement idea — all welcome. Mention Lumina when you add me.')}</p>
+                  <h3>{copy('contactTitle','认识一下，从一句你好开始。','Say hello.')}</h3>
+                  <p>{copy('contactCopy','摄影、工具体验、个人项目，或一个具体的改进建议，都欢迎聊聊。添加时可以备注「来自光影集」。','Photographs, tool feedback, personal projects or a concrete improvement idea — all welcome. Mention Lumina when you add me.')}</p>
                   <div className="qq">
                     <div><span>{t('QQ','QQ')}</span><br/><b className="num">{creator.qq}</b></div>
                     <button className="copy" type="button" onClick={()=>void copyQQ()} data-done={copied||undefined}>{copied?<Check size={14}/>:<Copy size={14}/>}<span>{copied?t('已复制','Copied'):t('复制号码','Copy number')}</span></button>
@@ -417,8 +427,8 @@ export default function PublicSite(){
                   <a className="btn btn-ghost" href={pageHref('/')}><ArrowLeft size={15}/>{t('返回首页','Back to home')}</a>
                   <span className="eyebrow">02 / {t('精选画廊与系列','GALLERY & SERIES')}</span>
                 </div>
-                <h1 className="page-h1">{t('精选画廊与主题系列','Curated gallery & series')}</h1>
-                <p className="page-lead">{t('十格横竖混排 3D 轻倾斜画廊，与两段主题影集直接呈现；点击任意作品打开灯箱大图。','Curated frames arranged with subtle 3D tilt, followed by themed photo series. Click any image to open the lightbox.')}</p>
+                <h1 className="page-h1">{copy('galleryTitle','精选画廊与主题系列','Curated gallery & series')}</h1>
+                <p className="page-lead">{copy('gallerySubtitle','十格横竖混排 3D 轻倾斜画廊，与两段主题影集直接呈现；点击任意作品打开灯箱大图。','Curated frames arranged with subtle 3D tilt, followed by themed photo series. Click any image to open the lightbox.')}</p>
               </div>
               <div className="page-bar-right">
                 <a className="btn btn-shine" href={pageHref('/photos')}>{t(`全部作品 (${photos.length})`,`All photos (${photos.length})`)}<ArrowRight size={15}/></a>
@@ -437,7 +447,7 @@ export default function PublicSite(){
             </div>
           </section>
 
-          {photos.length>=2&&<section className="marquees" aria-label={t('作品流动带','Scrolling gallery strip')}>
+          {marqueePhotos.length>=2&&<section className="marquees" aria-label={t('作品流动带','Scrolling gallery strip')}>
             <div className="mq-row"><div className="mq-track">{[...mqTop,...mqTop].map((p,i)=><button key={`t-${p.id}-${i}`} type="button" className="mq-card" onClick={()=>openPhoto(p.id)} aria-label={`${t('查看作品','View photograph')}: ${photoTitle(p,t)}`}><img src={p.thumbnail||p.src} alt={photoTitle(p,t)} loading="lazy" decoding="async"/></button>)}</div></div>
             <div className="mq-row is-rev"><div className="mq-track">{[...mqBottom,...mqBottom].map((p,i)=><button key={`b-${p.id}-${i}`} type="button" className="mq-card" onClick={()=>openPhoto(p.id)} aria-label={`${t('查看作品','View photograph')}: ${photoTitle(p,t)}`}><img src={p.thumbnail||p.src} alt={photoTitle(p,t)} loading="lazy" decoding="async"/></button>)}</div></div>
           </section>}
@@ -446,8 +456,8 @@ export default function PublicSite(){
             <div className="wrap public-albums">
               <div className="sec-head rv">
                 <p className="eyebrow">{t('主题影集','PHOTO SERIES')}</p>
-                <h2 className="sec-h2" id="albums-title">{t('影集','Collections')}</h2>
-                <p className="sec-sub">{t('沿着一个主题，把散落的光影连成安静的影集。','Focused chapters grouping light, water, architecture and evening streets.')}</p>
+                <h2 className="sec-h2" id="albums-title">{copy('albumsTitle','影集','Collections')}</h2>
+                <p className="sec-sub">{copy('albumsSubtitle','沿着一个主题，把散落的光影连成安静的影集。','Focused chapters grouping light, water, architecture and evening streets.')}</p>
               </div>
               {collections()}
             </div>
@@ -471,8 +481,8 @@ export default function PublicSite(){
                   {album&&<a className="btn btn-ghost" href={pageHref('/gallery')}><ArrowLeft size={15}/>{t('精选画廊与系列','Gallery & Series')}</a>}
                   <span className="eyebrow num">{album?t('影集 / 作品','SERIES / PHOTOS'):(ratioFilter==='all'&&!query?t(`03 / ${source.length} 张馆藏`,`03 / ${source.length} photographs`):t(`03 / 显示 ${visible.length} / ${source.length} 张`,`03 / ${visible.length} of ${source.length} photos`))}</span>
                 </div>
-                <h1 className="page-h1">{album?album.title:t('全部作品','All photographs')}</h1>
-                <p className="page-lead">{album?.description||t('按原始画幅比例铺展全部作品，支持搜索、按画幅方向筛选与灯箱大图浏览。','Every published frame shown at its natural aspect ratio. Search, filter by orientation, or click any photo to enlarge.')}</p>
+                <h1 className="page-h1">{album?album.title:copy('photosTitle','全部作品','All photographs')}</h1>
+                <p className="page-lead">{album?.description||copy('photosSubtitle','按原始画幅比例铺展全部作品，支持搜索、按画幅方向筛选与灯箱大图浏览。','Every published frame shown at its natural aspect ratio. Search, filter by orientation, or click any photo to enlarge.')}</p>
               </div>
               <div className="page-bar-right">
                 {ratioButtons.length>1&&<div className="filter-group" role="group" aria-label={t('按画幅筛选','Filter by orientation')}>

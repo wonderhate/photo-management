@@ -59,12 +59,31 @@ try{
   await page.locator('.album-editor').getByRole('combobox').selectOption({label:'合成金'});await page.locator('.album-editor').getByRole('button',{name:'加入已上传照片',exact:true}).click();
   await page.locator('#cover-editor .selection-card').last().getByRole('button',{name:'移除',exact:true}).click();
   await upload(page.getByRole('button',{name:'上传轮播照片',exact:true}),[files[3]]);
+  // Independent 10-tile gallery selection & reorder
+  await page.locator('#gallery-editor').getByRole('combobox').selectOption({label:'合成绿'});
+  await page.locator('#gallery-editor').getByRole('button',{name:'加入已上传照片',exact:true}).click();
+  await page.locator('#gallery-editor').getByRole('combobox').selectOption({label:'合成蓝'});
+  await page.locator('#gallery-editor').getByRole('button',{name:'加入已上传照片',exact:true}).click();
+  await page.locator('#gallery-editor .selection-card').last().getByRole('button',{name:'上移',exact:true}).click();
+  // Independent marquee selection
+  await page.locator('#marquee-editor').getByRole('combobox').selectOption({label:'合成金'});
+  await page.locator('#marquee-editor').getByRole('button',{name:'加入已上传照片',exact:true}).click();
+  await page.locator('#marquee-editor').getByRole('combobox').selectOption({label:'合成绿'});
+  await page.locator('#marquee-editor').getByRole('button',{name:'加入已上传照片',exact:true}).click();
+  // Per-section copy editing
+  await page.locator('#section-editors details[data-group-id="hero"] input').first().fill('自定义光影首页');
+  await page.locator('#section-editors details[data-group-id="inner"] summary').click();
+  await page.locator('#section-editors details[data-group-id="inner"] input').first().fill('自定义精选画廊标题');
   await page.locator('#save').click();await saved();
   await page.locator('nav').getByRole('button',{name:'影集',exact:true}).click();expect(page.url()).toBe(owner.url);
   await page.reload();const catalog=await ownerState();
   expect(catalog.photos.length).toBe(4);expect(catalog.coverIds.length).toBe(2);expect(catalog.featuredIds.length).toBe(2);expect(catalog.albums.length).toBe(1);
   expect(catalog.albums[0].title).toBe('山野来信 · 更新');expect(catalog.albums[0].description).toBe('合成测试影集');expect(catalog.albums[0].photoIds.length).toBe(3);
   const blue=catalog.photos.find(p=>p.title==='合成蓝');expect(catalog.featuredIds[0]).toBe(blue.id);expect(catalog.coverIds).not.toContain(blue.id);
+  expect(catalog.galleryIds[0]).toBe(blue.id);expect(catalog.galleryIds.length).toBe(2);
+  expect(catalog.marqueeIds.length).toBe(2);
+  expect(catalog.sections.heroTitle).toBe('自定义光影首页');
+  expect(catalog.sections.galleryTitle).toBe('自定义精选画廊标题');
   await expect(page.locator('.album-editor .selection-card')).toHaveCount(3);
   await page.screenshot({path:artifacts+'owner-desktop.png',fullPage:true});
   await page.locator('#build').click();await expect(page.getByText('本机预览和网站 ZIP 已就绪。',{exact:true})).toBeVisible();expect(built).toBe(1);
@@ -75,15 +94,20 @@ try{
   await page.route('**/portfolio/manifest.json',r=>r.fulfill({contentType:'application/json',body:JSON.stringify(publicCatalog)}));
   await page.route('**/portfolio/images/*',r=>{const path=new URL(r.request().url()).pathname;return publicCatalog.photos.some(p=>p.src===path||p.thumbnail===path)?r.fulfill({contentType:'image/jpeg',path:work+'/content'+path}):r.continue();});
   await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:1440,height:1000});await page.goto(u.origin+'/');
-  await expect(page.locator('.piece')).toHaveCount(2);await expect(page.locator('.piece').first()).toContainText('合成蓝');
-  const cover=catalog.photos.find(p=>p.id===catalog.coverIds[0]);await expect(page.locator('.hero img')).toHaveAttribute('src',cover.src);
-  await page.goto(u.origin+'/#/albums');await expect(page.locator('.public-collection')).toHaveCount(1);await expect(page.locator('.public-collection img')).toHaveAttribute('src',catalog.photos.find(p=>p.id===catalog.albums[0].photoIds[0]).thumbnail);await page.screenshot({path:artifacts+'public-curation-desktop.png',fullPage:true});
+  await expect(page.locator('#hero-title')).toHaveText('自定义光影首页');
+  await expect(page.locator('.frame')).toHaveCount(2);await expect(page.locator('.frame').first()).toContainText('合成蓝');
+  const cover=catalog.photos.find(p=>p.id===catalog.coverIds[0]);await expect(page.locator('.hero-slide.is-active img')).toHaveAttribute('src',cover.src);
+  await page.goto(u.origin+'/#/gallery');
+  await expect(page.locator('.page-h1')).toHaveText('自定义精选画廊标题');
+  await expect(page.locator('.bento .tile')).toHaveCount(2);await expect(page.locator('.bento .tile').first()).toContainText('合成蓝');
+  await expect(page.locator('.mq-card').first()).toBeVisible();
+  await expect(page.locator('.public-collection')).toHaveCount(1);await expect(page.locator('.public-collection img')).toHaveAttribute('src',catalog.photos.find(p=>p.id===catalog.albums[0].photoIds[0]).thumbnail);await page.screenshot({path:artifacts+'public-curation-desktop.png',fullPage:true});
   await page.locator('.public-collection').click();await expect(page.getByRole('heading',{name:'山野来信 · 更新',exact:true})).toBeVisible();await expect(page.locator('.public-photo')).toHaveCount(3);
   await expect(page.locator('.public-photo').first()).not.toContainText('合成金');
   await page.setViewportSize({width:390,height:844});await page.screenshot({path:artifacts+'public-album-mobile.png',fullPage:true});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-  publicCatalog={...catalog,featuredIds:[]};await page.goto(u.origin+'/');await expect(page.locator('.piece')).toHaveCount(0);
+  publicCatalog={...catalog,featuredIds:[]};await page.goto(u.origin+'/');await expect(page.locator('.frame')).toHaveCount(0);
   await page.goto(u.origin+'/#/photos');await expect(page.locator('.public-photo')).toHaveCount(4);
   expect(errors).toEqual([]);expect(files.map(f=>createHash('sha256').update(f.buffer).digest('hex'))).toEqual(before);
   expect(requests.filter(r=>!r.startsWith(u.origin)&&!r.startsWith('blob:'))).toEqual([]);
-  console.log('Owner/public UI passed: separate cover and featured upload/order, album create/rename/upload/reorder/remove, existing-photo reuse, deduplication, save/reopen, section navigation/session, desktop/mobile public rendering, original hashes and no remote requests.');
+  console.log('Owner/public UI passed: separate cover, featured, gallery, marquee, album, and per-section copy editing, save/reopen, desktop/mobile rendering, original hashes and no remote requests.');
 }finally{await browser.close();await new Promise(r=>owner.server.close(r));}

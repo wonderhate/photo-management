@@ -15,6 +15,17 @@ test('public manifest validates relationships and strips private metadata',()=>{
   assert.deepEqual(validatePortfolio({...s,coverIds:['one']}).coverIds,['one']);
   assert.deepEqual(validatePortfolio({...s,coverIds:[]}).coverIds,[]);
   for(const coverIds of [['missing'],['one','one'],Array(7).fill('one'),null])assert.throws(()=>validatePortfolio({...s,coverIds}));
+  assert.deepEqual(validatePortfolio({...s,galleryIds:['one']}).galleryIds,['one']);
+  assert.deepEqual(validatePortfolio({...s,galleryIds:[]}).galleryIds,[]);
+  for(const galleryIds of [['missing'],['one','one'],Array(11).fill('one'),null])assert.throws(()=>validatePortfolio({...s,galleryIds}));
+  assert.deepEqual(validatePortfolio({...s,marqueeIds:['one']}).marqueeIds,['one']);
+  assert.deepEqual(validatePortfolio({...s,marqueeIds:[]}).marqueeIds,[]);
+  for(const marqueeIds of [['missing'],['one','one'],Array(41).fill('one'),null])assert.throws(()=>validatePortfolio({...s,marqueeIds}));
+  const secClean=validatePortfolio({...s,sections:{heroTitle:'自定义标题',worksSubtitle:'   ',unknownPrivate:'secret'}});
+  assert.deepEqual(secClean.sections,{heroTitle:'自定义标题'});
+  assert.ok(!JSON.stringify(secClean).includes('secret'));
+  assert.equal(validatePortfolio({...s,sections:{heroTitle:''}}).sections,undefined);
+  for(const sections of [{heroTitle:123},{heroTitle:'bad\u0007text'},{heroTitle:'x'.repeat(2001)},null,[]])assert.throws(()=>validatePortfolio({...s,sections}));
 });
 
 test('public build rejects external resources before touching an existing build',()=>{
