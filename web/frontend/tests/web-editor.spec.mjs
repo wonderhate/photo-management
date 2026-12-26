@@ -699,7 +699,7 @@ test('public export includes only selected display copies and preserves original
   const requests=[];page.on('request',r=>requests.push({url:r.url(),method:r.method()}));
   const photos=await setup(page),hash=await sourceHash(page),before=await manifest(page);
   await call(page,'/albums','POST',{name:'山野来信',photo_ids:photos.map(p=>p.id)});await page.reload();
-  await page.getByRole('button',{name:'导出公开作品',exact:true}).click();const dialog=page.getByRole('dialog',{name:'导出公开作品'});
+  await page.getByRole('button',{name:'打开作者工具',exact:true}).click();const dialog=page.getByRole('dialog',{name:'导出公开作品'});
   await expect(dialog.locator('.curation-choices button')).toHaveCount(3);await dialog.locator('.curation-choices button').nth(0).click();await dialog.locator('.curation-choices button').nth(1).click();
   await dialog.getByLabel('作品标题',{exact:true}).nth(0).fill('山间来信');await dialog.getByLabel('作品标题',{exact:true}).nth(1).fill('暮色之下');await dialog.getByLabel('作品说明',{exact:true}).nth(0).fill('风吹过山谷。');await dialog.getByLabel('公开标签（逗号分隔）').first().fill('山野,旅行');
   await dialog.getByRole('checkbox').check();await page.screenshot({path:info.outputPath('publish-selection.png')});
@@ -718,12 +718,12 @@ test('public export includes only selected display copies and preserves original
   // Canvas-generated JPEGs contain no EXIF APP1 segment (including GPS).
   for(const [name,bytes] of Object.entries(result))if(name.endsWith('.jpg'))expect(Buffer.from(bytes).includes(Buffer.from('Exif\0\0'))).toBe(false);
   expect(requests.filter(r=>r.method!=='GET'||r.url.includes('/api/')||(!r.url.startsWith('http://127.0.0.1:4185')&&!r.url.startsWith('blob:')))).toEqual([]);
-  await dialog.getByRole('button',{name:'关闭',exact:true}).click();await page.getByRole('button',{name:'导出公开作品',exact:true}).click();await dialog.locator('.curation-choices button').first().click();
+  await dialog.getByRole('button',{name:'关闭',exact:true}).click();await page.getByRole('button',{name:'打开作者工具',exact:true}).click();await dialog.locator('.curation-choices button').first().click();
   await page.evaluate(async()=>{window.showDirectoryPicker=async()=>window.__synthetic.originals;});await dialog.getByRole('button',{name:'选择目录并导出公开内容'}).click();await expect(dialog.getByRole('alert')).toContainText('分开的导出目录');expect(await sourceHash(page)).toBe(hash);
 });
 
 test('cancelled public export and changed source never produce a publishable manifest',async({page})=>{
-  const photos=await setup(page),hash=await sourceHash(page);await page.reload();await page.getByRole('button',{name:'导出公开作品',exact:true}).click();const dialog=page.getByRole('dialog',{name:'导出公开作品'});await dialog.locator('.curation-choices button').first().click();
+  const photos=await setup(page),hash=await sourceHash(page);await page.reload();await page.getByRole('button',{name:'打开作者工具',exact:true}).click();const dialog=page.getByRole('dialog',{name:'导出公开作品'});await dialog.locator('.curation-choices button').first().click();
   await page.evaluate(async()=>{window.__exportRoot=await window.__synthetic.root.getDirectoryHandle('failed-public-exports',{create:true});window.showDirectoryPicker=async()=>window.__exportRoot;const send=Worker.prototype.postMessage;Worker.prototype.postMessage=function(...args){if(args[0]?.action==='portfolio'){window.__publicPending=true;setTimeout(()=>send.apply(this,args),400);}else send.apply(this,args);};});
   await dialog.getByRole('button',{name:'选择目录并导出公开内容'}).click();await page.waitForFunction(()=>window.__publicPending);await dialog.getByRole('button',{name:'取消导出'}).click();await expect(dialog.getByRole('alert')).toContainText('操作已取消');expect(await sourceHash(page)).toBe(hash);
   const manifests=()=>page.evaluate(async()=>{let count=0;for await(const folder of window.__exportRoot.values()){try{const d=await folder.getDirectoryHandle('portfolio');await d.getFileHandle('manifest.json');count++;}catch{}}return count;});expect(await manifests()).toBe(0);

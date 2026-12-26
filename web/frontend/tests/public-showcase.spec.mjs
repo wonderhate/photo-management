@@ -132,7 +132,7 @@ test('public deployment has no publisher UI or write endpoints',async({page,requ
     localStorage.setItem('onboarded','1');
   });
   await page.goto('/?local=1#/?publish=1');await page.getByRole('button',{name:'新建本地图库',exact:true}).click();
-  await expect(page.locator('.app-shell')).toBeVisible();await expect(page.getByRole('button',{name:'导出公开作品',exact:true})).toHaveCount(0);
+  await expect(page.locator('.app-shell')).toBeVisible();await expect(page.getByRole('button',{name:'打开作者工具',exact:true})).toHaveCount(0);
   await expect(page.getByRole('dialog',{name:'更新作品展示'})).toHaveCount(0);
 });
 
