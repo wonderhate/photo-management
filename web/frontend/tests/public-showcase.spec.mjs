@@ -71,7 +71,6 @@ test('anonymous visitors browse, search, open collections and deep-linked photog
   await expect(page.locator('.dl-card')).toHaveCount(2);
   await expect(page.locator('.dl-direct a[href="/windows.html"]')).toBeVisible();
   await expect(page.locator(`.dl-github a[href="${windowsRelease.releaseUrl}"]`)).toBeVisible();
-  await expect(page.locator(`.dl-github a[href="${windowsRelease.baseUrl}SHA256SUMS.txt"]`)).toBeVisible();
   await expect(page.getByRole('link',{name:'进入光影集',exact:true})).toHaveCount(0);
   await expect(page.locator('.public-site')).not.toContainText('\\n');
   await page.evaluate(()=>scrollTo(0,0));

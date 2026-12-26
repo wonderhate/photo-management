@@ -10,7 +10,6 @@ import './public-home.css';
 type Translate=(zh:string,en:string)=>string;
 type RatioFilter='all'|'land'|'port'|'sq';
 const HOME_SECTIONS=['works','lumina','download','about'];
-const REPO_URL='https://github.com/wonderhate/photo-management';
 
 function readRoute(){
   const hash=location.hash.slice(1)||'/',index=hash.indexOf('?');
@@ -380,8 +379,6 @@ export default function PublicSite(){
                   </ul>
                   <div className="dl-actions">
                     <a className="btn btn-beam" href={release.releaseUrl} target="_blank" rel="noopener noreferrer"><span className="btn-beam-in"><Github size={15}/>{t('打开 GitHub Releases','Open GitHub Releases')}<ArrowUpRight size={15}/></span></a>
-                    <a className="btn btn-ghost" href={downloadBase+'SHA256SUMS.txt'} target="_blank" rel="noopener noreferrer">SHA256SUMS.txt<ArrowUpRight size={14}/></a>
-                    <a className="btn btn-ghost" href={REPO_URL} target="_blank" rel="noopener noreferrer">{t('源码仓库','Source')}<ArrowUpRight size={14}/></a>
                   </div>
                   <p className="dl-note">{t('官方唯一开源仓库，含完整历史发行版与自动化验证脚本。','Official repository with full release history and verification scripts.')}</p>
                 </article>
