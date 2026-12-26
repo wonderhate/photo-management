@@ -4,7 +4,6 @@ import {getLang,setStoredLang,type Lang} from '../i18n';
 import {loadPortfolio,type Portfolio,type PublicPhoto} from './portfolio';
 import {publicProfile} from './public-profile';
 import release from './windows-release.json';
-import ProductWalkthrough from './ProductWalkthrough';
 import './public-site.css';
 import './public-home.css';
 
@@ -239,8 +238,6 @@ export default function PublicSite(){
           <a href={pageHref('/')} aria-current={home?'page':undefined}>{t('首页','Home')}</a>
           <a href={pageHref('/gallery')} aria-current={isGallery?'page':undefined}>{t('精选画廊','Gallery')}</a>
           <a href={pageHref('/photos')} aria-current={isPhotos?'page':undefined}>{t('全部作品','All Photos')}</a>
-          <a href={aboutHref}>{t('关于我','About')}</a>
-          <a href="/windows.html">{t(`Windows ${version} 下载`,`Windows ${version} download`)}</a>
         </nav>
         <div className="tools">
           <button className="icon-btn" type="button" onClick={()=>{const next=theme==='dark'?'light':'dark';try{localStorage.setItem('theme',next);}catch{}setTheme(next);}} aria-label={t(theme==='dark'?'切换到亮色主题':'切换到暗色主题',theme==='dark'?'Switch to light theme':'Switch to dark theme')}>{theme==='dark'?<Sun size={17}/>:<Moon size={17}/>}</button>
@@ -339,8 +336,6 @@ export default function PublicSite(){
               <p className="stack-note">{t('日常图库和本地图像工具在浏览器内处理；可选的水彩与标题建议使用自行配置的云端服务，仅在确认后发送所选图片。','Everyday library and local image tools run in the browser; optional watercolor and title suggestions use a cloud service you configure and only send selected images after confirmation.')}</p>
             </div>
           </section>
-
-          <section className="sec product-section" aria-labelledby="product-preview-title"><div className="wrap"><ProductWalkthrough lang={lang} demoHref={demoHref}/></div></section>
 
           {/* Dual-channel enlarged download section */}
           <section className="download-sec" id="download" aria-labelledby="home-download-title">

@@ -445,13 +445,6 @@
 .public-site.public-site.public-showcase .stack-note{text-align:center;font-size:13px;color:var(--sc-dim);margin:16px auto 0;max-width:740px}
 @media(max-width:599px){.public-site.public-site.public-showcase .stack-card{position:static;grid-template-columns:1fr;padding:24px}}
 
-/* ProductWalkthrough alignment inside showcase */
-.public-site.public-site.public-showcase .product-section{padding:36px 0 80px;background:var(--sc-bg)}
-.public-site.public-site.public-showcase .product-section .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;max-width:none}
-.public-site.public-site.public-showcase .product-section .product-steps button{border-radius:14px;border:1px solid var(--sc-line-soft);background:var(--sc-surface);box-shadow:none;backdrop-filter:none;color:var(--sc-ink)}
-.public-site.public-site.public-showcase .product-section .product-steps button[aria-pressed="true"]{border-color:var(--sc-accent);box-shadow:inset 3px 0 0 var(--sc-accent)}
-.public-site.public-site.public-showcase .product-section .product-preview{border-radius:16px;border:1px solid var(--sc-line-soft);background:var(--sc-surface);box-shadow:var(--sc-shadow);backdrop-filter:none}
-
 /* BIG DUAL-CHANNEL DOWNLOAD SECTION (#download) */
 .public-site.public-site.public-showcase .download-sec{
   padding:84px 0;

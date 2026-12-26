@@ -10,11 +10,9 @@ test('public navigation keeps its remaining destinations and homepage anchors ne
     await expect(page.locator('.public-state')).toHaveCount(0);
     await expect(page.locator('#'+section)).toBeInViewport();
     const links=page.locator('header.hdr nav a');
-    await expect(links).toHaveCount(5);
+    await expect(links).toHaveCount(3);
     await expect(links.nth(1)).toHaveAttribute('href',/#\/gallery$/);
     await expect(links.nth(2)).toHaveAttribute('href',/#\/photos$/);
-    await expect(links.nth(3)).toHaveAttribute('href',path.startsWith('/en/')?'/en/about/':'/about/');
-    await expect(links.nth(4)).toHaveAttribute('href','/windows.html');
   }
   await page.goto('/#/photos');
   await expect(page.locator('.public-lumina-actions a').first()).toHaveAttribute('href',/local=1/);
@@ -74,7 +72,6 @@ test('anonymous visitors browse, search, open collections and deep-linked photog
   await expect(page.locator('.dl-direct a[href="/windows.html"]')).toBeVisible();
   await expect(page.locator(`.dl-github a[href="${windowsRelease.releaseUrl}"]`)).toBeVisible();
   await expect(page.locator(`.dl-github a[href="${windowsRelease.baseUrl}SHA256SUMS.txt"]`)).toBeVisible();
-  await expect(page.locator('header.hdr nav').getByRole('link',{name:'Windows 2.7.5 下载',exact:true})).toHaveAttribute('href','/windows.html');
   await expect(page.getByRole('link',{name:'进入光影集',exact:true})).toHaveCount(0);
   await expect(page.locator('.public-site')).not.toContainText('\\n');
   await page.evaluate(()=>scrollTo(0,0));
@@ -157,15 +154,7 @@ for(const [lang,theme,width]of [['zh','dark',1440],['en','light',390]])test(`pub
   await expect(hero.getByRole('link',{name:lang==='zh'?'打开浏览器工具':'Open browser tools',exact:true})).toHaveAttribute('href',`/?local=1&lang=${lang}#/`);
   await expect(hero.locator('.entry-support')).toContainText('Chrome / Edge');
   await page.screenshot({path:info.outputPath(`first-use-home-${lang}-${width}.png`),animations:'disabled'});
-  const steps=page.locator('.product-steps button'),preview=page.locator('.product-preview img');
-  for(const [index,name,w,h]of [[0,'original',1200,800],[1,'adjusted',1200,800],[2,'framed',1308,998]]){
-    await steps.nth(index).click();await expect(steps.nth(index)).toHaveAttribute('aria-pressed','true');
-    await expect(preview).toHaveAttribute('src',`/demo/lumina-${name}.png`);
-    await expect.poll(()=>preview.evaluate(img=>[img.naturalWidth,img.naturalHeight])).toEqual([w,h]);
-  }
-  await page.locator('.product-preview').evaluate(node=>scrollTo(0,node.getBoundingClientRect().top+scrollY-document.querySelector('header.hdr').getBoundingClientRect().height-30));
-  await page.screenshot({path:info.outputPath(`first-use-real-preview-${lang}-${width}.png`),animations:'disabled'});
-  expect(await page.locator('.product-step-number').first().evaluate(node=>node.getBoundingClientRect().height<=Number.parseFloat(getComputedStyle(node).lineHeight)+1)).toBe(true);
+  await expect(page.locator('.product-walkthrough')).toHaveCount(0);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await hero.getByRole('link',{name:lang==='zh'?'用示例体验':'Try the sample',exact:true}).click();
   await expect(page).toHaveURL(/local=1&demo=1/);
