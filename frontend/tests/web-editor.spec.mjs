@@ -784,6 +784,44 @@ test('edit save preflight waits for an active library transaction to finish clos
  expect(await page.evaluate(async module=>(await import(module)).current().revision,storageModule)).toBe(saved.revision);expect(await sourceHash(page)).toBe(originalHash);
 });
 
+test('other save and read preflights wait for an active library transaction without deadlock',async({page})=>{
+ const photos=await setup(page),originalHash=await sourceHash(page);await openEditor(page,photos[0].id);
+ await page.getByRole('slider',{name:'曝光 EV',exact:true}).fill('0.5');await page.getByRole('button',{name:'保存编辑 •',exact:true}).click();await expect(page.getByText('编辑参数已保存，原图保持不变。',{exact:true})).toBeVisible();
+ const previous=(await manifest(page)).edits[0];
+ const outcomes=await page.evaluate(async({editModule,storageModule,apiMod,editId,photoId})=>{
+  const edits=await import(editModule),storage=await import(storageModule),api=(await import(apiMod)).browserAPI;
+  const record=storage.current().edits.find(edit=>edit.id===editId);
+  const c=new OffscreenCanvas(32,32);c.getContext('2d').fillRect(0,0,32,32);const blob=await c.convertToBlob({type:'image/png'});
+  const orphanId=crypto.randomUUID(),dir=await(await window.__synthetic.data.getDirectoryHandle('works',{create:true})).getDirectoryHandle(orphanId,{create:true});
+  const w=await(await dir.getFileHandle('poster-1.png',{create:true})).createWritable();await w.write(blob);await w.close();
+  const waitIdle=async()=>{for(let i=0;i<100;i++){const l=await navigator.locks.query();if(![...l.held,...l.pending].some(x=>x.name.startsWith('photocollection:')))return;await new Promise(r=>setTimeout(r,20));}};
+  const duringClose=async(fn)=>{
+   await waitIdle();const before=storage.current().revision;let releaseClose,signalClose;
+   const gate=new Promise(r=>{releaseClose=r;}),ready=new Promise(r=>{signalClose=r;});
+   const origCreate=FileSystemFileHandle.prototype.createWritable;let armed=true;
+   FileSystemFileHandle.prototype.createWritable=async function(...args){const s=await origCreate.apply(this,args);if(!armed||this.name!=='library.json')return s;armed=false;const oc=s.close;s.close=async function(...a){const v=await oc.apply(this,a);signalClose();await gate;return v;};return s;};
+   let target;try{
+    const wp=storage.commit(()=>{});await ready;
+    const disk=JSON.parse(await(await(await window.__synthetic.data.getFileHandle('library.json')).getFile()).text()).revision;
+    if(disk!==before+1||storage.current().revision!==before)throw new Error('Close boundary missed');
+    const tp=fn().then(()=>({ok:true}),e=>({ok:false,error:e?.message||String(e)}));
+    await new Promise(r=>setTimeout(r,50));releaseClose();await wp;target=await tp;
+   }finally{releaseClose();FileSystemFileHandle.prototype.createWritable=origCreate;}
+   await waitIdle();return target;
+  };
+  const draft=await api('/watermark/drafts','POST',{photo_id:photoId,settings_json:{template:'frame',signature:'PRE'}});
+  const getEdit=await duringClose(()=>edits.getEditRecord(record.id));
+  const saveDeriv=await duringClose(()=>edits.saveDerivative(blob,'derived.png',photoId,record));
+  const saveDraft=await duringClose(()=>api('/watermark/drafts/'+draft.id,'PUT',{revision:draft.revision,name:'PRE2',settings_json:{template:'frame',signature:'PRE2'}}));
+  const recList=await duringClose(()=>api('/removals/derived?page=1','GET'));
+  const item=(await api('/removals/derived?page=1','GET')).items.find(i=>i.path===`works/${orphanId}/poster-1.png`);
+  const recycle=await duringClose(()=>api('/removals/derived','POST',{items:[item]}));
+  return {getEdit,saveDeriv,saveDraft,recList,recycle};
+ },{editModule:editStorageModule,storageModule,apiMod:apiModule,editId:previous.id,photoId:photos[0].id});
+ for(const [name,result] of Object.entries(outcomes))expect(result,`${name}: ${result.error}`).toEqual({ok:true});
+ expect(await sourceHash(page)).toBe(originalHash);
+});
+
 test('reference colors and external-file edits survive backup; stale windows cannot overwrite them',async({page,context})=>{
   await setup(page);const originalHash=await sourceHash(page);const bytes=await page.evaluate(async()=>[...new Uint8Array(await(await(await window.__synthetic.originals.getFileHandle('Landscape-1.png')).getFile()).arrayBuffer())]);
   await page.goto('/#/tools/analyze');await page.locator('input[type=file]').first().setInputFiles({name:'external.png',mimeType:'image/png',buffer:Buffer.from(bytes)});await expect(page.locator('.edit-image img')).toBeVisible();
