@@ -25,6 +25,7 @@ export default defineConfig(({mode,command})=>{
   }
   // Match Vite's resolved HTML entry even through a cross-drive Windows junction.
   return {root:realpathSync(new URL('.',import.meta.url)),
+    resolve:{conditions:['onnxruntime-web-use-extern-wasm','module','browser','development|production']},
     html:{cspNonce:nonce},define:{'import.meta.env.VITE_APP_RUNTIME':JSON.stringify(browser?'browser':'desktop'),'import.meta.env.VITE_PUBLIC_SHOWCASE':JSON.stringify(showcase?'true':'false')},plugins:[react(),tailwindcss(),{
     name:'shared-raw-assets',
     configureServer(server:any){server.middlewares.use((req:any,res:any,next:any)=>{
@@ -52,12 +53,16 @@ export default defineConfig(({mode,command})=>{
     generateBundle:{order:'post',handler(_options:any,bundle:Record<string,any>){
       const stamp=createHash('sha256'),earthPaths=offlineEarthAssets(stamp);
       if(showcase)this.emitFile({type:'asset',fileName:'portfolio/manifest.json',source:JSON.stringify(emptyPortfolio)});
-      this.emitFile({type:'asset',fileName:'edgeone.json',source:readFileSync(fileURLToPath(new URL('../edgeone.json',import.meta.url)))});
+      const hosting=JSON.parse(readFileSync(fileURLToPath(new URL('../edgeone.json',import.meta.url)),'utf8'));
+      // Static hosts may default .mjs to octet-stream. Pin exact emitted paths;
+      // a prefix rule would also catch the neighboring WASM binary.
+      for(const file of Object.keys(bundle))if(/\.(mjs|wasm)$/.test(file))hosting.headers.push({source:'/'+file,headers:[{key:'Content-Type',value:file.endsWith('.mjs')?'text/javascript; charset=utf-8':'application/wasm'}]});
+      this.emitFile({type:'asset',fileName:'edgeone.json',source:JSON.stringify(hosting,null,2)});
       for(const name of ['index.html','public/theme-init.js','public/manifest.webmanifest','public/icon-192.png','public/icon-512.png',...satellitePaths.map(path=>'public'+path)])stamp.update(readFileSync(fileURLToPath(new URL('./'+name,import.meta.url))));
       for(const folder of ['signatures','brand_logos']){const base=fileURLToPath(new URL('../backend/app/assets/'+folder+'/',import.meta.url));for(const file of readdirSync(base)){const source=readFileSync(base+file);stamp.update(folder+'/'+file).update(source);this.emitFile({type:'asset',fileName:'local-assets/'+folder+'/'+file,source});}}
       for(const name of ['index.js','worker.js','libraw.js','libraw.wasm']){const source=readFileSync(fileURLToPath(new URL('./node_modules/libraw-wasm/dist/'+name,import.meta.url)));stamp.update(source);}
       const localWorker=readFileSync(fileURLToPath(new URL('./public/local-file-worker.js',import.meta.url)),'utf8');
-      const assets=Object.keys(bundle).filter(file=>/\.(js|mjs|css|wasm)$/.test(file)&&!file.startsWith('raw-')),version=stamp.update(localWorker).update(assets.join('\n')).update(readFileSync(fileURLToPath(new URL('../edgeone.json',import.meta.url)))).digest('hex').slice(0,12),precache=['/theme-init.js','/',...satellitePaths,...earthPaths,'/manifest.webmanifest','/icon-192.png','/icon-512.png',...assets.map(file=>'/'+file)];
+      const assets=Object.keys(bundle).filter(file=>/\.(js|mjs|css|wasm)$/.test(file)&&!file.startsWith('raw-')),version=stamp.update(localWorker).update(assets.join('\n')).update(JSON.stringify(hosting)).digest('hex').slice(0,12),precache=['/theme-init.js','/',...satellitePaths,...earthPaths,'/manifest.webmanifest','/icon-192.png','/icon-512.png',...assets.map(file=>'/'+file)];
       this.emitFile({type:'asset',fileName:'sw.js',source:`${localWorker}
 const CACHE='photo-browser-${version}',FILES=${JSON.stringify(precache)};
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));

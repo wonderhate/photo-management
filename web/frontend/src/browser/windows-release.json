@@ -1,7 +1,8 @@
 {
   "version": "2.7.5",
   "displayVersion": "2.7.5",
-  "baseUrl": "https://github.com/wonderhate/photo-management/releases/download/v2.7.5/",
+  "baseUrl": "https://ai.photomanagement.online/downloads/2.7.5/",
+  "fallbackBaseUrl": "https://github.com/wonderhate/photo-management/releases/download/v2.7.5/",
   "releaseUrl": "https://github.com/wonderhate/photo-management/releases/tag/v2.7.5",
   "developer": {
     "name": "Wonder",

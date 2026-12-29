@@ -10,13 +10,12 @@ ROOT = Path(__file__).resolve().parents[1]
 ADAPTER_CI_RULE = 'runtime-adapter-contract'
 
 
-def content(path: Path) -> bytes:
-    """Ignore checkout line endings so Windows and Linux agree on the baseline."""
+def normalized_bytes(path: Path) -> bytes:
     return path.read_bytes().replace(b'\r\n', b'\n')
 
 
 def sha(path: Path) -> str:
-    return hashlib.sha256(content(path)).hexdigest()
+    return hashlib.sha256(normalized_bytes(path)).hexdigest()
 
 
 def plain(value: str) -> str:
@@ -48,7 +47,7 @@ def check(root: Path) -> str:
     files = lambda base: {p.relative_to(base).as_posix(): p for p in base.rglob('*') if p.is_file()}
     d, b = files(desktop), files(browser)
     same = sorted(set(d) & set(b))
-    actual = {x for x in same if content(d[x]) != content(b[x])}
+    actual = {x for x in same if normalized_bytes(d[x]) != normalized_bytes(b[x])}
     webonly = set(b) - set(d)
     text = (root / 'docs/shared-ui-diff-classification.md').read_text(encoding='utf-8')
     listed = set(re.findall(r'^\| `([^`]+)` \| `(?:[0-9a-f]{64})` \| `(?:[0-9a-f]{64})` \|', text, re.M))

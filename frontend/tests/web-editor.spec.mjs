@@ -706,7 +706,7 @@ test('public export includes only selected display copies and preserves original
   const requests=[];page.on('request',r=>requests.push({url:r.url(),method:r.method()}));
   const photos=await setup(page),hash=await sourceHash(page),before=await manifest(page);
   await call(page,'/albums','POST',{name:'山野来信',photo_ids:photos.map(p=>p.id)});await page.reload();
-  await page.getByRole('button',{name:'导出公开作品',exact:true}).click();const dialog=page.getByRole('dialog',{name:'导出公开作品'});
+  await page.getByRole('button',{name:'打开作者工具',exact:true}).click();const dialog=page.getByRole('dialog',{name:'导出公开作品'});
   await expect(dialog.locator('.curation-choices button')).toHaveCount(3);await dialog.locator('.curation-choices button').nth(0).click();await dialog.locator('.curation-choices button').nth(1).click();
   await dialog.getByLabel('作品标题',{exact:true}).nth(0).fill('山间来信');await dialog.getByLabel('作品标题',{exact:true}).nth(1).fill('暮色之下');await dialog.getByLabel('作品说明',{exact:true}).nth(0).fill('风吹过山谷。');await dialog.getByLabel('公开标签（逗号分隔）').first().fill('山野,旅行');
   await dialog.getByRole('checkbox').check();await page.screenshot({path:info.outputPath('publish-selection.png')});
@@ -725,12 +725,12 @@ test('public export includes only selected display copies and preserves original
   // Canvas-generated JPEGs contain no EXIF APP1 segment (including GPS).
   for(const [name,bytes] of Object.entries(result))if(name.endsWith('.jpg'))expect(Buffer.from(bytes).includes(Buffer.from('Exif\0\0'))).toBe(false);
   expect(requests.filter(r=>r.method!=='GET'||r.url.includes('/api/')||(!r.url.startsWith('http://127.0.0.1:4175')&&!r.url.startsWith('blob:')))).toEqual([]);
-  await dialog.getByRole('button',{name:'关闭',exact:true}).click();await page.getByRole('button',{name:'导出公开作品',exact:true}).click();await dialog.locator('.curation-choices button').first().click();
+  await dialog.getByRole('button',{name:'关闭',exact:true}).click();await page.getByRole('button',{name:'打开作者工具',exact:true}).click();await dialog.locator('.curation-choices button').first().click();
   await page.evaluate(async()=>{window.showDirectoryPicker=async()=>window.__synthetic.originals;});await dialog.getByRole('button',{name:'选择目录并导出公开内容'}).click();await expect(dialog.getByRole('alert')).toContainText('分开的导出目录');expect(await sourceHash(page)).toBe(hash);
 });
 
 test('cancelled public export and changed source never produce a publishable manifest',async({page})=>{
-  const photos=await setup(page),hash=await sourceHash(page);await page.reload();await page.getByRole('button',{name:'导出公开作品',exact:true}).click();const dialog=page.getByRole('dialog',{name:'导出公开作品'});await dialog.locator('.curation-choices button').first().click();
+  const photos=await setup(page),hash=await sourceHash(page);await page.reload();await page.getByRole('button',{name:'打开作者工具',exact:true}).click();const dialog=page.getByRole('dialog',{name:'导出公开作品'});await dialog.locator('.curation-choices button').first().click();
   await page.evaluate(async()=>{window.__exportRoot=await window.__synthetic.root.getDirectoryHandle('failed-public-exports',{create:true});window.showDirectoryPicker=async()=>window.__exportRoot;const send=Worker.prototype.postMessage;Worker.prototype.postMessage=function(...args){if(args[0]?.action==='portfolio'){window.__publicPending=true;setTimeout(()=>send.apply(this,args),400);}else send.apply(this,args);};});
   await dialog.getByRole('button',{name:'选择目录并导出公开内容'}).click();await page.waitForFunction(()=>window.__publicPending);await dialog.getByRole('button',{name:'取消导出'}).click();await expect(dialog.getByRole('alert')).toContainText('操作已取消');expect(await sourceHash(page)).toBe(hash);
   const manifests=()=>page.evaluate(async()=>{let count=0;for await(const folder of window.__exportRoot.values()){try{const d=await folder.getDirectoryHandle('portfolio');await d.getFileHandle('manifest.json');count++;}catch{}}return count;});expect(await manifests()).toBe(0);
@@ -782,6 +782,44 @@ test('edit save preflight waits for an active library transaction to finish clos
  expect(result.save.value).toMatchObject({id:previous.id,revision:previous.revision+1,recipe:{exposure:1.5}});expect(result.writer.value.revision).toBe(result.beforeRevision+1);
  const saved=await manifest(page);expect(saved.revision).toBe(result.beforeRevision+2);expect(saved.edits).toHaveLength(1);expect(saved.edits[0]).toMatchObject({id:previous.id,revision:previous.revision+1,recipe:{exposure:1.5}});
  expect(await page.evaluate(async module=>(await import(module)).current().revision,storageModule)).toBe(saved.revision);expect(await sourceHash(page)).toBe(originalHash);
+});
+
+test('other save and read preflights wait for an active library transaction without deadlock',async({page})=>{
+ const photos=await setup(page),originalHash=await sourceHash(page);await openEditor(page,photos[0].id);
+ await page.getByRole('slider',{name:'曝光 EV',exact:true}).fill('0.5');await page.getByRole('button',{name:'保存编辑 •',exact:true}).click();await expect(page.getByText('编辑参数已保存，原图保持不变。',{exact:true})).toBeVisible();
+ const previous=(await manifest(page)).edits[0];
+ const outcomes=await page.evaluate(async({editModule,storageModule,apiMod,editId,photoId})=>{
+  const edits=await import(editModule),storage=await import(storageModule),api=(await import(apiMod)).browserAPI;
+  const record=storage.current().edits.find(edit=>edit.id===editId);
+  const c=new OffscreenCanvas(32,32);c.getContext('2d').fillRect(0,0,32,32);const blob=await c.convertToBlob({type:'image/png'});
+  const orphanId=crypto.randomUUID(),dir=await(await window.__synthetic.data.getDirectoryHandle('works',{create:true})).getDirectoryHandle(orphanId,{create:true});
+  const w=await(await dir.getFileHandle('poster-1.png',{create:true})).createWritable();await w.write(blob);await w.close();
+  const waitIdle=async()=>{for(let i=0;i<100;i++){const l=await navigator.locks.query();if(![...l.held,...l.pending].some(x=>x.name.startsWith('photocollection:')))return;await new Promise(r=>setTimeout(r,20));}};
+  const duringClose=async(fn)=>{
+   await waitIdle();const before=storage.current().revision;let releaseClose,signalClose;
+   const gate=new Promise(r=>{releaseClose=r;}),ready=new Promise(r=>{signalClose=r;});
+   const origCreate=FileSystemFileHandle.prototype.createWritable;let armed=true;
+   FileSystemFileHandle.prototype.createWritable=async function(...args){const s=await origCreate.apply(this,args);if(!armed||this.name!=='library.json')return s;armed=false;const oc=s.close;s.close=async function(...a){const v=await oc.apply(this,a);signalClose();await gate;return v;};return s;};
+   let target;try{
+    const wp=storage.commit(()=>{});await ready;
+    const disk=JSON.parse(await(await(await window.__synthetic.data.getFileHandle('library.json')).getFile()).text()).revision;
+    if(disk!==before+1||storage.current().revision!==before)throw new Error('Close boundary missed');
+    const tp=fn().then(()=>({ok:true}),e=>({ok:false,error:e?.message||String(e)}));
+    await new Promise(r=>setTimeout(r,50));releaseClose();await wp;target=await tp;
+   }finally{releaseClose();FileSystemFileHandle.prototype.createWritable=origCreate;}
+   await waitIdle();return target;
+  };
+  const draft=await api('/watermark/drafts','POST',{photo_id:photoId,settings_json:{template:'frame',signature:'PRE'}});
+  const getEdit=await duringClose(()=>edits.getEditRecord(record.id));
+  const saveDeriv=await duringClose(()=>edits.saveDerivative(blob,'derived.png',photoId,record));
+  const saveDraft=await duringClose(()=>api('/watermark/drafts/'+draft.id,'PUT',{revision:draft.revision,name:'PRE2',settings_json:{template:'frame',signature:'PRE2'}}));
+  const recList=await duringClose(()=>api('/removals/derived?page=1','GET'));
+  const item=(await api('/removals/derived?page=1','GET')).items.find(i=>i.path===`works/${orphanId}/poster-1.png`);
+  const recycle=await duringClose(()=>api('/removals/derived','POST',{items:[item]}));
+  return {getEdit,saveDeriv,saveDraft,recList,recycle};
+ },{editModule:editStorageModule,storageModule,apiMod:apiModule,editId:previous.id,photoId:photos[0].id});
+ for(const [name,result] of Object.entries(outcomes))expect(result,`${name}: ${result.error}`).toEqual({ok:true});
+ expect(await sourceHash(page)).toBe(originalHash);
 });
 
 test('reference colors and external-file edits survive backup; stale windows cannot overwrite them',async({page,context})=>{

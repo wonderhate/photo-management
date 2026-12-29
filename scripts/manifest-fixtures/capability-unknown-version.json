@@ -1,0 +1,19 @@
+{
+  "schema_version": 99,
+  "runtime": "desktop",
+  "storage_mode": "sqlite",
+  "backend_mode": "local-fastapi",
+  "import_formats": [
+    "jpeg"
+  ],
+  "export_formats": [
+    "png"
+  ],
+  "features": {
+    "semantic": "available",
+    "faces": "available",
+    "watercolor": "available",
+    "smartAlbums": "available",
+    "offlineMaps": "unavailable"
+  }
+}

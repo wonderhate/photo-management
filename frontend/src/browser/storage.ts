@@ -241,7 +241,15 @@ export function restoreLibrary():Promise<Library|null>{return restoring??=(async
     const next=await readManifest(h);root=h;library=next;sessionGeneration++;sessionNonce=uid();sources.clear();clearURLs();for(const source of next.sources){const v=await handleValue<Directory>(next.id+':'+source.id);if(v&&await v.queryPermission({mode:'read'})==='granted')sources.set(source.id,v);}if(next.jobs.some(j=>['running','queued','submitted'].includes(j.status)))await commit(s=>interruptTasks(s.jobs));return current();
   }return null;})();}
 async function assertRevision(base:Directory,expected:Library){const disk=await readManifest(base);if(disk.id!==expected.id||disk.revision!==expected.revision)throw new Error('This library changed in another window. Reopen it before saving.');}
-export async function assertCurrentRevision(){const base=directory(),expected=current();await assertRevision(base,expected);if(directory()!==base||current().id!==expected.id)throw new Error('Library changed. Reopen the current library.');}
+export async function assertCurrentRevision(locked=false){
+  const base=directory(),expected=current(),generation=librarySession();
+  const check=async()=>{
+    if(directory()!==base||current().id!==expected.id||librarySession()!==generation)throw new Error('Library changed. Reopen the current library.');
+    await assertRevision(base,current());
+    if(directory()!==base||current().id!==expected.id||librarySession()!==generation)throw new Error('Library changed. Reopen the current library.');
+  };
+  return locked?check():navigator.locks.request('photocollection:'+expected.id,check);
+}
 export function commit(change:(value:Library)=>void):Promise<Library>{
   assertLibraryWritable();
   const scope=current().id,base=directory(),generation=librarySession();

@@ -1,6 +1,6 @@
-:root{font-family:"Segoe UI","Microsoft YaHei",sans-serif;color:#eeebe4;background:#10100f;color-scheme:dark;--dw-bg:#10100f;--dw-panel:#171715;--dw-text:#eeebe4;--dw-muted:#a39f94;--dw-line:#34332c;--dw-gold:#c7a454;--dw-serif:Georgia,"Noto Serif SC","Songti SC",SimSun,serif;font-synthesis:none}
-:root[data-theme=light]{color-scheme:light;--dw-bg:#f7f5ef;--dw-panel:#fffdf7;--dw-text:#292820;--dw-muted:#69665d;--dw-line:#d8d2c3;--dw-gold:#84651c;background:var(--dw-bg);color:var(--dw-text)}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:100px}body{margin:0}button,a{-webkit-tap-highlight-color:transparent}button{font:inherit;cursor:pointer}a{color:inherit;text-decoration:none}button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--dw-gold);outline-offset:5px}button{color:inherit}h1,h2,h3,p{margin:0}button svg,a svg{flex-shrink:0}::selection{background:#c7a45455}.windows-download{min-height:100vh;background:var(--dw-bg);color:var(--dw-text)}.download-skip{position:fixed;top:8px;left:8px;z-index:30;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);background:var(--dw-gold);color:var(--dw-bg)}.download-skip:focus{width:auto;height:auto;padding:12px;clip-path:none}
+:root{font-family:"Segoe UI Variable","Segoe UI","Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;color:#f8f2e8;background:#0b0907;color-scheme:dark;--dw-bg:#0b0907;--dw-panel:#14110e;--dw-text:#f8f2e8;--dw-muted:#c4b8a6;--dw-line:rgba(255,244,224,.10);--dw-gold:#f0b65c;--dw-serif:"Noto Serif SC","Source Han Serif SC","Songti SC",SimSun,Georgia,serif;font-synthesis:none}
+:root[data-theme=light]{color-scheme:light;--dw-bg:#f6f0e6;--dw-panel:#fffaf2;--dw-text:#1d1712;--dw-muted:#54493d;--dw-line:rgba(29,23,18,.11);--dw-gold:#8a5a14;background:var(--dw-bg);color:var(--dw-text)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:112px}body{margin:0}button,a{-webkit-tap-highlight-color:transparent}button{font:inherit;cursor:pointer}a{color:inherit;text-decoration:none}button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--dw-gold);outline-offset:4px}button{color:inherit}h1,h2,h3,p{margin:0}button svg,a svg{flex-shrink:0}::selection{background:#f0b65c55}.windows-download{min-height:100vh;background:var(--dw-bg);color:var(--dw-text)}.download-brand-dot{width:8px;height:8px;border-radius:50%;background:radial-gradient(circle,#f0b65c,#ff8a3d);box-shadow:0 0 12px rgba(240,182,92,.8);flex:none}.download-version,.download-file-meta,.download-hero-meta,.download-checksum code,.download-contact strong{font-variant-numeric:tabular-nums}.download-table-wrap,.download-linux{border-radius:18px;overflow:hidden}.download-package-note a{color:var(--dw-gold);text-decoration:underline;text-underline-offset:4px}.download-skip{position:fixed;top:8px;left:8px;z-index:30;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);background:var(--dw-gold);color:var(--dw-bg)}.download-skip:focus{width:auto;height:auto;padding:12px;clip-path:none}
 .download-header{max-width:1360px;margin:auto;padding:25px 48px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--dw-line);gap:24px}.download-brand{display:flex;align-items:center;gap:12px;color:var(--dw-gold)}.download-brand>span{font-family:var(--dw-serif);font-size:25px;letter-spacing:.1em;color:var(--dw-text)}.download-brand small{display:block;font:9px "Segoe UI",sans-serif;letter-spacing:.25em;color:var(--dw-muted);margin-top:5px}.download-header-actions{display:flex;align-items:center;gap:14px}.download-header-actions button{border:0;background:none;min-height:40px;min-width:40px;display:inline-flex;align-items:center;justify-content:center;font-size:12px}.download-back{display:inline-flex;gap:8px;align-items:center;font-size:12px;color:var(--dw-muted);margin-right:12px}.download-back:hover,.download-header-actions button:hover{color:var(--dw-gold)}.windows-download main{max-width:1264px;margin:auto;padding:0 48px}.download-hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:center;gap:50px;padding:80px 0 70px}.download-eyebrow{font-size:10px;line-height:1.5;letter-spacing:.2em;color:var(--dw-gold);display:flex;align-items:center;gap:12px}.windows-mark{display:grid;grid-template-columns:repeat(2,7px);gap:2px;transform:perspective(30px) rotateY(-12deg)}.windows-mark i{width:7px;height:7px;background:currentColor}.download-hero h1{font:clamp(40px,4.6vw,62px)/1.4 var(--dw-serif);letter-spacing:.02em;margin:20px 0}.download-hero h1 em{font-style:normal;color:var(--dw-gold)}.download-lead{font-size:14px;line-height:2;color:var(--dw-muted);max-width:460px}.download-text-link{display:inline-flex;align-items:center;gap:12px;font-size:12px;border-bottom:1px solid var(--dw-gold);padding:12px 0;margin-top:20px}.download-text-link:hover{color:var(--dw-gold)}.download-hero-art{min-height:300px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;isolation:isolate}.download-orbit{width:290px;height:290px;border:1px solid var(--dw-line);border-radius:50%;position:absolute;z-index:-1;transform:rotate(-25deg)}.download-orbit:before,.download-orbit:after{content:"";position:absolute;inset:22px -20px;border:1px solid var(--dw-line);border-radius:50%;transform:rotate(65deg)}.download-orbit:after{inset:-20px 22px;transform:rotate(35deg);opacity:.5}.download-app-icon{width:124px;height:124px;display:grid;place-items:center;background:var(--dw-panel);border:1px solid var(--dw-gold);border-radius:29px;box-shadow:0 20px 60px #0003;transform:rotate(-7deg);color:var(--dw-gold)}.download-app-icon svg{width:86px;height:86px}.download-art-word{font:25px var(--dw-serif);letter-spacing:.3em;margin:26px 0 8px;padding-left:.3em}.download-art-caption{font-size:8px;letter-spacing:.15em;color:var(--dw-muted)}
 .download-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:28px}h2{font:clamp(23px,2.6vw,32px)/1.5 var(--dw-serif)}.download-section-heading h2{margin-top:10px}.download-version{display:flex;align-items:center;flex-wrap:wrap;gap:9px;font-size:11px;color:var(--dw-muted);padding-bottom:6px}.download-version>span:first-child{width:5px;height:5px;background:var(--dw-gold);border-radius:50%}.download-separator{margin:0 6px;color:var(--dw-line)}.download-package-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}.download-package{border:1px solid var(--dw-line);background:var(--dw-panel);padding:30px;display:flex;flex-direction:column;min-width:0}.download-package.recommended{border-top:2px solid var(--dw-gold);padding-top:29px}.download-package-top{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--dw-gold);margin-bottom:24px}.download-package-top span{font-size:9px;letter-spacing:.12em}.download-package h3{font:25px/1.4 var(--dw-serif);margin-bottom:12px}.download-package-description{font-size:12px;line-height:1.9;color:var(--dw-muted);min-height:68px}.download-file-meta{font-size:11px;color:var(--dw-muted);display:flex;gap:12px;margin:20px 0}.download-button{width:100%;display:flex;align-items:center;justify-content:center;gap:11px;padding:15px 12px;font-size:13px;border:1px solid var(--dw-gold);color:var(--dw-gold);transition:background .2s,transform .2s}.download-button.primary{background:var(--dw-gold);color:var(--dw-bg)}.download-button:hover{transform:translateY(-2px);background:color-mix(in srgb,var(--dw-gold) 15%,var(--dw-panel))}.download-button.primary:hover{background:var(--dw-gold);filter:brightness(1.08)}.download-filename{font-size:10px;color:var(--dw-muted);display:block;text-align:center;margin:13px 0 22px;overflow-wrap:anywhere}.download-checksum{border-top:1px solid var(--dw-line);padding-top:15px;font-size:11px;color:var(--dw-muted);margin-top:auto}.download-checksum summary{cursor:pointer;padding:3px 0}.download-checksum code{display:block;overflow-wrap:anywhere;font-size:11px;line-height:1.8;margin:12px 0;color:var(--dw-text);user-select:all}.download-checksum button{display:flex;align-items:center;gap:6px;background:none;border:1px solid var(--dw-line);padding:8px 10px;font-size:11px}.download-package-note{font-size:11px;line-height:1.9;color:var(--dw-muted);margin-top:18px}.download-features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:38px;border-bottom:1px solid var(--dw-line);padding:56px 0}.download-features svg{color:var(--dw-gold);margin-bottom:15px}.download-features h3{font-size:14px;font-weight:500;margin-bottom:10px}.download-features p{font-size:12px;line-height:1.9;color:var(--dw-muted)}
 .download-guide{display:grid;grid-template-columns:1fr 1.2fr;gap:70px;padding:65px 0;border-bottom:1px solid var(--dw-line)}.download-guide h2{margin:12px 0 18px}.download-guide p{font-size:12px;line-height:2;color:var(--dw-muted)}.download-guide ol{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:28px}.download-guide li{display:flex;gap:22px}.download-guide li>span{font:22px var(--dw-serif);color:var(--dw-gold);padding-top:1px}.download-guide h3{font-size:14px;font-weight:500;margin-bottom:7px}.download-bottom-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:60px;padding:65px 0 40px}.download-faq h2{margin:12px 0 25px}.download-faq details{border-top:1px solid var(--dw-line);font-size:12px;padding:18px 0}.download-faq summary{cursor:pointer;line-height:1.8}.download-faq details p{margin-top:14px;color:var(--dw-muted);font-size:12px;line-height:2}.download-developer{background:var(--dw-panel);border:1px solid var(--dw-line);padding:30px;align-self:start}.download-developer-icon{color:var(--dw-gold);margin-bottom:25px}.download-developer h2{font-size:26px;margin:12px 0}.download-developer>p:not(.download-eyebrow){font-size:13px;line-height:1.9;color:var(--dw-muted)}.download-contact{display:flex;align-items:center;gap:13px;margin-top:26px;border-top:1px solid var(--dw-line);padding-top:20px}.download-contact>span{font-size:10px;letter-spacing:.1em;color:var(--dw-gold)}.download-contact strong{font-size:16px;letter-spacing:.04em;font-weight:400;user-select:all}.download-contact button{margin-left:auto;background:none;border:1px solid var(--dw-line);width:36px;height:36px;display:grid;place-items:center;color:var(--dw-muted)}.download-developer .download-contact-note{font-size:11px!important;margin-top:14px}.download-copy-status{min-height:25px;font-size:12px;color:var(--dw-gold);line-height:1.8}.download-footer{max-width:1264px;margin:0 auto;padding:26px 48px;display:flex;justify-content:space-between;gap:20px;border-top:1px solid var(--dw-line);color:var(--dw-muted);font-size:10px;letter-spacing:.06em}.download-footer span,.download-footer a{display:flex;align-items:center;gap:10px}.download-footer a:hover{color:var(--dw-gold)}
@@ -47,3 +47,146 @@
 @media(max-width:760px){.download-hero{grid-template-columns:minmax(0,1fr);gap:24px;padding:36px 0 48px}.download-choice-card{margin:0;padding:24px}.download-header{flex-wrap:wrap;gap:12px}.download-header-actions{margin-left:auto}.download-back{font-size:12px;gap:6px}.download-comparison th,.download-comparison td{padding:14px}.download-compare{padding-top:42px}.download-linux{padding:0 18px}.download-bottom-grid{padding-top:42px}.download-footer{flex-wrap:wrap;font-size:12px}.download-lead{font-size:15px}.download-hero-button{max-width:none}}
 @media(max-width:420px){.download-header{padding:16px 20px}.download-brand>span{font-size:20px}.download-back{font-size:11px}.windows-download main{padding:0 20px}.download-hero h1{font-size:36px}.download-hero-meta{font-size:13px}.download-hero-links{display:grid;gap:2px}.download-choice-card{padding:20px}}
 @media(max-width:600px){.download-comparison{min-width:0;display:block}.download-comparison thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.download-comparison tbody,.download-comparison tr{display:block}.download-comparison th:first-child{display:block;width:100%;background:var(--dw-panel);color:var(--dw-text);font-weight:600;border-bottom:0}.download-comparison td{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;padding:12px 16px;border-bottom:0}.download-comparison td::before{content:attr(data-edition);color:var(--dw-gold);font-weight:500}.download-comparison tr{padding-bottom:10px;border-bottom:1px solid var(--dw-line)}.download-comparison tbody tr:last-child{border-bottom:0}.download-table-wrap{overflow:visible}}
+
+/* =====================================================================
+   Windows Download Page (/windows.html) — true homepage editorial style
+   Bundled in hashed windows-*.css so stale SW never downgrades it.
+   ===================================================================== */
+.windows-download.windows-download.windows-showcase{
+  --wd-bg:#0b0907;--wd-sunken:#070604;--wd-surface:rgba(20,17,14,.94);--wd-raised:#1e1914;
+  --wd-ink:#f8f2e8;--wd-muted:#c4b8a6;--wd-dim:#938775;--wd-accent:#f0b65c;--wd-accent-2:#ff8a3d;--wd-accent-ink:#1d1305;
+  --wd-line:rgba(255,244,224,.10);--wd-gold-line:rgba(240,182,92,.22);
+  --wd-aura:rgba(240,182,92,.12);--wd-glow:rgba(255,138,61,.14);--wd-shadow:0 20px 56px rgba(0,0,0,.46);
+  --wd-hdr-bg:rgba(20,17,14,.86);--wd-hdr-light:rgba(240,182,92,.14);
+  --dw-bg:var(--wd-bg);--dw-panel:#14110e;--dw-text:var(--wd-ink);--dw-muted:var(--wd-muted);--dw-line:var(--wd-line);--dw-gold:var(--wd-accent);
+  --sg-text:var(--wd-ink);--sg-muted:var(--wd-muted);--sg-accent:var(--wd-accent);--sg-rim:var(--wd-line);--sg-light:var(--wd-hdr-light);
+  background:radial-gradient(ellipse 70% 45% at 50% 0%,var(--wd-aura),transparent 65%),var(--wd-bg);
+  color:var(--wd-ink);
+  font-family:"Segoe UI Variable","Segoe UI","Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;
+}
+html[data-theme="light"] .windows-download.windows-download.windows-showcase{
+  --wd-bg:#f6f0e6;--wd-sunken:#ece4d6;--wd-surface:rgba(255,250,242,.95);--wd-raised:#efe7d9;
+  --wd-ink:#1d1712;--wd-muted:#54493d;--wd-dim:#6c6052;--wd-accent:#8a5a14;--wd-accent-2:#b8531b;--wd-accent-ink:#fdf9f2;
+  --wd-line:rgba(29,23,18,.10);--wd-gold-line:rgba(138,90,20,.24);
+  --wd-aura:rgba(201,138,44,.12);--wd-glow:rgba(184,83,27,.09);--wd-shadow:0 2px 6px rgba(29,23,18,.05),0 18px 42px rgba(29,23,18,.08);
+  --wd-hdr-bg:rgba(255,250,242,.90);--wd-hdr-light:rgba(184,125,36,.13);
+}
+.windows-download.windows-download.windows-showcase .download-header{
+  position:sticky;top:12px;z-index:40;
+  width:min(1180px,calc(100% - 32px));max-width:1180px;margin:12px auto 0;
+  min-height:56px;padding:6px 10px 6px 20px;border-radius:999px;
+  border:1px solid var(--wd-line);
+  background:
+    radial-gradient(ellipse 140px 86.6667px at var(--site-light-x,25%) var(--site-light-y,0%),var(--wd-hdr-light),transparent 75%),
+    var(--wd-hdr-bg);
+  box-shadow:0 10px 32px rgba(0,0,0,.34);
+  -webkit-backdrop-filter:blur(24px) saturate(140%);
+  backdrop-filter:blur(24px) saturate(140%);
+}
+html[data-theme="light"] .windows-download.windows-download.windows-showcase .download-header{box-shadow:0 10px 28px rgba(29,23,18,.10)}
+.windows-download.windows-download.windows-showcase .download-brand{gap:10px;color:var(--wd-accent)}
+.windows-download.windows-download.windows-showcase .download-brand>span:last-child{font-size:17px;font-weight:600;letter-spacing:.04em;color:var(--wd-ink)}
+.windows-download.windows-download.windows-showcase .download-brand small{font-size:10px;margin-top:2px;color:var(--wd-muted);letter-spacing:.16em}
+.windows-download.windows-download.windows-showcase .download-header-actions{gap:6px}
+.windows-download.windows-download.windows-showcase .download-back,
+.windows-download.windows-download.windows-showcase .download-header-actions button{
+  min-height:44px;height:44px;min-width:44px;padding:0 16px;border-radius:999px;
+  border:1px solid var(--wd-line);background:var(--wd-raised);box-shadow:none;
+  color:var(--wd-ink);font-size:13px;font-weight:500;margin:0;
+}
+.windows-download.windows-download.windows-showcase .download-header-actions button:last-child{padding:0;width:44px}
+.windows-download.windows-download.windows-showcase .download-back:hover,
+.windows-download.windows-download.windows-showcase .download-header-actions button:hover{
+  border-color:var(--wd-accent);color:var(--wd-accent);background:var(--wd-line);
+}
+
+.windows-download.windows-download.windows-showcase main{max-width:1180px;padding:0 24px}
+.windows-download.windows-download.windows-showcase .download-eyebrow{
+  font-family:ui-monospace,"Cascadia Mono","Consolas",monospace;font-size:12px;letter-spacing:.18em;color:var(--wd-accent);
+  display:inline-flex;align-items:center;gap:10px;
+}
+.windows-download.windows-download.windows-showcase .download-eyebrow::before{content:"";width:22px;height:1px;background:var(--wd-accent)}
+.windows-download.windows-download.windows-showcase .download-hero h1{
+  font-family:var(--dw-serif);font-size:clamp(36px,4.6vw,60px);font-weight:600;line-height:1.18;letter-spacing:.02em;
+  background:linear-gradient(125deg,#fffaf2 18%,#f8d38d 60%,#ff9f5a 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.windows-download.windows-download.windows-showcase .download-hero h1 em{color:inherit;font-style:normal}
+html[data-theme="light"] .windows-download.windows-download.windows-showcase .download-hero h1{
+  background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--wd-ink);
+}
+html[data-theme="light"] .windows-download.windows-download.windows-showcase .download-hero h1 em{color:var(--wd-accent)}
+.windows-download.windows-download.windows-showcase .download-lead{font-size:15.5px;line-height:1.8;color:var(--wd-muted)}
+.windows-download.windows-download.windows-showcase .download-hero-meta{color:var(--wd-ink);font-family:ui-monospace,"Cascadia Mono","Consolas",monospace;font-size:13px}
+
+/* Clean warm obsidian/ivory cards (no frosted white diagonal wash) */
+.windows-download.windows-download.windows-showcase :is(.download-choice-card,.download-package,.download-features article,.download-guide,.download-faq,.download-developer,.download-linux){
+  border-radius:18px;border:1px solid var(--wd-line);
+  background:
+    radial-gradient(ellipse 140px 86.6667px at var(--site-light-x,25%) var(--site-light-y,0%),var(--wd-hdr-light),transparent 75%),
+    radial-gradient(ellipse 72% 56% at 96% 8%,var(--wd-aura),transparent 60%),
+    var(--wd-surface);
+  box-shadow:var(--wd-shadow);
+}
+.windows-download.windows-download.windows-showcase .download-package{
+  -webkit-backdrop-filter:blur(24px) saturate(140%);
+  backdrop-filter:blur(24px) saturate(140%);
+}
+.windows-download.windows-download.windows-showcase .download-package.recommended{border-color:var(--wd-gold-line)}
+.windows-download.windows-download.windows-showcase .download-developer{
+  background:
+    radial-gradient(ellipse 140px 86.6667px at var(--site-light-x,25%) var(--site-light-y,0%),var(--wd-hdr-light),transparent 75%),
+    radial-gradient(circle at 88% 18%,var(--wd-glow),transparent 52%),
+    var(--wd-surface);
+}
+.windows-download.windows-download.windows-showcase .download-table-wrap{
+  border-radius:18px;border:1px solid var(--wd-line);background:var(--wd-surface);box-shadow:var(--wd-shadow);
+}
+.windows-download.windows-download.windows-showcase .download-comparison thead{background:var(--wd-raised);color:var(--wd-accent)}
+.windows-download.windows-download.windows-showcase .download-package-top span{
+  padding:5px 12px;border-radius:999px;border:0;background:var(--wd-raised);color:var(--wd-ink);font-size:11px;letter-spacing:.08em;
+}
+.windows-download.windows-download.windows-showcase .download-button{
+  position:relative;overflow:hidden;min-height:48px;border-radius:999px;
+  border:1px solid var(--wd-line);background:var(--wd-raised);box-shadow:none;color:var(--wd-ink);font-size:14.5px;font-weight:500;
+}
+.windows-download.windows-download.windows-showcase .download-button:hover{
+  border-color:var(--wd-accent);color:var(--wd-accent);background:var(--wd-line);box-shadow:none;
+}
+.windows-download.windows-download.windows-showcase .download-button.primary{
+  border:0;background:linear-gradient(120deg,#f0b65c,#ffd280 55%,#ff8a3d);color:#1d1305;font-weight:600;
+}
+.windows-download.windows-download.windows-showcase .download-button.primary::after{
+  content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);
+  transform:skewX(-22deg) translateX(0);
+  animation:wd-shine 3.6s cubic-bezier(.22,1,.36,1) infinite;
+}
+@keyframes wd-shine{0%,55%{transform:skewX(-22deg) translateX(0)}100%{transform:skewX(-22deg) translateX(520%)}}
+.windows-download.windows-download.windows-showcase .download-button.primary:hover{
+  color:#1d1305;opacity:.95;box-shadow:0 8px 24px rgba(240,182,92,.26);filter:none;
+}
+.windows-download.windows-download.windows-showcase .download-contact button,
+.windows-download.windows-download.windows-showcase .download-checksum button{
+  border-radius:999px;background:var(--wd-raised);border:1px solid var(--wd-line);box-shadow:none;color:var(--wd-ink);
+}
+.windows-download.windows-download.windows-showcase .download-contact button:hover,
+.windows-download.windows-download.windows-showcase .download-checksum button:hover{
+  border-color:var(--wd-accent);color:var(--wd-accent);
+}
+.windows-download.windows-download.windows-showcase .download-footer{
+  max-width:1180px;padding:26px 24px;border-top:1px solid var(--wd-line);font-size:13px;color:var(--wd-muted);
+}
+@media(max-width:760px){
+  .windows-download.windows-download.windows-showcase .download-header{top:8px;width:calc(100% - 20px);border-radius:22px;padding:8px 12px}
+  .windows-download.windows-download.windows-showcase main{padding:0 16px}
+  .windows-download.windows-download.windows-showcase .download-header-actions .download-back{padding:0 12px;font-size:12px}
+  .windows-download.windows-download.windows-showcase .download-footer{padding:24px 16px}
+}
+@media(prefers-reduced-motion:reduce){
+  .windows-download.windows-download.windows-showcase *{transition:none !important;animation:none !important}
+  .windows-download.windows-download.windows-showcase .download-button.primary::after{display:none}
+}
+@media(prefers-contrast:more),(prefers-reduced-transparency:reduce){
+  .windows-download.windows-download.windows-showcase :is(.download-header,.download-package){backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
+}

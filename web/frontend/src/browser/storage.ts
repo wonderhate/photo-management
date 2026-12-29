@@ -294,7 +294,15 @@ export function restoreLibrary():Promise<Library|null>{
   })();
 }
 async function assertRevision(base:Directory,expected:Library){const disk=await readManifest(base);if(disk.id!==expected.id||disk.revision!==expected.revision)throw new Error('This library changed in another window. Reopen it before saving.');}
-export async function assertCurrentRevision(){const base=directory(),expected=current();await assertRevision(base,expected);if(directory()!==base||current().id!==expected.id)throw new Error('Library changed. Reopen the current library.');}
+export async function assertCurrentRevision(locked=false){
+  const base=directory(),expected=current(),generation=librarySession();
+  const check=async()=>{
+    if(directory()!==base||current().id!==expected.id||librarySession()!==generation)throw new Error('Library changed. Reopen the current library.');
+    await assertRevision(base,current());
+    if(directory()!==base||current().id!==expected.id||librarySession()!==generation)throw new Error('Library changed. Reopen the current library.');
+  };
+  return locked?check():runLibraryLock('photocollection:'+expected.id,check);
+}
 export function commit(change:(value:Library)=>void):Promise<Library>{
   requireLibrary();
   assertLibraryWritable();

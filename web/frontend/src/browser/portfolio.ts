@@ -1,9 +1,26 @@
 export interface PublicPhoto {
   id:string;title:string;description:string;src:string;thumbnail:string;width:number;height:number;tags:string[];
 }
+export const SECTION_KEYS=[
+  'heroTitle','heroBio',
+  'worksTitle','worksSubtitle',
+  'luminaTitle','luminaSubtitle',
+  'luminaCard1Title','luminaCard1Body','luminaCard2Title','luminaCard2Body','luminaCard3Title','luminaCard3Body',
+  'downloadTitle','downloadSubtitle','downloadDirectTitle','downloadDirectDesc','downloadGithubTitle','downloadGithubDesc',
+  'aboutTitle','aboutCopy','aboutQuote','contactTitle','contactCopy',
+  'galleryTitle','gallerySubtitle','albumsTitle','albumsSubtitle',
+  'photosTitle','photosSubtitle',
+] as const;
+export type SectionKey=(typeof SECTION_KEYS)[number];
+export type PortfolioSections=Partial<Record<SectionKey,string>>;
 export interface Portfolio {
   version:1;title:string;intro:string;photos:PublicPhoto[];
-  albums:{id:string;title:string;description:string;photoIds:string[]}[];featuredIds:string[];coverIds?:string[];
+  albums:{id:string;title:string;description:string;photoIds:string[]}[];
+  featuredIds:string[];
+  coverIds?:string[];
+  galleryIds?:string[];
+  marqueeIds?:string[];
+  sections?:PortfolioSections;
 }
 export const emptyPortfolio:Portfolio={version:1,title:'光影集 / Lumina',intro:'追光，也收藏时光。',photos:[],albums:[],featuredIds:[]};
 
@@ -22,7 +39,28 @@ export function validatePortfolio(value:unknown):Portfolio {
   const references=(v:unknown,max:number)=>{const a=list(v,max).map(id);if(new Set(a).size!==a.length||a.some(n=>!ids.has(n)))fail();return a;};
   const albums=list(s.albums,200).map(v=>{const a=obj(v);return {id:id(a.id),title:text(a.title,160),description:text(a.description,2000),photoIds:references(a.photoIds,2000)};});
   if(new Set(albums.map(a=>a.id)).size!==albums.length)fail();
-  return {version:1,title:text(s.title,160),intro:text(s.intro,2000),photos,albums,featuredIds:references(s.featuredIds,12),...(s.coverIds===undefined?{}:{coverIds:references(s.coverIds,6)})};
+  let sections:PortfolioSections|undefined;
+  if(s.sections!==undefined){
+    const raw=obj(s.sections),cleaned:PortfolioSections={};
+    for(const key of SECTION_KEYS){
+      if(raw[key]===undefined)continue;
+      const v=text(raw[key],2000);
+      if(v.trim())cleaned[key]=v;
+    }
+    if(Object.keys(cleaned).length)sections=cleaned;
+  }
+  return {
+    version:1,
+    title:text(s.title,160),
+    intro:text(s.intro,2000),
+    photos,
+    albums,
+    featuredIds:references(s.featuredIds,12),
+    ...(s.coverIds===undefined?{}:{coverIds:references(s.coverIds,6)}),
+    ...(s.galleryIds===undefined?{}:{galleryIds:references(s.galleryIds,10)}),
+    ...(s.marqueeIds===undefined?{}:{marqueeIds:references(s.marqueeIds,40)}),
+    ...(sections===undefined?{}:{sections}),
+  };
 }
 
 export async function loadPortfolio():Promise<Portfolio> {

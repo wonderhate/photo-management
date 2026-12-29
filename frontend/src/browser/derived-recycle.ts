@@ -62,7 +62,7 @@ async function removeKnown(path:string,sha256:string,base:Directory,check:()=>vo
 async function exclusive<T>(run:(s:ReturnType<typeof scope>)=>Promise<T>){
   const s=scope();return maintainLibrary(async()=>{
     if((recentTasks() as Job[]).some(j=>['queued','running'].includes(j.status)))throw new Error('Wait for background tasks before recycling files.');
-    return navigator.locks.request('photocollection:'+s.id,async()=>{s.check();await assertCurrentRevision();s.check();return run(s);});
+    return navigator.locks.request('photocollection:'+s.id,async()=>{s.check();await assertCurrentRevision(true);s.check();return run(s);});
   });
 }
 export async function recycleDerived(items:unknown){
