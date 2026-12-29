@@ -100,7 +100,7 @@ export async function exerciseSatelliteMap(page,probe,info,lang='en'){
   await expect.poll(()=>frame.evaluate(()=>window.__mapSdk.messages.some(message=>message.type==='points'&&message.points.length===1))).toBe(true);
   const points=await frame.evaluate(()=>window.__mapSdk.messages.find(message=>message.type==='points'&&message.points.length===1).points);
   expect(Object.keys(points[0]).sort()).toEqual(['id','latitude','longitude']);
-  await pin.hover();await expect.poll(()=>pin.evaluate(node=>getComputedStyle(node).scale)).toBe('1.24');
+  await expect.poll(async()=>{await pin.hover();return pin.evaluate(node=>getComputedStyle(node).scale);}).toBe('1.24');
   await expect(page.locator('.map-photo-fan button')).toHaveCount(1);await expect(page.locator('.map-photo-fan button img')).toBeVisible();
   await assertMapPhotoFan(page);
   await pin.focus();await page.keyboard.press('Escape');await expect(page.locator('.map-photo-fan')).toHaveCount(0);

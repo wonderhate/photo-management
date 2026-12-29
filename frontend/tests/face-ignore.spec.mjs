@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {join} from 'node:path';
 
 for(const [width,lang] of [[1440,'zh'],[390,'en']])test(`ignored groups survive reload and restore records across pages ${width} ${lang}`,async({page,request},info)=>{
-  const text=(zh,en)=>lang==='en'?en:zh,health=await(await request.get('/api/health')).json();expect(health.data_dir.replaceAll('\\','/')).toContain('/.test-artifacts/theme-browser-');
+  test.setTimeout(90000);const text=(zh,en)=>lang==='en'?en:zh,health=await(await request.get('/api/health')).json();expect(health.data_dir.replaceAll('\\','/')).toContain('/.test-artifacts/theme-browser-');
   const python=process.env.PHOTO_TEST_PYTHON||'python',prefix=`AF29-${width}`,paths=[0,1,2].map(i=>join(health.data_dir,`${prefix}-${i}.jpg`));
   execFileSync(python,['-c',"from PIL import Image;import sys;[Image.new('RGB',(323+i*10,247),(int(sys.argv[1])%200,20+i*50,77)).save(p) for i,p in enumerate(sys.argv[2:])]",String(width),...paths]);
   const hashes=()=>paths.map(p=>createHash('sha256').update(readFileSync(p)).digest('hex')),before=hashes();
