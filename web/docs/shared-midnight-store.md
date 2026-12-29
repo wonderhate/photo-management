@@ -13,6 +13,13 @@ python -m unittest discover -s frontend/tests -p "test_shared*.py"
 node --test frontend/tests/package-showcase.test.mjs
 ```
 
-便利店详细发布与验收记录位于 `G:/Projects/ChatGPT/杂事/midnight-store/docs/shared-deployment.md`。
+在本机创建 `.local-notes/midnight-store-public.json`，只填写以下两项。将示例路径换成实际绝对路径。
 
-2026-11-16 已发布正式版本 `dpyitk9t6gjm`，并登记 `.local-notes/midnight-store-public.json`。固定产物位于 `G:/Projects/ChatGPT/杂事/midnight-store/.local/releases/20261116T075829719456Z/`；保留该目录以供后续摄影打包。945 个公开文件的线上哈希一致，摄影与 Atlas 功能保留，旧 Railway 和 CloudBase 应用托管已移除。
+```json
+{
+  "directory": "D:/releases/midnight-store/v1/public",
+  "manifest": "D:/releases/midnight-store/v1/manifest.json"
+}
+```
+
+2026-11-16 已完成正式合包发布并登记 `.local-notes/midnight-store-public.json`；后续摄影打包请保留登记指向的固定产物目录和清单。945 个公开文件的线上哈希一致，摄影与 Atlas 功能保留，旧 Railway 和 CloudBase 应用托管已移除。
