@@ -46,12 +46,12 @@ const SECTION_GROUPS=[
   {
     id:'download',title:'首页 · 双块下载区',
     fields:[
-      {key:'downloadTitle',label:'下载区大标题',placeholder:'下载光影集 Windows 2.7.5'},
+      {key:'downloadTitle',label:'下载区大标题',placeholder:'下载光影集 Windows 2.8.0'},
       {key:'downloadSubtitle',label:'下载区副标题',placeholder:'官网直接下载与 GitHub 开源发行分为两条清晰通道，按你的网络习惯任选其一；两个途径提供的是同一套已核对版本。',multiline:true},
       {key:'downloadDirectTitle',label:'左卡标题（官网下载）',placeholder:'官网下载页与直连安装包'},
       {key:'downloadDirectDesc',label:'左卡说明',placeholder:'前往完整下载页查看安装向导、SHA-256 校验值、浏览器版与桌面版功能对比以及历史 Linux 2.6.1 预览包；也可直接下载安装版或 ZIP 便携包。',multiline:true},
       {key:'downloadGithubTitle',label:'右卡标题（GitHub）',placeholder:'GitHub Releases 与源码仓库'},
-      {key:'downloadGithubDesc',label:'右卡说明',placeholder:'在 GitHub 查看 v2.7.5 完整更新日志、下载安装包与 SHA256SUMS.txt 校验表、查阅历史发行版本，或通过 Issues 反馈建议与问题。',multiline:true},
+      {key:'downloadGithubDesc',label:'右卡说明',placeholder:'在 GitHub 查看 v2.8.0 完整更新日志、下载安装包与 SHA256SUMS.txt 校验表、查阅历史发行版本，或通过 Issues 反馈建议与问题。',multiline:true},
     ],
   },
   {

@@ -1,9 +1,9 @@
 {
-  "version": "2.7.5",
-  "displayVersion": "2.7.5",
-  "baseUrl": "https://ai.photomanagement.online/downloads/2.7.5/",
-  "fallbackBaseUrl": "https://github.com/wonderhate/photo-management/releases/download/v2.7.5/",
-  "releaseUrl": "https://github.com/wonderhate/photo-management/releases/tag/v2.7.5",
+  "version": "2.8.0",
+  "displayVersion": "2.8.0",
+  "baseUrl": "https://ai.photomanagement.online/downloads/2.8.0/",
+  "fallbackBaseUrl": "https://github.com/wonderhate/photo-management/releases/download/v2.8.0/",
+  "releaseUrl": "https://github.com/wonderhate/photo-management/releases/tag/v2.8.0",
   "developer": {
     "name": "Wonder",
     "intro": "欢迎大家参与改进",
@@ -12,15 +12,15 @@
   "files": [
     {
       "kind": "installer",
-      "name": "PhotoCollection-Setup-2.7.5-x64.exe",
-      "bytes": 290490367,
-      "sha256": "72348e9759b7fb7057db4bb9cfa2ac45c7d2876d945dc6a9aaf790bf934c4671"
+      "name": "PhotoCollection-Setup-2.8.0-x64.exe",
+      "bytes": 284986856,
+      "sha256": "65b6c5382f393941bc5b24106eb73659607c01a720a34dfecfdd893d35547e49"
     },
     {
       "kind": "zip",
-      "name": "PhotoCollection-Windows-2.7.5-x64.zip",
-      "bytes": 333532933,
-      "sha256": "c92a118dced60d2bd8fbae537f8f074be08be5de548f19e9217c8a15a89fdeeb"
+      "name": "PhotoCollection-Windows-2.8.0-x64.zip",
+      "bytes": 321025061,
+      "sha256": "babe69f63ff29d5283f483619961a67d5f482885beb962ed9a962808d6e6f837"
     }
   ],
   "linux": {
